@@ -1,0 +1,45 @@
+# Publication design
+
+The approved visual world is a modern engineering publication. Reading and discovery
+lead; the site is not a product-launch page or a copy of the AKS blog layout.
+
+## Visual authority
+
+Preserve `public/assets/brand/app-service-builder.svg` as supplied. Use the existing
+tokens in `src/styles/global.css`; do not invent per-component palettes.
+
+- White reading surfaces, dark ink, and accessible muted text.
+- Restrained violet accents connected to the supplied symbol.
+- Pale violet, sage, and sand fields belong to original concept illustrations.
+- Segoe UI/Aptos/system fallback typography; monospace only for code and notation.
+- Spacious hierarchy, light rules, square editorial imagery, restrained corner radii.
+
+## Surfaces
+
+The homepage has a compact product header, a two-line editorial masthead, and one
+dominant split illustrated story. Two medium stories and compact later stories
+create varied emphasis. Topic navigation follows the editorial material.
+
+Articles use a readable body column, a secondary table of contents, clear metadata,
+and syntax-highlighted code on a white surface. Narrow screens move navigation out
+of the reading column and keep horizontal code scrolling local to the code block.
+
+The archive uses readable rows and a focused search field. Topic buttons combine
+with search and expose their selection through `aria-pressed` and URL state.
+
+## Interaction and content
+
+Use native disclosure menus, visible keyboard focus, a skip link, and reduced-motion
+support. Copy controls announce success or failure rather than silently claiming
+success. Browsing and reading must remain available without JavaScript.
+
+An unknown destination is a visible, non-clickable "Coming soon" item, never an
+anchor to `#`. Demo writing is labeled and must not imply an actual release,
+availability commitment, or real author. Keep imagery, fonts, and scripts local.
+
+## Responsive invariants
+
+No horizontal page overflow at narrow mobile sizes. Story images may crop
+decoratively; article images retain descriptive alt text. Reading headings remain
+well-separated from body text. Text contrast is at least 4.5:1 for normal text and
+3:1 for large text, including highlighted code tokens.

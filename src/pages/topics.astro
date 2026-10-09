@@ -1,0 +1,21 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "../components/Icon.astro";
+import { topicEntries } from "../data/topics";
+import { topicUrl } from "../lib/format";
+import { getPosts } from "../lib/posts";
+const posts = await getPosts();
+---
+<SiteLayout title="Explore topics" demo={posts.some((post) => post.data.demo)}>
+  <main id="main" class="page-shell topics-page">
+    <div class="page-intro"><h1>Follow your curiosity.</h1><p>Different ways into the same good question: what can we build next?</p></div>
+    <div class="topic-directory">
+      {topicEntries.map(({ id, ...topic }) => (
+        <a href={topicUrl(id)} class="topic-directory-item">
+          <div><h2>{topic.label}</h2><p>{topic.description}</p></div>
+          <span>{posts.filter((post) => post.data.tags.includes(id)).length} articles <Icon name="arrow-up-right" size={25} /></span>
+        </a>
+      ))}
+    </div>
+  </main>
+</SiteLayout>

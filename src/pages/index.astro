@@ -1,0 +1,69 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "../components/Icon.astro";
+import PostMeta from "../components/PostMeta.astro";
+import PostCard from "../components/PostCard.astro";
+import { getPosts, getAuthor, getTopic } from "../lib/posts";
+import { postUrl, topicUrl } from "../lib/format";
+import { topicEntries } from "../data/topics";
+
+const posts = await getPosts();
+const featured = posts.find((post) => post.data.featured) ?? posts[0];
+const recent = posts.filter((post) => post.id !== featured?.id);
+const author = featured ? getAuthor(featured.data.author) : undefined;
+const demo = posts.some((post) => post.data.demo);
+---
+<SiteLayout demo={demo}>
+  <main id="main" class="page-shell">
+    <section class="masthead" aria-labelledby="page-heading">
+      <h1 id="page-heading">A little insight.<br /><span>A better build.</span></h1>
+      <div class="masthead-intro">
+        <p>Ideas, engineering notes, and practical guides for the things you're building next.</p>
+        <a class="text-link" href="/posts.html">Find your next read <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </section>
+
+    {featured && (
+      <section class="featured-story" aria-labelledby="featured-heading">
+        <a class="featured-art" href={postUrl(featured.id)} tabindex="-1" aria-hidden="true">
+          <img src={`/assets/illustrations/${featured.data.image ?? "manifest"}.svg`} alt="" width="960" height="680" fetchpriority="high" />
+          <span class="art-caption">An idea, illustrated.</span>
+        </a>
+        <div class="featured-content">
+          <h2 id="featured-heading"><a href={postUrl(featured.id)}>{featured.data.title}</a></h2>
+          <p class="featured-summary">{featured.data.summary}</p>
+          <div class="featured-tags">
+            {featured.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}
+          </div>
+          <div class="featured-author">
+            <span class="author-avatar" aria-hidden="true">{author?.initials}</span>
+            <div><span class="author-name">{author?.name}</span><PostMeta post={featured} /></div>
+          </div>
+          <a class="read-story" href={postUrl(featured.id)}>Read the story <Icon name="arrow-up-right" size={20} /></a>
+        </div>
+      </section>
+    )}
+
+    {demo && <p class="preview-note"><span class="preview-mark" aria-hidden="true"></span><strong>A work in progress, on purpose.</strong> These are original demo articles. Real stories and resource links are on their way.</p>}
+
+    <section class="latest-section" aria-labelledby="latest-heading">
+      <div class="section-heading">
+        <div><h2 id="latest-heading">Fresh perspectives</h2><p>A few things worth opening a new tab for.</p></div>
+        <a class="text-link" href="/posts.html">All articles <Icon name="arrow-right" size={18} /></a>
+      </div>
+      {recent.length > 0
+        ? <div class="story-grid">{recent.slice(0, 2).map((post) => <PostCard post={post} />)}</div>
+        : <p class="empty-editorial">More stories will find a home here. Browse the topics below in the meantime.</p>}
+      {recent.length > 2 && <div class="compact-stories">{recent.slice(2, 4).map((post) => <PostCard post={post} variant="row" />)}</div>}
+    </section>
+
+    <section class="topic-section" aria-labelledby="topic-heading">
+      <div><h2 id="topic-heading">Follow your curiosity.</h2><p>Start with the thing you want to understand.</p></div>
+      <div class="topic-list">
+        {topicEntries.map(({ id, ...topic }) => (
+          <a href={topicUrl(id)}><span>{topic.label}</span><span class="topic-count">{posts.filter((post) => post.data.tags.includes(id)).length} articles <Icon name="arrow-up-right" size={19} /></span></a>
+        ))}
+      </div>
+    </section>
+  </main>
+</SiteLayout>

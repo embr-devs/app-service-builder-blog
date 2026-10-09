@@ -1,0 +1,41 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import Icon from "../components/Icon.astro";
+import { getPosts } from "../lib/posts";
+import { topicEntries } from "../data/topics";
+const posts = await getPosts();
+---
+<SiteLayout title="All articles" description="Find an engineering note, a practical tutorial, or an idea for your next build." demo={posts.some((post) => post.data.demo)}>
+  <main id="main" class="page-shell archive-page">
+    <div class="page-intro"><h1>Something to build on.</h1><p>Engineering notes, practical patterns, and ideas worth sharing.</p></div>
+    <section aria-label="Article archive" data-archive>
+      <form class="archive-tools" action="/posts.html" method="get">
+        <div class="search-field">
+          <Icon name="search" size={20} />
+          <label for="post-search" class="sr-only">Search titles, summaries, and topics</label>
+          <input type="search" id="post-search" name="q" placeholder="Find an article..." autocomplete="off" maxlength="200" />
+          <button type="submit" class="search-submit">Search <Icon name="arrow-right" size={17} /></button>
+        </div>
+        <fieldset class="topic-filters">
+          <legend class="sr-only">Filter articles by topic</legend>
+          <button type="button" data-filter="" aria-pressed="true">All articles</button>
+          {topicEntries.map(({ id, label }) => <button type="button" data-filter={id} aria-pressed="false">{label}</button>)}
+        </fieldset>
+        <input type="hidden" name="topic" value="" />
+      </form>
+      <noscript><p class="preview-note">Search and filters use JavaScript. All articles remain available below, or browse <a href="/topics.html">topics</a>.</p></noscript>
+      <div class="archive-count"><p data-result-count role="status" aria-live="polite">{posts.length} articles</p><span>Newest first</span></div>
+      <div class="archive-list">{posts.map((post) => <PostCard post={post} variant="row" />)}</div>
+      <div class="search-empty" data-search-empty hidden>
+        <h2>No articles found.</h2>
+        <p data-empty-message>Try another search or explore a different topic.</p>
+        <button type="button" class="text-link" data-clear-search>Clear search and filters <Icon name="arrow-right" size={18} /></button>
+      </div>
+      {posts.length === 0 && <p class="empty-editorial">The first article is still being written. Check back soon.</p>}
+    </section>
+  </main>
+  <script>
+    import "../scripts/archive";
+  </script>
+</SiteLayout>

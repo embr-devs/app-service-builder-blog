@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" fill="none">
+  <title>Three distinct moments in a build workflow</title>
+  <path fill="#EAF2ED" d="M0 0h960v680H0z"/>
+  <path d="M0 170h960M0 340h960M0 510h960M240 0v680M480 0v680M720 0v680" stroke="#D8E5DC"/>
+  <circle cx="475" cy="329" r="230" stroke="#C1D7C8" stroke-width="2"/>
+  <circle cx="475" cy="329" r="195" stroke="#D3E3D9" stroke-width="2"/>
+  <path d="M290 340h85m205 0h84" stroke="#728E7C" stroke-width="2" stroke-dasharray="7 7"/>
+  <rect x="99" y="240" width="194" height="200" rx="10" fill="#FAFCFA" stroke="#89A693" stroke-width="2"/>
+  <path d="M99 279h194" stroke="#CBDDD1"/>
+  <text x="122" y="265" fill="#4F6B59" font-family="Segoe UI, sans-serif" font-size="15">source</text>
+  <path d="m153 322-17 18 17 18m49-36 17 18-17 18m-16-44-13 51" stroke="#5C7967" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M127 393h118" stroke="#D5E3DA" stroke-width="5" stroke-linecap="round"/>
+  <rect x="376" y="189" width="205" height="301" rx="10" fill="#365943"/>
+  <path d="M376 234h205" stroke="#789884"/>
+  <text x="399" y="217" fill="#EEF6F0" font-family="Segoe UI, sans-serif" font-size="15">build</text>
+  <g stroke-linecap="round" stroke-width="5">
+    <path d="m402 266 4 4 8-10m-12 44 4 4 8-10m-12 44 4 4 8-10" stroke="#B3D3BE" stroke-width="2"/>
+    <path d="M432 266h95m-95 38h73m-73 38h84" stroke="#90B79D"/>
+    <path d="M401 399h152" stroke="#638B70"/>
+  </g>
+  <text x="402" y="455" fill="#EEF6F0" font-family="Consolas, monospace" font-size="15">dist/</text>
+  <rect x="665" y="240" width="194" height="200" rx="10" fill="#FAFCFA" stroke="#89A693" stroke-width="2"/>
+  <path d="M665 279h194" stroke="#CBDDD1"/>
+  <text x="688" y="265" fill="#4F6B59" font-family="Segoe UI, sans-serif" font-size="15">serve</text>
+  <rect x="687" y="305" width="82" height="14" rx="3" fill="#749983"/>
+  <rect x="687" y="335" width="148" height="7" rx="3" fill="#C9DDCF"/>
+  <rect x="687" y="355" width="117" height="7" rx="3" fill="#C9DDCF"/>
+  <rect x="687" y="388" width="48" height="25" rx="4" fill="#DBE9DF"/>
+  <text x="480" y="576" text-anchor="middle" fill="#546F5D" font-family="Segoe UI, sans-serif" font-size="16">Different steps. One deliberate workflow.</text>
+</svg>

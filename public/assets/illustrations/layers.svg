@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" fill="none">
+  <title>Content, presentation, and build configuration as separate layers</title>
+  <path fill="#F3EEE5" d="M0 0h960v680H0z"/>
+  <path d="M80 112h800M80 568h800" stroke="#DDD2BD"/>
+  <circle cx="740" cy="179" r="97" fill="#E9DEC7"/>
+  <g stroke="#AE9272" stroke-width="2" stroke-linejoin="round">
+    <path d="m216 415 276-135 264 141-276 139Z" fill="#D8C5A7"/>
+    <path d="m216 340 276-135 264 141-276 139Z" fill="#E7D8BD"/>
+    <path d="m216 265 276-135 264 141-276 139Z" fill="#FFFCF7"/>
+    <path d="M480 410v-57m0 132v-57" stroke-dasharray="4 5"/>
+  </g>
+  <g transform="translate(482 262) rotate(-26)">
+    <path d="m-78-3-14 12 14 12m48-24 14 12-14 12m-18-29-10 37" stroke="#997449" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11-2h94M11 12h68M11 26h82" stroke="#D6C4A7" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M731 269h100m-75 76h75m-75 76h75" stroke="#A68F70" stroke-width="1.5"/>
+  <g font-family="Segoe UI, sans-serif" font-size="15" fill="#715C41">
+    <text x="748" y="256">Content</text><text x="775" y="333">Design</text><text x="775" y="409">Build</text>
+    <text x="105" y="539" font-size="16">Keep the boundaries clear.</text>
+  </g>
+  <path d="M101 205v37m-18-18h36" stroke="#B69E7E" stroke-width="2"/>
+</svg>

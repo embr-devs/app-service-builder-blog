@@ -1,0 +1,12 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "../components/Icon.astro";
+---
+<SiteLayout title="Page not found">
+  <main id="main" class="page-shell not-found">
+    <span class="not-found-number" aria-hidden="true">404</span>
+    <h1>This page hasn't been built.</h1>
+    <p>The link may be out of date, or the story might still be taking shape.</p>
+    <a class="read-story" href="/posts.html">Find a good read <Icon name="arrow-right" size={20} /></a>
+  </main>
+</SiteLayout>

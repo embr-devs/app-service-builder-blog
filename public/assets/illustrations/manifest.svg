@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" fill="none">
+  <title>A source folder, a small Builder manifest, and a static website</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#DDD6EE" stroke-width="1"/></pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#382567" flood-opacity=".1"/></filter>
+  </defs>
+  <path fill="#F0ECF8" d="M0 0h960v680H0z"/>
+  <path fill="url(#grid)" d="M0 0h960v680H0z"/>
+  <circle cx="762" cy="168" r="110" fill="#E2D8F5"/>
+  <circle cx="762" cy="168" r="82" stroke="#B8A7DD" stroke-dasharray="5 9"/>
+  <path d="M161 382h128m355-175h118v176H649" stroke="#947CB8" stroke-width="2" stroke-dasharray="6 7"/>
+  <g transform="translate(113 280) rotate(-8 75 85)">
+    <path d="M0 25a12 12 0 0 1 12-12h49l17 18h76a12 12 0 0 1 12 12v126a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12Z" fill="#DACBEE" stroke="#9E85BF" stroke-width="2"/>
+    <path d="M0 53h166v116a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12Z" fill="#E7DDF4" stroke="#9E85BF" stroke-width="2"/>
+    <path d="m63 95-18 18 18 18m35-36 18 18-18 18m-16-42-10 48" stroke="#67419C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="291" y="142" width="390" height="379" rx="12" fill="#FFF" stroke="#C5B5DD" stroke-width="2"/>
+    <path d="M292 188h388" stroke="#E5DEEE" stroke-width="2"/>
+    <circle cx="315" cy="165" r="5" fill="#DDD2EB"/><circle cx="333" cy="165" r="5" fill="#DDD2EB"/><circle cx="351" cy="165" r="5" fill="#DDD2EB"/>
+    <text x="490" y="171" fill="#665879" font-family="Segoe UI, sans-serif" font-size="14" text-anchor="middle">builder.yaml</text>
+    <g font-family="Consolas, monospace" font-size="22">
+      <text x="321" y="235" fill="#675976" font-size="14">01</text><text x="355" y="235" fill="#633BA0">components:</text>
+      <text x="321" y="277" fill="#675976" font-size="14">02</text><text x="372" y="277" fill="#423352">- name: site</text>
+      <text x="321" y="319" fill="#675976" font-size="14">03</text><text x="391" y="319" fill="#423352">role: static</text>
+      <text x="321" y="361" fill="#675976" font-size="14">04</text><text x="391" y="361" fill="#423352">output: public</text>
+      <text x="321" y="403" fill="#675976" font-size="14">05</text><text x="391" y="403" fill="#423352">path: /</text>
+    </g>
+    <path d="M322 446h327" stroke="#EEE9F4"/>
+    <text x="323" y="481" fill="#6C5E7B" font-family="Segoe UI, sans-serif" font-size="15">A small starting point.</text>
+    <path d="m624 472 8 8 14-17" stroke="#6C469F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(719 288) rotate(7 74 60)">
+    <rect width="151" height="117" rx="8" fill="#FFF" stroke="#A990CA" stroke-width="2"/>
+    <path d="M0 23h151" stroke="#D6C9E6" stroke-width="2"/>
+    <circle cx="15" cy="12" r="3" fill="#BCA8D5"/><circle cx="26" cy="12" r="3" fill="#BCA8D5"/>
+    <rect x="16" y="39" width="70" height="9" rx="3" fill="#A388CB"/>
+    <rect x="16" y="57" width="111" height="5" rx="2" fill="#DED5EA"/>
+    <rect x="16" y="71" width="85" height="5" rx="2" fill="#DED5EA"/>
+    <rect x="16" y="89" width="42" height="11" rx="3" fill="#E3D8F0"/>
+  </g>
+  <g font-family="Segoe UI, sans-serif" font-size="14" fill="#68587D">
+    <text x="166" y="517">Your source</text>
+    <text x="748" y="456">Your site</text>
+    <text x="480" y="592" text-anchor="middle" letter-spacing="2">SOURCE / MANIFEST / BUILD</text>
+  </g>
+  <path d="M76 81h28m-14-14v28m780 474h28m-14-14v28" stroke="#A08ABA" stroke-width="2"/>
+</svg>

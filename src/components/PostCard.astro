@@ -1,0 +1,26 @@
+---
+import type { Post } from "../lib/posts";
+import { getTopic } from "../lib/posts";
+import { postUrl, topicUrl } from "../lib/format";
+import PostMeta from "./PostMeta.astro";
+import Icon from "./Icon.astro";
+interface Props { post: Post; variant?: "story" | "row" }
+const { post, variant = "story" } = Astro.props;
+const url = postUrl(post.id);
+const topic = post.data.tags[0];
+---
+<article class:list={["post-card", `post-card-${variant}`]} data-post-card data-title={post.data.title} data-summary={post.data.summary} data-tags={JSON.stringify(post.data.tags)}>
+  <a href={url} class:list={["post-art", { "post-art-text": !post.data.image }]} tabindex="-1" aria-hidden="true">
+    {post.data.image
+      ? <img src={`/assets/illustrations/${post.data.image}.svg`} alt="" width="960" height="680" loading="lazy" />
+      : <div class="type-art"><span aria-hidden="true">{`<a>`}</span><span>A better way<br />to find your way.</span></div>}
+  </a>
+  <div class="post-card-content">
+    <h3><a href={url}>{post.data.title}<span class="story-arrow"><Icon name="arrow-up-right" size={20} /></span></a></h3>
+    <p class="post-summary">{post.data.summary}</p>
+    <div class="post-card-bottom">
+      {topic && <a class="topic-label" href={topicUrl(topic)}>{getTopic(topic).label}</a>}
+      <PostMeta post={post} />
+    </div>
+  </div>
+</article>

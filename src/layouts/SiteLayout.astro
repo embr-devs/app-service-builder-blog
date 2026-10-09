@@ -1,0 +1,52 @@
+---
+import { site } from "../config/site";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  article?: boolean;
+  demo?: boolean;
+}
+const {
+  title,
+  description = site.description,
+  image = "/assets/illustrations/manifest.svg",
+  article = false,
+  demo = true,
+} = Astro.props;
+const pageTitle = title ? `${title} | ${site.title}` : site.title;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const socialImage = Astro.site ? new URL(image, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/assets/brand/app-service-builder.svg" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {demo && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:site_name" content={site.title} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+  </head>
+  <body>
+    <!-- THESIS: An engineering publication, not a product-launch template. OWN-WORLD: Ink, pale violet technical drawings, open surfaces, and direct reading typography. STORY: Find an idea, understand it, explore its topic. FIRST VIEWPORT: A compact product header, an editorial masthead, and one dominant illustrated story. FORM: User-approved modern engineering publication with asymmetric story emphasis and explicit static-file routes. -->
+    <Header />
+    <slot />
+    <Footer demo={demo} />
+    <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>

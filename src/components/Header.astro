@@ -1,0 +1,36 @@
+---
+import { site, productLink } from "../config/site";
+import ResourceMenu from "./ResourceMenu.astro";
+import Icon from "./Icon.astro";
+const path = Astro.url.pathname;
+const articleActive = path === "/posts.html" || path.startsWith("/posts/");
+const topicActive = path === "/topics.html" || path.startsWith("/topics/");
+---
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand" aria-label={`${site.title} home`}>
+      <img src="/assets/brand/app-service-builder.svg" width="32" height="32" alt="" />
+      <span class="brand-name">App Service Builder<span class="brand-section">Blog</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="/posts.html" class:list={[{ active: articleActive }]} aria-current={articleActive ? "page" : undefined}>Articles</a>
+      <a href="/topics.html" class:list={[{ active: topicActive }]} aria-current={topicActive ? "page" : undefined}>Topics</a>
+      <ResourceMenu />
+    </nav>
+    <div class="header-product">
+      {productLink.status === "ready"
+        ? <a class="product-link" href={productLink.href} target="_blank" rel="noopener noreferrer">{productLink.label}<Icon name="arrow-up-right" size={16} /><span class="sr-only">(opens in a new tab)</span></a>
+        : <span class="product-pending" data-link-status="pending">{productLink.label}<span>Coming soon</span></span>}
+    </div>
+    <details class="mobile-navigation" data-menu>
+      <summary aria-label="Open navigation"><Icon name="menu" size={23} /></summary>
+      <nav class="mobile-panel" aria-label="Mobile navigation">
+        <a href="/posts.html" aria-current={articleActive ? "page" : undefined}>Articles<Icon name="arrow-right" size={18} /></a>
+        <a href="/topics.html" aria-current={topicActive ? "page" : undefined}>Topics<Icon name="arrow-right" size={18} /></a>
+        <ResourceMenu />
+        <p class="mobile-product">Open Builder <span class="pending-tag">Coming soon</span></p>
+      </nav>
+    </details>
+  </div>
+</header>

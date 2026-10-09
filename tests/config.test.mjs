@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const cwd = fileURLToPath(new URL("../", import.meta.url));
+const loadConfig = (site) => {
+  const env = { ...process.env };
+  delete env.SITE_URL;
+  if (site !== undefined) env.SITE_URL = site;
+  return spawnSync(process.execPath, [
+    "--input-type=module", "-e",
+    'const { default: config } = await import("./astro.config.mjs"); console.log(JSON.stringify({ site: config.site }));',
+  ], { cwd, env, encoding: "utf8" });
+};
+
+test("site metadata does not fabricate a production origin and normalizes a confirmed origin", () => {
+  const local = loadConfig(undefined);
+  assert.equal(local.status, 0, local.stderr);
+  assert.deepEqual(JSON.parse(local.stdout), {});
+  const configured = loadConfig("https://blog.example.test/");
+  assert.equal(configured.status, 0, configured.stderr);
+  assert.deepEqual(JSON.parse(configured.stdout), { site: "https://blog.example.test" });
+});
+
+test("site metadata rejects paths, credentials, queries, fragments, and non-HTTP origins", () => {
+  for (const value of [
+    "https://blog.example.test/path", "https://user:example@blog.example.test",
+    "https://blog.example.test?q=1", "https://blog.example.test#fragment",
+    "file:///tmp/example", "not a URL",
+  ]) {
+    const result = loadConfig(value);
+    assert.notEqual(result.status, 0, `Invalid SITE_URL accepted: ${value}`);
+    assert.match(result.stderr, /SITE_URL|Invalid URL/);
+  }
+});

@@ -1,0 +1,8 @@
+name: app-service-builder-blog
+components:
+  - name: site
+    role: static
+    platform: nodejs
+    build: npm ci && npm run build:builder
+    output: dist
+    path: /

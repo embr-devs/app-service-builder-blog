@@ -1,0 +1,25 @@
+---
+import { site, footerLinks } from "../config/site";
+interface Props { demo?: boolean }
+const { demo = true } = Astro.props;
+---
+<footer class="site-footer">
+  <div class="footer-main">
+    <a class="footer-brand" href="/">
+      <img src="/assets/brand/app-service-builder.svg" alt="" width="25" height="25" />
+      <span>{site.name}</span>
+    </a>
+    <p>Good ideas are better when they're shared.</p>
+    <a class="footer-archive" href="/posts.html">Read the articles <span aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="footer-bottom">
+    <p>{demo ? "Local preview · Original demo content" : site.title}</p>
+    <nav aria-label="Footer">
+      {footerLinks.map((link) => (
+        link.status === "ready"
+          ? <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<span class="sr-only">(opens in a new tab)</span></a>
+          : <span data-link-status="pending">{link.label}<small>Coming soon</small></span>
+      ))}
+    </nav>
+  </div>
+</footer>

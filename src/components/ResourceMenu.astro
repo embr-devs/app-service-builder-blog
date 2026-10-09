@@ -1,0 +1,21 @@
+---
+import { resources } from "../config/site";
+import Icon from "./Icon.astro";
+---
+<details class="resource-menu" data-menu>
+  <summary>Resources <Icon name="chevron" size={15} /></summary>
+  <div class="resource-dropdown">
+    <p class="menu-intro">A few useful places for your next build.</p>
+    {resources.map((resource) => (
+      resource.status === "ready"
+        ? <a class="resource-item" href={resource.href} target="_blank" rel="noopener noreferrer">
+            <span><strong>{resource.label}</strong><span class="resource-description">{resource.description}</span></span>
+            <Icon name="arrow-up-right" size={17} /><span class="sr-only">(opens in a new tab)</span>
+          </a>
+        : <div class="resource-item pending-resource" data-link-status="pending">
+            <span><strong>{resource.label}</strong><span class="resource-description">{resource.description}</span></span>
+            <span class="pending-tag">Coming soon</span>
+          </div>
+    ))}
+  </div>
+</details>
