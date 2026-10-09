@@ -19,6 +19,14 @@ Homepage, articles, searchable archive, topics, and resource navigation. No CMS,
 comments, newsletter, analytics, or backend. Builder packaging uses `builder.yaml`
 and stages built output beneath `DESTINATION_DIR`.
 
+Repository skills guide drafting and evidence-based editorial review. Authors
+have shared profiles with initials or local photos, optional roles, and optional
+LinkedIn/GitHub links. A loopback development-only draft preview supports review;
+production builds always exclude unpublished articles.
+
+Light and dark reading themes follow the system initially and remember a reader's
+explicit browser-local selection. No theme preference is sent to a server.
+
 ## Brand Commitments
 
 Preserve the user-supplied App Service Builder symbol. The approved direction is a

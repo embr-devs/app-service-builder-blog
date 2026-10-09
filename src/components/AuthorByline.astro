@@ -1,0 +1,21 @@
+---
+import type { Author } from "../data/authors";
+import Icon from "./Icon.astro";
+interface Props { author: Author; variant?: "compact" | "full" }
+const { author, variant = "compact" } = Astro.props;
+const size = variant === "full" ? 56 : 34;
+---
+<div class:list={["author-byline", `author-byline-${variant}`]}>
+  {author.photo
+    ? <img class="author-avatar author-photo" src={author.photo} width={size} height={size} alt="" />
+    : <span class="author-avatar" aria-hidden="true">{author.initials}</span>}
+  <div class="author-details">
+    <span class="author-name">{author.name}</span>
+    {author.role && <span class="author-role">{author.role}</span>}
+    <slot />
+    {(author.linkedin || author.github) && <div class="author-socials">
+      {author.linkedin && <a href={author.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${author.name} on LinkedIn (opens in a new tab)`}>LinkedIn <Icon name="arrow-up-right" size={12} /></a>}
+      {author.github && <a href={author.github} target="_blank" rel="noopener noreferrer" aria-label={`${author.name} on GitHub (opens in a new tab)`}>GitHub <Icon name="arrow-up-right" size={12} /></a>}
+    </div>}
+  </div>
+</div>

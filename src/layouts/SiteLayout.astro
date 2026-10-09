@@ -20,18 +20,36 @@ const {
 const pageTitle = title ? `${title} | ${site.title}` : site.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const socialImage = Astro.site ? new URL(image, Astro.site).href : undefined;
+const previewDrafts = import.meta.env.DEV && process.env.BLOG_PREVIEW_DRAFTS === "1";
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline data-theme-init>
+      (() => {
+        let preference = null;
+        try {
+          preference = window.localStorage.getItem("builder-blog-theme");
+        } catch (error) {
+          console.warn("Could not read the saved theme preference.", error);
+        }
+        if (preference !== null && preference !== "light" && preference !== "dark") {
+          console.warn("Ignored an invalid saved theme preference.");
+          preference = null;
+        }
+        const root = document.documentElement;
+        root.dataset.themePreference = preference ?? "system";
+        root.dataset.theme = preference ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      })();
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/assets/brand/app-service-builder.svg" />
     {canonical && <link rel="canonical" href={canonical} />}
-    {demo && <meta name="robots" content="noindex, nofollow" />}
+    {(demo || previewDrafts) && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? "article" : "website"} />
@@ -42,6 +60,8 @@ const socialImage = Astro.site ? new URL(image, Astro.site).href : undefined;
   <body>
     <!-- THESIS: An engineering publication, not a product-launch template. OWN-WORLD: Ink, pale violet technical drawings, open surfaces, and direct reading typography. STORY: Find an idea, understand it, explore its topic. FIRST VIEWPORT: A compact product header, an editorial masthead, and one dominant illustrated story. FORM: User-approved modern engineering publication with asymmetric story emphasis and explicit static-file routes. -->
     <Header />
+    <p id="theme-status" class="theme-status" role="status" aria-live="polite" hidden></p>
+    {previewDrafts && <div class="draft-preview-notice" role="status">Local draft preview &mdash; unpublished articles are visible here only. Production builds still exclude them.</div>}
     <slot />
     <Footer demo={demo} />
     <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>

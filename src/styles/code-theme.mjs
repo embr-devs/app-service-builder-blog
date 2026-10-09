@@ -24,3 +24,30 @@ export const codeTheme = Object.freeze({
     },
   ],
 });
+
+export const codeDarkTheme = Object.freeze({
+  name: "builder-dark",
+  type: "dark",
+  colors: {
+    "editor.background": "#192231",
+    "editor.foreground": "#e8ecf3",
+  },
+  tokenColors: [
+    {
+      scope: ["comment", "punctuation.definition.comment"],
+      settings: { foreground: "#acb5c6" },
+    },
+    {
+      scope: ["keyword", "storage", "constant.numeric", "constant.language"],
+      settings: { foreground: "#b99aff" },
+    },
+    {
+      scope: ["string", "entity.name.tag", "support.type.property-name", "meta.mapping.key"],
+      settings: { foreground: "#93d0a4" },
+    },
+    {
+      scope: ["entity.name.function", "support.function", "entity.name.type"],
+      settings: { foreground: "#9ec4f3" },
+    },
+  ],
+});

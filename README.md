@@ -16,6 +16,12 @@ npm run dev
 Open `http://localhost:4321/`. Editing posts, configuration, or styles updates the
 local preview. Archive search works in both development and the built site.
 
+The header's sun/moon button switches light and dark themes. It follows the system
+preference until a reader makes a choice, then stores that choice locally in their
+browser. Text and syntax highlighting adapt together; no account or server storage
+is involved. Reading remains available with JavaScript disabled, using the system
+color scheme; the interactive toggle is hidden.
+
 For the generated website:
 
 ```bash
@@ -69,6 +75,84 @@ add the author to `src/data/authors.ts`, use the actual publication date, and se
 Demo articles are labeled in listings and reading pages. Pages containing demo
 content are marked `noindex, nofollow`. Replace the sample content rather than
 presenting it as a real announcement.
+
+### Review an unpublished draft
+
+Drafts are excluded from ordinary development and every production build. To
+inspect one without marking it published, run a separate loopback-only preview:
+
+```bash
+BLOG_PREVIEW_DRAFTS=1 npm run dev -- --port 4322
+```
+
+Open `/posts/<draft-slug>.html` at the printed URL. Draft preview displays a warning
+and noindex metadata. It is development-only: even with this environment variable
+set, `npm run build` and Builder packaging exclude drafts. Keep this private and
+stop the review server when finished.
+
+## Author profiles
+
+An author or editor adds the profile **once** in `src/data/authors.ts`; every post
+then references its ID. Required fields are `name` and `initials`. Optional fields
+are `role`, `photo`, `linkedin`, and `github`.
+
+```ts
+"your-author-id": {
+  name: "Your approved display name",
+  initials: "YA",
+  role: "Your approved role", // optional
+  photo: "/assets/authors/your-author-id.webp", // optional; commit the file
+}
+```
+
+This is a template, not an identity to publish unchanged. Store an author-supplied,
+publication-approved headshot in `public/assets/authors/`; supported extensions are
+JPEG, PNG, WebP, AVIF, and SVG. Use a square, reasonably compressed image and review
+the circular crop. The build checks the local file exists. Photos are not scraped
+from LinkedIn or hotlinked from GitHub; initials are shown when `photo` is omitted.
+
+Add `linkedin` or `github` only when the author supplies the actual profile URL.
+Accepted formats are direct HTTPS LinkedIn `/in/<profile>` URLs on `linkedin.com`
+or `www.linkedin.com`, and GitHub `https://github.com/<username>` URLs. Queries,
+fragments, credentials, remote photo URLs, and other social-link hosts fail validation.
+Omitted optional fields create no placeholder links. A profile update applies to
+all that author's articles on the next build.
+
+## Repository authoring skills
+
+Copilot-compatible skills live in `.github/skills/`:
+
+- [write-builder-article](.github/skills/write-builder-article/SKILL.md): reader
+  payoff, tutorial/engineering/update structures, frontmatter, author onboarding,
+  original evidence-based content, draft preview, and local checks.
+- [review-builder-article](.github/skills/review-builder-article/SKILL.md): editorial
+  gates for value, truth, reproducibility, identity, links, privacy, accessibility,
+  and publication readiness, with explicit evidence and actionable findings.
+
+Ask Copilot, for example: "Use write-builder-article to draft a tutorial about
+[your topic]" or "Use review-builder-article to review [your post path]."
+The skills are also readable guides for human contributors.
+
+New work stays `draft: true` until explicitly approved. A passing review means
+ready for editorial approval, not permission to publish, push, or deploy.
+
+## Pull request checks
+
+[Blog validation](.github/workflows/validate.yml) runs on pull requests targeting
+`main`, pushes to `main`, and manual dispatch. Its single stable check name is
+**Blog validation**.
+
+It installs the lockfile with Node.js 22, checks types/content, runs the regression
+tests, builds the actual Builder artifact, and verifies generated routes, links,
+anchors, and draft exclusion. The build deliberately sets the development draft
+flag to prove it cannot publish drafts in production. The workflow has read-only
+repository permissions and does not deploy anything.
+
+Protect `main` with this required check, require branches to be up to date and
+changes to come through pull requests, and enforce the rule for administrators.
+The workflow file alone does not enforce these settings. Editorial approval and
+the article review skill remain necessary; CI cannot judge a post's value or
+verify every product claim.
 
 ## Fill in pending links
 
@@ -137,6 +221,9 @@ guarantee a selected preview target's availability or production suitability.
 | `src/content/posts/` | Markdown/MDX writing |
 | `src/config/site.ts` | Identity and pending external destinations |
 | `src/data/` | Author and topic registries |
+| `.github/skills/` | Article drafting and publication-readiness guidance |
+| `.github/workflows/validate.yml` | Required pull request validation |
+| `public/assets/authors/` | Author-supplied local photos, when provided |
 | `src/pages/` | Static publication routes |
 | `src/styles/global.css` | Shared design tokens and responsive layouts |
 | `public/assets/brand/` | Original supplied App Service Builder SVG |

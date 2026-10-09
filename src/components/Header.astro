@@ -23,7 +23,14 @@ const topicActive = path === "/topics.html" || path.startsWith("/topics/");
         ? <a class="product-link" href={productLink.href} target="_blank" rel="noopener noreferrer">{productLink.label}<Icon name="arrow-up-right" size={16} /><span class="sr-only">(opens in a new tab)</span></a>
         : <span class="product-pending" data-link-status="pending">{productLink.label}<span>Coming soon</span></span>}
     </div>
-    <details class="mobile-navigation" data-menu>
+    <div class="header-actions">
+      <div class="theme-slot">
+        <button type="button" class="theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme" hidden>
+          <span class="theme-icon-moon"><Icon name="moon" size={20} /></span>
+          <span class="theme-icon-sun"><Icon name="sun" size={20} /></span>
+        </button>
+      </div>
+      <details class="mobile-navigation" data-menu>
       <summary aria-label="Open navigation"><Icon name="menu" size={23} /></summary>
       <nav class="mobile-panel" aria-label="Mobile navigation">
         <a href="/posts.html" aria-current={articleActive ? "page" : undefined}>Articles<Icon name="arrow-right" size={18} /></a>
@@ -31,6 +38,7 @@ const topicActive = path === "/topics.html" || path.startsWith("/topics/");
         <ResourceMenu />
         <p class="mobile-product">Open Builder <span class="pending-tag">Coming soon</span></p>
       </nav>
-    </details>
+      </details>
+    </div>
   </div>
 </header>

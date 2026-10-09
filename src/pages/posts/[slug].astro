@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import Icon from "../../components/Icon.astro";
 import PostMeta from "../../components/PostMeta.astro";
+import AuthorByline from "../../components/AuthorByline.astro";
 import { getPosts, getAuthor, getTopic, type Post } from "../../lib/posts";
 import { postUrl, topicUrl } from "../../lib/format";
 
@@ -36,15 +37,14 @@ const illustrationAlts = {
       <h1>{post.data.title}</h1>
       <p class="article-deck">{post.data.summary}</p>
       <div class="article-byline">
-        <span class="author-avatar" aria-hidden="true">{author.initials}</span>
-        <div><span class="author-name">{author.name}</span><PostMeta post={post} /></div>
+        <AuthorByline author={author} variant="full"><PostMeta post={post} /></AuthorByline>
         <div class="article-tags">{post.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}</div>
       </div>
       {post.data.demo && <p class="article-demo-notice">Demo article &middot; Sample writing and dates, not a product announcement.</p>}
     </header>
     <div class="article-layout">
       <article class="article-body">
-        {image && post.data.image && <figure class="article-illustration"><img src={image} alt={illustrationAlts[post.data.image]} width="960" height="680" /><figcaption>Original concept illustration for this demo article.</figcaption></figure>}
+        {image && post.data.image && <figure class="article-illustration"><img src={image} alt={illustrationAlts[post.data.image]} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
         <div class="prose"><Content /></div>
         <div class="article-end"><span aria-hidden="true">&mdash;</span><p>Thanks for reading. Keep building.</p><a class="text-link" href="/posts.html">Find another perspective <Icon name="arrow-right" size={18} /></a></div>
       </article>

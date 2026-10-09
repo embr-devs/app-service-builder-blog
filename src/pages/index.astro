@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Icon from "../components/Icon.astro";
 import PostMeta from "../components/PostMeta.astro";
 import PostCard from "../components/PostCard.astro";
+import AuthorByline from "../components/AuthorByline.astro";
 import { getPosts, getAuthor, getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import { topicEntries } from "../data/topics";
@@ -35,10 +36,7 @@ const demo = posts.some((post) => post.data.demo);
           <div class="featured-tags">
             {featured.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}
           </div>
-          <div class="featured-author">
-            <span class="author-avatar" aria-hidden="true">{author?.initials}</span>
-            <div><span class="author-name">{author?.name}</span><PostMeta post={featured} /></div>
-          </div>
+          {author && <div class="featured-author"><AuthorByline author={author}><PostMeta post={featured} /></AuthorByline></div>}
           <a class="read-story" href={postUrl(featured.id)}>Read the story <Icon name="arrow-up-right" size={20} /></a>
         </div>
       </section>

@@ -13,6 +13,8 @@ const walk = async (directory) => {
   return files;
 };
 const files = await walk(root);
+assert.ok(!files.some((file) => relative(root, file).split(sep).includes(".github")),
+  "Repository skills and GitHub configuration must not be published.");
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
 assert.ok(htmlFiles.length > 0, "The output must contain generated HTML pages.");
 assert.ok(files.includes(resolve(root, "index.html")), "The homepage is missing.");
@@ -21,6 +23,7 @@ assert.ok(!files.includes(resolve(root, "posts/unpublished-example.html")), "A d
 let references = 0;
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
+  assert.ok(!html.includes('class="draft-preview-notice"'), `Draft preview mode leaked into ${file}`);
   assert.ok(!html.includes("This draft must never appear"), `Draft content leaked into ${file}`);
   assert.match(html, /<h1[\s>]/, `A page is missing its main heading: ${file}`);
   for (const [, encoded] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {

@@ -14,6 +14,11 @@ tokens in `src/styles/global.css`; do not invent per-component palettes.
 - Segoe UI/Aptos/system fallback typography; monospace only for code and notation.
 - Spacious hierarchy, light rules, square editorial imagery, restrained corner radii.
 
+The dark reading palette uses deep ink surfaces, pale text, and restrained violet
+links, preserving the same layout and unaltered artwork. Light/dark preference
+defaults to the system, with an accessible header control and local persistence.
+Both palettes and their code-token colors must meet the reading contrast floor.
+
 ## Surfaces
 
 The homepage has a compact product header, a two-line editorial masthead, and one
@@ -23,6 +28,13 @@ create varied emphasis. Topic navigation follows the editorial material.
 Articles use a readable body column, a secondary table of contents, clear metadata,
 and syntax-highlighted code on a white surface. Narrow screens move navigation out
 of the reading column and keep horizontal code scrolling local to the code block.
+The table of contents and its supporting note form one sticky sidebar, bounded
+by the article column; they must never scroll over one another.
+
+Article and featured-story bylines share the author's name, optional role, and
+local circular photo or initials fallback. Optional social links have descriptive
+accessible names; missing details never create empty or guessed links. Draft
+preview is visibly labeled and noindex, without changing production visibility.
 
 The archive uses readable rows and a focused search field. Topic buttons combine
 with search and expose their selection through `aria-pressed` and URL state.
