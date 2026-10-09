@@ -169,5 +169,7 @@ remaining editorial decisions. Do not change `draft` to false, commit/push, or
 deploy merely because the draft is written; those actions need an explicit request.
 
 When a Git submission is requested, use a feature branch and pull request rather
-than pushing directly to protected `main`. The **Blog validation** check must pass
-before merging; its production build still does not render unpublished drafts.
+than pushing directly to `main`. Wait for **Blog validation** to pass before
+merging; its production build still does not render unpublished drafts. CI is
+currently advisory because GitHub plan eligibility prevents private-repo branch
+protection. Do not claim that merge gates are enforced.

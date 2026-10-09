@@ -108,7 +108,8 @@ set the confirmed release metadata, rerun the checks and inspect the built
 article's direct `.html` route before proceeding through the requested Git
 workflow. Builder deployment is a separate, explicit action.
 
-Git submissions go through a feature branch and pull request to protected `main`.
-Require the **Blog validation** check to pass, and inspect its actual logs if it
-fails. A green CI result is necessary for merging, not proof of editorial quality
+Git submissions should go through a feature branch and pull request to `main`.
+Wait for **Blog validation** to pass and inspect its actual logs if it fails.
+CI is currently advisory: GitHub does not enforce this merge gate without eligible
+private-repo branch protection. A green result is not proof of editorial quality
 or evidence that an unpublished draft was rendered.

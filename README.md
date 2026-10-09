@@ -148,11 +148,17 @@ anchors, and draft exclusion. The build deliberately sets the development draft
 flag to prove it cannot publish drafts in production. The workflow has read-only
 repository permissions and does not deploy anything.
 
-Protect `main` with this required check, require branches to be up to date and
-changes to come through pull requests, and enforce the rule for administrators.
-The workflow file alone does not enforce these settings. Editorial approval and
-the article review skill remain necessary; CI cannot judge a post's value or
-verify every product claim.
+**CI is currently advisory.** The repository remains private and `main` is not
+protected: GitHub rejected branch protection because private organization repos
+need an eligible GitHub Team or Enterprise plan. Contributors should use pull
+requests and wait for **Blog validation** to pass, but GitHub does not currently
+block a merge or direct push.
+
+When an eligible plan is available, protect `main` with this required check,
+require branches to be up to date and changes to come through pull requests, and
+enforce the rule for administrators. The workflow file alone does not enforce
+these settings. Editorial approval and the article review skill remain necessary;
+CI cannot judge a post's value or verify every product claim.
 
 ## Fill in pending links
 
@@ -222,7 +228,7 @@ guarantee a selected preview target's availability or production suitability.
 | `src/config/site.ts` | Identity and pending external destinations |
 | `src/data/` | Author and topic registries |
 | `.github/skills/` | Article drafting and publication-readiness guidance |
-| `.github/workflows/validate.yml` | Required pull request validation |
+| `.github/workflows/validate.yml` | Automated, currently advisory pull request validation |
 | `public/assets/authors/` | Author-supplied local photos, when provided |
 | `src/pages/` | Static publication routes |
 | `src/styles/global.css` | Shared design tokens and responsive layouts |
