@@ -16,7 +16,7 @@ deferred.
 
 Astro, TypeScript, and Markdown/MDX; static HTML with explicit `.html` page URLs.
 Homepage, articles, searchable archive, topics, and resource navigation. No CMS,
-comments, newsletter, analytics, or backend. Builder packaging uses `builder.yaml`
+newsletter, analytics, or backend. Builder packaging uses `builder.yaml`
 and stages built output beneath `DESTINATION_DIR`.
 
 Repository skills guide drafting and evidence-based editorial review. Authors
@@ -25,7 +25,13 @@ LinkedIn/GitHub links. A loopback development-only draft preview supports review
 production builds always exclude unpublished articles.
 
 Light and dark reading themes follow the system initially and remember a reader's
-explicit browser-local selection. No theme preference is sent to a server.
+explicit browser-local selection. The blog stores no server-side theme preference;
+the requested comments widget receives its current display theme.
+
+Published article comments use Giscus and a separate public GitHub Discussions
+repository; the blog source stays private. The widget loads on reader request,
+follows the reading theme, and is absent from unpublished draft previews.
+Comments and reactions are public and require GitHub authorization.
 
 ## Brand Commitments
 

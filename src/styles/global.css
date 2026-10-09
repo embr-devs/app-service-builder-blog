@@ -285,6 +285,15 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 .article-end { margin-top: 42px; padding-top: 24px; border-top: 1px solid var(--line); }
 .article-end > span { color: var(--violet); font-size: 26px; }
 .article-end p { color: var(--muted); font-size: 14px; margin: 8px 0 18px; }
+.article-comments { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+.article-comments h2 { font-size: 28px; letter-spacing: -0.025em; }
+.article-comments > p { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 14px 0 24px; }
+.comments-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; }
+.comments-actions button { min-height: 48px; padding: 10px 16px; border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--surface); font-size: 14px; font-weight: 600; }
+.comments-actions button:hover:not(:disabled) { background: var(--violet); border-color: var(--violet); color: var(--surface); }
+.comments-actions button:disabled { opacity: 0.65; }
+.article-comments .giscus { margin-top: 24px; min-width: 0; }
+.article-comments iframe { width: 100%; max-width: 100%; border: 0; }
 .related-section { margin-top: 80px; border-top: 1px solid var(--line-strong); padding-top: 36px; }
 .related-section > h2 { font-size: 30px; letter-spacing: -0.025em; }
 .related-stories { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 28px; }

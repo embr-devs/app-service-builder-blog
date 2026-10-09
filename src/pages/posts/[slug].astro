@@ -4,6 +4,7 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import Icon from "../../components/Icon.astro";
 import PostMeta from "../../components/PostMeta.astro";
 import AuthorByline from "../../components/AuthorByline.astro";
+import ArticleComments from "../../components/ArticleComments.astro";
 import { getPosts, getAuthor, getTopic, type Post } from "../../lib/posts";
 import { postUrl, topicUrl } from "../../lib/format";
 
@@ -47,6 +48,7 @@ const illustrationAlts = {
         {image && post.data.image && <figure class="article-illustration"><img src={image} alt={illustrationAlts[post.data.image]} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
         <div class="prose"><Content /></div>
         <div class="article-end"><span aria-hidden="true">&mdash;</span><p>Thanks for reading. Keep building.</p><a class="text-link" href="/posts.html">Find another perspective <Icon name="arrow-right" size={18} /></a></div>
+        {!post.data.draft && <ArticleComments postPath={postUrl(post.id)} />}
       </article>
       {toc.length > 0 && <aside class="article-sidebar"><nav aria-label="On this page"><h2>In this article</h2><ol>{toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav><p class="sidebar-note">A little insight.<br />A better build.</p></aside>}
     </div>

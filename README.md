@@ -136,6 +136,40 @@ The skills are also readable guides for human contributors.
 New work stays `draft: true` until explicitly approved. A passing review means
 ready for editorial approval, not permission to publish, push, or deploy.
 
+## Article comments
+
+Published articles use [Giscus](https://giscus.app), backed by public GitHub
+Discussions in [embr-devs/app-service-builder-blog-comments](https://github.com/embr-devs/app-service-builder-blog-comments).
+The blog's source repository stays private. No database, backend, or API secret
+is added to the site.
+
+Readers choose **Load GitHub comments** before the external Giscus script, styles,
+and iframe load. Reading never depends on the service. The GitHub discussion
+link also works without JavaScript. Posting and reactions require GitHub
+authorization; replies are public and can be moderated on GitHub.
+
+The public repository needs Discussions enabled and the Giscus GitHub App
+installed for **only that repository**, with discussion write and metadata read
+permissions. `src/config/comments.ts` contains the public repository/category
+IDs, not credentials. It uses the Announcements category, where Giscus can
+create article threads and readers cannot create unrelated top-level threads.
+
+Each article uses its explicit `/posts/<slug>.html` path as a strict matching key,
+independent of the hostname or article title. Local preview and hosted versions
+share a thread; changing a published slug requires a discussion migration.
+Loading a new article does not create a thread: Giscus creates it on the first
+comment or reaction. Do not post test comments without approval.
+
+Comments follow the blog's light/dark selection. Network failures display a retry
+action and leave the GitHub link available. Draft previews do not include the
+widget or discussion links. A Giscus sign-in callback automatically resumes the
+widget so its client can finish authorization and remove the session URL parameter.
+
+Once the hosted origin is known, maintain an origin allowlist in `giscus.json`
+in the **public comments repository**, retaining loopback origins only if local
+comment testing is wanted. Do not post secrets, personal data, or private
+diagnostic logs in public discussions.
+
 ## Pull request checks
 
 [Blog validation](.github/workflows/validate.yml) runs on pull requests targeting
