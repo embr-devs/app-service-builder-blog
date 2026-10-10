@@ -289,7 +289,9 @@ Renaming
 the title or moving a status preserves the discussion; changing the ID does not.
 On the board and completed history, feature and discussion links open a right-hand
 detail panel without losing scroll position or filters. Mobile uses a full-screen
-panel. Escape or Close restores focus; browser Back closes the panel and Forward
+panel. The whole card is clickable through its feature link, including keyboard
+and modified-click navigation; comment and reaction links remain separate targets.
+Escape or Close restores focus; browser Back closes the panel and Forward
 reopens it. Modified clicks open the selected panel in a new tab. Without
 JavaScript, the same board includes feature details and GitHub discussion links.
 Comments load only for the selected feature and are cleaned up on close.

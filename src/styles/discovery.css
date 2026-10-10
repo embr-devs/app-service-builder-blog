@@ -49,7 +49,12 @@
 .roadmap-column > h2, .history-count { display: flex; align-items: center; gap: 10px; padding-block: 14px; border-top: 1px solid var(--line-strong); font-size: 17px; margin-bottom: 14px; }
 [data-column-count] { font-size: 12px; font-weight: 400; color: var(--muted); }
 .roadmap-items { display: grid; gap: 14px; }
-.roadmap-card { padding: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 5px; min-width: 0; }
+.roadmap-card { position: relative; padding: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 5px; min-width: 0; }
+.roadmap-card:hover { border-color: var(--line-strong); }
+.roadmap-card h3 a::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+.roadmap-card:has(h3 a:focus-visible) { outline: 2px solid var(--violet); outline-offset: 3px; }
+.roadmap-card h3 a:focus-visible { outline: none; }
+.roadmap-card .article-engagement a { position: relative; z-index: 1; }
 .roadmap-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .roadmap-item-number { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .roadmap-panel .roadmap-item-number { margin-bottom: 12px; }
