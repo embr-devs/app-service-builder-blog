@@ -144,6 +144,11 @@ site calls the same-origin Builder API at `/api/views/<slug>`. The backend accep
 only slugs from its build-generated published-route manifest. Drafts omit the
 counter; localhost and builds without `SITE_URL` never automatically record views.
 
+The API is live on the [Builder staging blog](https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/).
+It runs alongside the static site in the same Builder app and connects to the
+staging PostgreSQL server below. Counts and session deduplication persist across
+redeployments; no separate analytics service or reader sign-in is required.
+
 A view means **one article visit per browser session per UTC day**, not a unique
 person. A random session identifier lives in `sessionStorage`, not a cookie; it
 is hashed before database storage. Raw IPs, browser fingerprints, and geolocation
