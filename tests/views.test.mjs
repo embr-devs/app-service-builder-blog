@@ -62,4 +62,9 @@ test("drafts omit view tracking and API manifest comes only from built public ro
   assert.match(article, /!post\.data\.draft && <ArticleViews/);
   const staging = await readFile(new URL("../scripts/stage-api.mjs", import.meta.url), "utf8");
   assert.match(staging, /readdir\(resolve\(output, "posts"\)\)/);
+  const manifest = await readFile(new URL("../builder.yaml", import.meta.url), "utf8");
+  const web = manifest.split("  - name: api")[1];
+  assert.ok(web);
+  assert.ok(!web.includes("output:"), "Builder compute output is always DESTINATION_DIR, not a scalar output.");
+  assert.match(web, /start: node api\/server\.mjs/);
 });

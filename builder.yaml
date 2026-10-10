@@ -10,10 +10,9 @@ components:
     role: web
     platform: nodejs
     build: npm ci && npm run build:api
-    output: api
     path: /api
     run:
       port: 8080
-      start: node server.mjs
+      start: node api/server.mjs
       healthCheckPath: /api/health
       healthCheckStatusCodes: [200]

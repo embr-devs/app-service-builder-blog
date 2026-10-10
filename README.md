@@ -215,6 +215,8 @@ DESTINATION_DIR=/absolute/path/to/fresh-api-output npm run build:api
 ```
 
 This generates `api/` with runtime dependencies and the public-route allowlist.
+Compute startup is `node api/server.mjs` from the generated output root;
+Builder web components must not declare a scalar `output` field.
 The existing `build:builder` stages static content only. Both are declared in
 `builder.yaml`, with the API mounted at `/api` and static assets at `/`.
 
