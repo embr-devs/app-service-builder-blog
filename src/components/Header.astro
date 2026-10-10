@@ -2,9 +2,11 @@
 import { site, productLink } from "../config/site";
 import ResourceMenu from "./ResourceMenu.astro";
 import Icon from "./Icon.astro";
+import SiteSearch from "./SiteSearch.astro";
 const path = Astro.url.pathname;
 const articleActive = path === "/posts.html" || path.startsWith("/posts/");
 const topicActive = path === "/topics.html" || path.startsWith("/topics/");
+const roadmapActive = path === "/roadmap.html" || path.startsWith("/roadmap/");
 ---
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
@@ -16,6 +18,7 @@ const topicActive = path === "/topics.html" || path.startsWith("/topics/");
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="/posts.html" class:list={[{ active: articleActive }]} aria-current={articleActive ? "page" : undefined}>Articles</a>
       <a href="/topics.html" class:list={[{ active: topicActive }]} aria-current={topicActive ? "page" : undefined}>Topics</a>
+      <a href="/roadmap.html" class:list={[{ active: roadmapActive }]} aria-current={roadmapActive ? "page" : undefined}>Roadmap</a>
       <ResourceMenu />
     </nav>
     <div class="header-product">
@@ -24,6 +27,7 @@ const topicActive = path === "/topics.html" || path.startsWith("/topics/");
         : <span class="product-pending" data-link-status="pending">{productLink.label}<span>Coming soon</span></span>}
     </div>
     <div class="header-actions">
+      <SiteSearch />
       <div class="theme-slot">
         <button type="button" class="theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme" hidden>
           <span class="theme-icon-moon"><Icon name="moon" size={20} /></span>
@@ -35,6 +39,7 @@ const topicActive = path === "/topics.html" || path.startsWith("/topics/");
       <nav class="mobile-panel" aria-label="Mobile navigation">
         <a href="/posts.html" aria-current={articleActive ? "page" : undefined}>Articles<Icon name="arrow-right" size={18} /></a>
         <a href="/topics.html" aria-current={topicActive ? "page" : undefined}>Topics<Icon name="arrow-right" size={18} /></a>
+        <a href="/roadmap.html" aria-current={roadmapActive ? "page" : undefined}>Roadmap<Icon name="arrow-right" size={18} /></a>
         <ResourceMenu />
         <p class="mobile-product">Open Builder <span class="pending-tag">Coming soon</span></p>
       </nav>

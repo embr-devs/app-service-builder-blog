@@ -3,8 +3,10 @@ import { createServer } from "node:http";
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sessionPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function createApp({ store, slugs, origin, engagement, now = Date.now, maxRequests = 120 }) {
+export function createApp({ store, slugs, origin, engagement, roadmapSlugs = [], roadmapEngagement, now = Date.now, maxRequests = 120 }) {
   const published = new Set(slugs);
+  const roadmap = new Set(roadmapSlugs);
+  if (roadmapSlugs.some((slug) => !slugPattern.test(slug) || slug === "completed")) throw new Error("Invalid roadmap manifest.");
   if (!published.size || slugs.some((slug) => !slugPattern.test(slug))) throw new Error("Invalid published article manifest.");
   if (new URL(origin).origin !== origin) throw new Error("SITE_URL must be an origin.");
   let windowStart = now();
@@ -33,9 +35,10 @@ export function createApp({ store, slugs, origin, engagement, now = Date.now, ma
       finally { inFlight--; }
       return;
     }
-    const match = /^\/api\/(views|engagement)\/([a-z0-9-]+)$/.exec(path);
-    if (!match || !published.has(match[2])) { send(404, { error: "article_not_found" }); return; }
-    const isEngagement = match[1] === "engagement";
+    const match = /^\/api\/(views|engagement|roadmap-engagement)\/([a-z0-9-]+)$/.exec(path);
+    const isRoadmap = match?.[1] === "roadmap-engagement";
+    if (!match || !(isRoadmap ? roadmap : published).has(match[2])) { send(404, { error: "article_not_found" }); return; }
+    const isEngagement = match[1] !== "views";
     const methods = isEngagement ? ["GET"] : ["GET", "POST"];
     if (!methods.includes(req.method)) {
       send(405, { error: "method_not_allowed" }, { Allow: methods.join(", ") }); return;
@@ -57,7 +60,7 @@ export function createApp({ store, slugs, origin, engagement, now = Date.now, ma
     }
     inFlight++;
     try {
-      if (isEngagement) { send(200, await engagement.read(match[2])); return; }
+      if (isEngagement) { send(200, await (isRoadmap ? roadmapEngagement : engagement).read(match[2])); return; }
       if (req.method === "GET") { send(200, { views: await store.read(match[2]) }); return; }
       let body = "";
       for await (const chunk of req) {

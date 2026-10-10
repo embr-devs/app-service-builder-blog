@@ -59,3 +59,12 @@ announcements, testimonials, or production hostname have been supplied.
 - Content and assets stay in the repository.
 - Pending links are honest, visible, and non-clickable.
 - Demo material must never pass as a real product announcement.
+# Roadmap and discovery
+
+The publication includes a public-facing feature roadmap sourced from private
+blog content, with one workflow board and independent availability labels.
+Provisional items are visibly qualified and are not delivery commitments.
+Readers can discuss each feature through a permanent public GitHub/Giscus thread.
+Completed work has a full history; only ten recent matching completions appear
+on the board. Header search includes published articles and roadmap items.
+Homepage article counts are read-only, as are archive and roadmap discussion totals.

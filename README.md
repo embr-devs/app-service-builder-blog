@@ -143,18 +143,22 @@ Published articles display PostgreSQL-backed approximate view counts. The static
 site calls the same-origin Builder API at `/api/views/<slug>`. The backend accepts
 only slugs from its build-generated published-route manifest. Drafts omit the
 counter; localhost and builds without `SITE_URL` never automatically record views.
-The all-articles page also displays totals on its cards using read-only GET
+The homepage featured story, every smaller homepage card, and the all-articles
+page display totals using read-only GET
 requests. Browsing, searching, or filtering that list does not record views.
 It also shows top-level comment counts (excluding replies) and all reactions on
 each article's Giscus/GitHub discussion (excluding reactions on comments).
 These link to the article's comments section. `/api/engagement/<slug>` reads
 the existing public Giscus API without tokens or reader sign-in; it never creates
-threads, comments, or reactions. Counts are cached for five minutes per API
+threads, comments, or reactions. Counts are cached for two minutes per API
 replica, with concurrent requests coalesced and failed reads held for 30 seconds
 before retry. A confirmed missing thread shows zero; service failures show
 unavailable, not zero. The Giscus endpoint is an upstream implementation API,
 not a versioned contract, so shape changes may temporarily make counts unavailable.
 The shared public comments configuration is staged separately into the backend.
+Counters load only on page open/reload; an already open page does not poll or
+refresh when the cache expires. Two minutes is a cache lifetime, not a push-update
+guarantee.
 
 The API is live on the [Builder staging blog](https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/).
 It runs alongside the static site in the same Builder app and connects to the
@@ -271,6 +275,45 @@ Once the hosted origin is known, maintain an origin allowlist in `giscus.json`
 in the **public comments repository**, retaining loopback origins only if local
 comment testing is wanted. Do not post secrets, personal data, or private
 diagnostic logs in public discussions.
+
+## Roadmap and site search
+
+`/roadmap.html` shows one workflow board: Backlog, Approved, In progress, Under
+review, and Done. Availability is independent: Not yet available, Private preview,
+Public preview, and GA have distinct tints and explicit text in both themes.
+Readers can discuss a feature on its permanent `/roadmap/<id>.html` page using
+the same public Giscus repository/category, with strict path matching. Renaming
+the title or moving a status preserves the discussion; changing the ID does not.
+Roadmap discussion counts use read-only `/api/roadmap-engagement/<id>` requests
+with a separate build-generated allowlist, the same two-minute cache policy, and
+the existing two-worker client queue. Roadmap browsing does not record views.
+
+Edit `src/content/roadmap.json` in the private blog source repository. Each item
+has an immutable safe `id`, title, summary, description, `workflow`, `availability`,
+and public-safe `rationale`. Optional fields are `draft` (excluded from every public
+route, search index, and API manifest), `provisional` (defaults to true),
+`completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
+availability before marking an item nonprovisional. Never put private source links,
+customer details, or secrets in this file. The initial 27 items are explicitly
+provisional; their conservative availability placeholders are not verified
+access information or delivery commitments.
+
+Done items require a completion date and are sorted newest completion first,
+with ID as a tie-breaker. The board shows at most ten matching Done items;
+search/availability filtering happens before that cap. `/roadmap/completed.html`
+shows the full history using the same items and discussion URLs. Editing an item
+does not change its completion date or imply GA. Moving it out of Done removes it
+from the completed history. `completed` is a reserved ID. No fake completions are
+seeded; an empty history is expected until delivery is confirmed.
+
+The header Search control opens a keyboard-accessible dialog with Cmd+K on Apple
+devices or Ctrl+K elsewhere. It fetches `/search-index.json` once on demand,
+matches article and roadmap titles/summaries/tags, and excludes drafts even in
+local draft preview. Arrow keys navigate results; Escape closes the dialog and
+returns focus. Without JavaScript, the trigger links to Articles and the normal
+Roadmap navigation remains available. Search creates no view or discussion writes.
+The blog uses a distinct open-book favicon with the complete enlarged Builder
+mark; the original header/footer product artwork is unchanged.
 
 ## Pull request checks
 

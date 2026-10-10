@@ -1,6 +1,6 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
-import { glob } from "astro/loaders";
+import { glob, file } from "astro/loaders";
 import { isAuthorId } from "./data/authors";
 import { isTopicId } from "./data/topics";
 
@@ -20,4 +20,22 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+const roadmap = defineCollection({
+  loader: file("./src/content/roadmap.json"),
+  schema: z.object({
+    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).refine((id) => id !== "completed", "Reserved roadmap route."),
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    description: z.string().min(1),
+    workflow: z.enum(["Backlog", "Approved", "In progress", "Under review", "Done"]),
+    availability: z.enum(["Not yet available", "Private preview", "Public preview", "GA"]),
+    rationale: z.string().min(1),
+    provisional: z.boolean().default(true),
+    draft: z.boolean().default(false),
+    completedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((date) =>
+      !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date, "Invalid completion date.").optional(),
+    publicLink: z.url({ protocol: /^https$/ }).optional(),
+  }).refine((item) => item.workflow !== "Done" || Boolean(item.completedDate), "Done items require a completion date."),
+});
+
+export const collections = { posts, roadmap };

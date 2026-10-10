@@ -1,12 +1,12 @@
 ---
 import { postUrl } from "../lib/format";
-interface Props { slug: string }
-const { slug } = Astro.props;
-const url = `${postUrl(slug)}#comments-heading`;
+interface Props { slug: string; kind?: "article" | "roadmap" }
+const { slug, kind = "article" } = Astro.props;
+const url = `${kind === "roadmap" ? `/roadmap/${slug}.html` : postUrl(slug)}#comments-heading`;
 ---
-<span class="article-engagement" data-article-engagement data-slug={slug} data-enabled={import.meta.env.SITE ? "true" : "false"} aria-live="polite" hidden>
+<span class="article-engagement" data-article-engagement data-slug={slug} data-kind={kind} data-enabled={import.meta.env.SITE ? "true" : "false"} aria-live="polite" hidden>
   <a href={url} data-comment-count title="Top-level comments; replies are not included."></a>
-  <a href={url} data-reaction-count title="All reactions on the article discussion; comment reactions are not included."></a>
+  <a href={url} data-reaction-count title="All reactions on this discussion; comment reactions are not included."></a>
   <span data-engagement-status hidden></span>
 </span>
 <script>

@@ -9,13 +9,14 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
 }).outputText;
 
-async function run({ hostname = "blog.example", enabled = true, ok = true, response = { comments: 1, reactions: 3 } } = {}) {
+async function run({ hostname = "blog.example", enabled = true, ok = true, kind = "article", response = { comments: 1, reactions: 3 } } = {}) {
   const calls = [];
   const warnings = [];
   const counters = ["first", "second", "third"].map(slug => {
     const parts = { "[data-comment-count]": {}, "[data-reaction-count]": {}, "[data-engagement-status]": { hidden: true } };
-    return { dataset: { slug, enabled: String(enabled) }, hidden: true, querySelector: selector => parts[selector], parts };
+    return { dataset: { slug, kind, enabled: String(enabled) }, hidden: true, querySelector: selector => parts[selector], parts };
   });
+
   let active = 0;
   let maxActive = 0;
   runInNewContext(compiled, {
@@ -32,6 +33,12 @@ async function run({ hostname = "blog.example", enabled = true, ok = true, respo
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
   return { calls, warnings, counters, maxActive };
 }
+
+test("roadmap counts use their own read-only endpoint and the same bounded queue", async () => {
+  const fixture = await run({ kind: "roadmap" });
+  assert.equal(fixture.maxActive, 2);
+  assert.ok(fixture.calls.every(call => call[0].startsWith("/api/roadmap-engagement/") && call[1].method === undefined && call[1].body === undefined));
+});
 
 test("archive engagement displays all comments/reactions with bounded read-only requests", async () => {
   const fixture = await run();

@@ -1,0 +1,11 @@
+---
+import { availabilities, availabilityKey } from "../lib/roadmap";
+---
+<form class="roadmap-filters" data-roadmap-form hidden role="search" aria-label="Filter roadmap">
+  <label>Search roadmap<input type="search" name="q" maxlength="200" placeholder="Find a feature" /></label>
+  <label>Availability<select name="availability"><option value="">All availability states</option>{availabilities.map((state) => <option value={state}>{state}</option>)}</select></label>
+  <button type="reset" class="filter-reset">Clear filters</button>
+</form>
+<p class="roadmap-legend">Availability is independent of work status: {availabilities.map((state) => <span class="availability-label" data-release={availabilityKey(state)}>{state}</span>)}</p>
+<p data-roadmap-results role="status" class="roadmap-result-count" hidden></p>
+<noscript><p class="roadmap-result-count">All items are listed below. Use your browser's Find command to search this page.</p></noscript>

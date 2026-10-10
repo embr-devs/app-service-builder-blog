@@ -12,9 +12,13 @@ const api = resolve(output, "../api");
 await cp("api", api, {
   recursive: true,
   filter: (source) => !source.split(/[\\/]/).some((segment) =>
-    ["node_modules", "tests", "published-posts.json", "setup.mjs", "schema.sql"].includes(segment)),
+    ["node_modules", "tests", "published-posts.json", "published-roadmap.json", "setup.mjs", "schema.sql"].includes(segment)),
 });
 await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\n");
+const roadmapSlugs = (await readdir(resolve(output, "roadmap")))
+  .filter((name) => name.endsWith(".html") && name !== "completed.html")
+  .map((name) => name.slice(0, -5)).sort();
+await writeFile(resolve(api, "published-roadmap.json"), JSON.stringify(roadmapSlugs) + "\n");
 await cp("src/config/comments.json", resolve(api, "comments-config.json"));
 const result = spawnSync("npm", ["ci", "--omit=dev", "--prefix", api], {
   stdio: "inherit",

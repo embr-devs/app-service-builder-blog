@@ -1,0 +1,27 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import RoadmapCard from "../components/RoadmapCard.astro";
+import RoadmapFilters from "../components/RoadmapFilters.astro";
+import { getRoadmap, workflows, completedItems } from "../lib/roadmap";
+const items = await getRoadmap();
+const done = completedItems(items);
+---
+<SiteLayout title="Roadmap" description="Explore App Service Builder plans and discuss individual features." demo>
+  <main id="main" class="page-shell roadmap-page" data-roadmap>
+    <header class="roadmap-heading"><h1>What we're building.</h1><p>Explore the direction of App Service Builder. Open a feature to discuss what would help your team.</p></header>
+    <aside class="roadmap-review"><strong>Provisional roadmap for review.</strong> These planning states and availability labels await product confirmation. “Not yet available” is a conservative placeholder, not a verified statement about current access. Plans can change; no delivery dates or release commitments are implied.</aside>
+    <RoadmapFilters />
+    <div class="roadmap-board">
+      {workflows.map((workflow) => {
+        const column = workflow === "Done" ? done : items.filter((item) => item.data.workflow === workflow);
+        return <section class="roadmap-column" data-roadmap-column data-workflow={workflow} aria-label={workflow}>
+          <h2>{workflow} <span data-column-count>{column.length}</span></h2>
+          {workflow === "Done" && <a class="completed-link" href="/roadmap/completed.html">View all completed work ({done.length})</a>}
+          <div class="roadmap-items">{column.map((item, index) => <RoadmapCard item={item} hidden={workflow === "Done" && index >= 10} />)}</div>
+          <p class="roadmap-column-empty" data-column-empty hidden={column.length > 0}>No items in this column.</p>
+        </section>;
+      })}
+    </div>
+  </main>
+  <script>import "../scripts/roadmap";</script>
+</SiteLayout>

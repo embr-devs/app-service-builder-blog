@@ -8,7 +8,8 @@ for (const counter of document.querySelectorAll<HTMLElement>("[data-article-enga
   const status = counter.querySelector<HTMLElement>("[data-engagement-status]");
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !comments || !reactions || !status) continue;
   const load = async () => {
-    const response = await fetch(`/api/engagement/${slug}`, {
+    const endpoint = counter.dataset.kind === "roadmap" ? "roadmap-engagement" : "engagement";
+    const response = await fetch(`/api/${endpoint}/${slug}`, {
       signal: AbortSignal.timeout(6_000), credentials: "omit", cache: "no-store",
     });
     if (!response.ok) throw new Error(`Discussion count API returned HTTP ${response.status}.`);

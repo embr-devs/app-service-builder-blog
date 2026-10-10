@@ -1,14 +1,15 @@
-export function createEngagementStore({ config, slugs, fetcher = fetch, now = Date.now }) {
+export function createEngagementStore({ config, slugs, pathPrefix = "/posts", fetcher = fetch, now = Date.now }) {
   if (!/^[a-z0-9-]+\/[a-z0-9-]+$/i.test(config.repository) || !config.category) {
     throw new Error("Invalid comments configuration.");
   }
   const published = new Set(slugs);
+  if (!["/posts", "/roadmap"].includes(pathPrefix)) throw new Error("Invalid discussion path.");
   const cache = new Map();
   const load = async (slug) => {
     const url = new URL("https://giscus.app/api/discussions");
     url.search = new URLSearchParams({
       repo: config.repository, category: config.category,
-      term: `/posts/${slug}.html`, strict: "true", first: "1",
+      term: `${pathPrefix}/${slug}.html`, strict: "true", first: "1",
     }).toString();
     const response = await fetcher(url, {
       signal: AbortSignal.timeout(4_000), redirect: "error",
@@ -41,7 +42,7 @@ export function createEngagementStore({ config, slugs, fetcher = fetch, now = Da
       if (!published.has(slug)) throw new Error("Unknown published article.");
       const prior = cache.get(slug);
       if (prior && prior.expiresAt > now()) return prior.promise;
-      const entry = { expiresAt: now() + 5 * 60_000, promise: null };
+      const entry = { expiresAt: now() + 120_000, promise: null };
       entry.promise = load(slug).catch((error) => {
         entry.expiresAt = now() + 30_000;
         throw error;

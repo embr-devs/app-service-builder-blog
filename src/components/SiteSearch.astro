@@ -1,0 +1,16 @@
+---
+import Icon from "./Icon.astro";
+---
+<a class="search-trigger" href="/posts.html" aria-label="Search articles and roadmap" data-search-trigger>
+  <Icon name="search" size={18} /><span class="search-label">Search</span><kbd data-search-key hidden></kbd>
+</a>
+<dialog class="site-search" aria-labelledby="site-search-heading" data-site-search>
+  <div class="search-dialog-heading"><h2 id="site-search-heading">Search the blog and roadmap</h2><button type="button" data-search-close aria-label="Close search"><Icon name="close" /></button></div>
+  <label class="sr-only" for="site-search-input">Search articles and roadmap items</label>
+  <input type="search" id="site-search-input" maxlength="200" placeholder="Find an article or feature" autocomplete="off" />
+  <p class="search-status" role="status" aria-live="polite" data-search-status>Start typing to find articles and roadmap items.</p>
+  <button type="button" data-search-retry hidden>Retry search index</button>
+  <ul class="site-search-results" data-search-results></ul>
+  <p class="search-help">Use the arrow keys to navigate results. Escape closes search.</p>
+</dialog>
+<script>import "../scripts/search-dialog";</script>

@@ -30,7 +30,10 @@ test("discussion totals use exact strict article mapping and cache/coalesce with
   assert.equal(calls, 1);
   await store.read(slugs[0]);
   assert.equal(calls, 1);
-  time = 300_001;
+  time = 119_999;
+  await store.read(slugs[0]);
+  assert.equal(calls, 1);
+  time = 120_000;
   await store.read(slugs[0]);
   assert.equal(calls, 2);
   assert.throws(() => store.read("draft"));
@@ -84,4 +87,29 @@ test("engagement HTTP endpoint is read-only, allowlisted, rate-limited and expli
   assert.deepEqual(await failed.json(), { error: "engagement_unavailable" });
   await fetch(url);
   assert.equal((await fetch(url)).status, 429);
+});
+
+test("roadmap discussions are strictly mapped independently of an article with the same slug", async (t) => {
+  const terms = [];
+  const fetcher = async (url) => { terms.push(url.searchParams.get("term")); return json(); };
+  const article = createEngagementStore({ config, slugs, fetcher });
+  const roadmap = createEngagementStore({ config, slugs, pathPrefix: "/roadmap", fetcher });
+  await article.read(slugs[0]);
+  await roadmap.read(slugs[0]);
+  assert.deepEqual(terms, ["/posts/a-small-manifest.html", "/roadmap/a-small-manifest.html"]);
+  assert.throws(() => createEngagementStore({ config, slugs, pathPrefix: "https://untrusted.example" }));
+  const server = createApp({
+    store: { health: async () => {}, read: async () => { throw new Error("Must not read roadmap views"); }, record: async () => { throw new Error("Must not record roadmap views"); } },
+    engagement: article, roadmapEngagement: roadmap, slugs: ["article-only"], roadmapSlugs: slugs, origin: "https://blog.example",
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const url = `${origin}/api/roadmap-engagement/${slugs[0]}`;
+  assert.deepEqual(await (await fetch(url)).json(), { comments: 7, reactions: 3 });
+  assert.equal((await fetch(url, { method: "POST" })).status, 405);
+  assert.equal((await fetch(`${origin}/api/views/${slugs[0]}`)).status, 404);
+  assert.equal((await fetch(`${origin}/api/roadmap-engagement/article-only`)).status, 404);
+  assert.equal((await fetch(`${origin}/api/roadmap-engagement/completed`)).status, 404);
 });

@@ -4,6 +4,8 @@ import Icon from "../components/Icon.astro";
 import PostMeta from "../components/PostMeta.astro";
 import PostCard from "../components/PostCard.astro";
 import AuthorByline from "../components/AuthorByline.astro";
+import ArticleViews from "../components/ArticleViews.astro";
+import ArticleEngagement from "../components/ArticleEngagement.astro";
 import { getPosts, getAuthor, getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import { topicEntries } from "../data/topics";
@@ -37,6 +39,7 @@ const demo = posts.some((post) => post.data.demo);
             {featured.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}
           </div>
           {author && <div class="featured-author"><AuthorByline author={author}><PostMeta post={featured} /></AuthorByline></div>}
+          {!featured.data.draft && <div class="post-card-counts"><ArticleViews slug={featured.id} readOnly /><ArticleEngagement slug={featured.id} /></div>}
           <a class="read-story" href={postUrl(featured.id)}>Read the story <Icon name="arrow-up-right" size={20} /></a>
         </div>
       </section>
@@ -50,9 +53,9 @@ const demo = posts.some((post) => post.data.demo);
         <a class="text-link" href="/posts.html">All articles <Icon name="arrow-right" size={18} /></a>
       </div>
       {recent.length > 0
-        ? <div class="story-grid">{recent.slice(0, 2).map((post) => <PostCard post={post} />)}</div>
+        ? <div class="story-grid">{recent.slice(0, 2).map((post) => <PostCard post={post} showViews />)}</div>
         : <p class="empty-editorial">More stories will find a home here. Browse the topics below in the meantime.</p>}
-      {recent.length > 2 && <div class="compact-stories">{recent.slice(2, 4).map((post) => <PostCard post={post} variant="row" />)}</div>}
+      {recent.length > 2 && <div class="compact-stories">{recent.slice(2, 4).map((post) => <PostCard post={post} variant="row" showViews />)}</div>}
     </section>
 
     <section class="topic-section" aria-labelledby="topic-heading">
