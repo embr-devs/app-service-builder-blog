@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sessionPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function createApp({ store, slugs, origin, now = Date.now, maxRequests = 120 }) {
+export function createApp({ store, slugs, origin, engagement, now = Date.now, maxRequests = 120 }) {
   const published = new Set(slugs);
   if (!published.size || slugs.some((slug) => !slugPattern.test(slug))) throw new Error("Invalid published article manifest.");
   if (new URL(origin).origin !== origin) throw new Error("SITE_URL must be an origin.");
@@ -33,10 +33,12 @@ export function createApp({ store, slugs, origin, now = Date.now, maxRequests = 
       finally { inFlight--; }
       return;
     }
-    const match = /^\/api\/views\/([a-z0-9-]+)$/.exec(path);
-    if (!match || !published.has(match[1])) { send(404, { error: "article_not_found" }); return; }
-    if (!["GET", "POST"].includes(req.method)) {
-      send(405, { error: "method_not_allowed" }, { Allow: "GET, POST" }); return;
+    const match = /^\/api\/(views|engagement)\/([a-z0-9-]+)$/.exec(path);
+    if (!match || !published.has(match[2])) { send(404, { error: "article_not_found" }); return; }
+    const isEngagement = match[1] === "engagement";
+    const methods = isEngagement ? ["GET"] : ["GET", "POST"];
+    if (!methods.includes(req.method)) {
+      send(405, { error: "method_not_allowed" }, { Allow: methods.join(", ") }); return;
     }
     if (now() - windowStart >= 60_000) { requests = 0; windowStart = now(); }
     if (++requests > maxRequests || inFlight >= 8) {
@@ -55,7 +57,8 @@ export function createApp({ store, slugs, origin, now = Date.now, maxRequests = 
     }
     inFlight++;
     try {
-      if (req.method === "GET") { send(200, { views: await store.read(match[1]) }); return; }
+      if (isEngagement) { send(200, await engagement.read(match[2])); return; }
+      if (req.method === "GET") { send(200, { views: await store.read(match[2]) }); return; }
       let body = "";
       for await (const chunk of req) {
         body += chunk.toString("utf8");
@@ -68,10 +71,10 @@ export function createApp({ store, slugs, origin, now = Date.now, maxRequests = 
         || Object.keys(input).length !== 1) {
         send(400, { error: "invalid_session" }); return;
       }
-      send(200, await store.record(match[1], input.session));
+      send(200, await store.record(match[2], input.session));
     } catch (error) {
-      console.error("View-count request failed.", { code: error.code || "request_error" });
-      if (!res.headersSent && !res.destroyed) send(503, { error: "counter_unavailable" });
+      console.error(isEngagement ? "Discussion count request failed." : "View-count request failed.", { code: error.code || "request_error" });
+      if (!res.headersSent && !res.destroyed) send(503, { error: isEngagement ? "engagement_unavailable" : "counter_unavailable" });
     } finally { inFlight--; }
   });
   server.requestTimeout = 5_000;

@@ -4,6 +4,7 @@ import { getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import PostMeta from "./PostMeta.astro";
 import ArticleViews from "./ArticleViews.astro";
+import ArticleEngagement from "./ArticleEngagement.astro";
 import Icon from "./Icon.astro";
 interface Props { post: Post; variant?: "story" | "row"; showViews?: boolean }
 const { post, variant = "story", showViews = false } = Astro.props;
@@ -23,6 +24,7 @@ const topic = post.data.tags[0];
       {topic && <a class="topic-label" href={topicUrl(topic)}>{getTopic(topic).label}</a>}
       <PostMeta post={post} />
       {showViews && !post.data.draft && <ArticleViews slug={post.id} readOnly />}
+      {showViews && !post.data.draft && <ArticleEngagement slug={post.id} />}
     </div>
   </div>
 </article>

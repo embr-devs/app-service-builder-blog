@@ -15,6 +15,7 @@ await cp("api", api, {
     ["node_modules", "tests", "published-posts.json", "setup.mjs", "schema.sql"].includes(segment)),
 });
 await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\n");
+await cp("src/config/comments.json", resolve(api, "comments-config.json"));
 const result = spawnSync("npm", ["ci", "--omit=dev", "--prefix", api], {
   stdio: "inherit",
   env: Object.fromEntries(Object.entries(process.env).filter(([name]) =>

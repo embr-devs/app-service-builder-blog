@@ -145,6 +145,16 @@ only slugs from its build-generated published-route manifest. Drafts omit the
 counter; localhost and builds without `SITE_URL` never automatically record views.
 The all-articles page also displays totals on its cards using read-only GET
 requests. Browsing, searching, or filtering that list does not record views.
+It also shows top-level comment counts (excluding replies) and all reactions on
+each article's Giscus/GitHub discussion (excluding reactions on comments).
+These link to the article's comments section. `/api/engagement/<slug>` reads
+the existing public Giscus API without tokens or reader sign-in; it never creates
+threads, comments, or reactions. Counts are cached for five minutes per API
+replica, with concurrent requests coalesced and failed reads held for 30 seconds
+before retry. A confirmed missing thread shows zero; service failures show
+unavailable, not zero. The Giscus endpoint is an upstream implementation API,
+not a versioned contract, so shape changes may temporarily make counts unavailable.
+The shared public comments configuration is staged separately into the backend.
 
 The API is live on the [Builder staging blog](https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/).
 It runs alongside the static site in the same Builder app and connects to the

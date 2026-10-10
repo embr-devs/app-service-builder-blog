@@ -437,3 +437,6 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 }
 .article-views { display: block; color: var(--muted); font-size: .8125rem; margin-top: .25rem; }
 .article-views[hidden] { display: none; }
+.article-engagement { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: .8125rem; }
+.article-engagement[hidden] { display: none; }
+.article-engagement a:hover { color: var(--violet); }
