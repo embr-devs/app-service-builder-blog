@@ -66,6 +66,21 @@ if (dialog && board && typeof dialog.showModal === "function") {
     else history.pushState({ ...history.state, roadmapPanel: true }, "", stateUrl);
   });
   close.addEventListener("click", () => dialog.close());
+  const outsidePanel = (event: MouseEvent) => {
+    const bounds = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < bounds.left || event.clientX >= bounds.right
+      || event.clientY < bounds.top || event.clientY >= bounds.bottom);
+  };
+  let backdropPress = false;
+  dialog.addEventListener("pointerdown", (event) => {
+    backdropPress = event.button === 0 && outsidePanel(event);
+  });
+  dialog.addEventListener("pointercancel", () => { backdropPress = false; });
+  dialog.addEventListener("click", (event) => {
+    const dismiss = backdropPress && outsidePanel(event);
+    backdropPress = false;
+    if (dismiss) dialog.close();
+  });
   dialog.addEventListener("close", () => {
     clean();
     if (!navigating) {

@@ -313,6 +313,9 @@ does not change its completion date or imply GA. Moving it out of Done removes i
 from the completed history. `completed` is a reserved ID. No fake completions are
 seeded; an empty history is expected until delivery is confirmed.
 
+Clicking the dimmed page outside a feature panel also closes it; clicks within
+the panel keep it open.
+
 The header search box accepts typing directly, with results dropping beneath it.
 Cmd+K on Apple devices or Ctrl+K elsewhere focuses that same box.
 It fetches `/search-index.json` once on demand,
