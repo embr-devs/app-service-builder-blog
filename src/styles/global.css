@@ -435,3 +435,5 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+.article-views { display: block; color: var(--muted); font-size: .8125rem; margin-top: .25rem; }
+.article-views[hidden] { display: none; }

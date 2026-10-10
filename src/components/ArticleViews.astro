@@ -1,0 +1,9 @@
+---
+interface Props { slug: string }
+const { slug } = Astro.props;
+const enabled = Boolean(import.meta.env.SITE);
+---
+<span class="article-views" data-article-views data-slug={slug} data-enabled={enabled ? "true" : "false"} aria-live="polite" hidden></span>
+<script>
+  import "../scripts/views";
+</script>

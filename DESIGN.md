@@ -57,6 +57,12 @@ the body column. Public-posting guidance, accessible loading status and failure 
 and a GitHub link precede the widget. Reading and the no-JavaScript link remain
 available if comments fail. Draft previews never load or link public comments.
 
+Article view totals sit quietly below the reading metadata and use the existing
+muted text token in both themes. Counts are approximate session/day-deduplicated
+visits, not unique readers. A failed API shows "Views unavailable", without
+blocking the article. Draft/local previews do not record; the database is accessed
+only by the `/api` Node process, never by static/browser code.
+
 ## Responsive invariants
 
 No horizontal page overflow at narrow mobile sizes. Story images may crop

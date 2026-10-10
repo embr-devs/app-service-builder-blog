@@ -2,7 +2,8 @@
 
 A Git-authored engineering publication built with Astro, TypeScript, and MDX.
 All branding and original illustrations are stored locally. The site generates
-static HTML; it has no database, server process, analytics, or external font service.
+static HTML, with a small Node API and external PostgreSQL for article view counts.
+No external font service or full visitor-analytics suite is used.
 
 ## Run locally
 
@@ -136,12 +137,89 @@ The skills are also readable guides for human contributors.
 New work stays `draft: true` until explicitly approved. A passing review means
 ready for editorial approval, not permission to publish, push, or deploy.
 
+## Article view counts
+
+Published articles display PostgreSQL-backed approximate view counts. The static
+site calls the same-origin Builder API at `/api/views/<slug>`. The backend accepts
+only slugs from its build-generated published-route manifest. Drafts omit the
+counter; localhost and builds without `SITE_URL` never automatically record views.
+
+A view means **one article visit per browser session per UTC day**, not a unique
+person. A random session identifier lives in `sessionStorage`, not a cookie; it
+is hashed before database storage. Raw IPs, browser fingerprints, and geolocation
+are not collected by this feature. Blocked browser storage falls back to a
+read-only count. The API atomically records a receipt, total, and daily total.
+Repeated POSTs are idempotent for that article/session/day, including after
+restart. Receipts older than two days are deleted in bounded hourly batches.
+Totals and daily aggregates remain. Clearing storage, new sessions, and malicious
+clients can increase counts; this is not audited traffic or a full analytics suite.
+
+`GET /api/views/<slug>` reads a total; `POST` sends `{ "session": "<UUID-v4>" }`
+with JSON and the configured site Origin. No browser/database credentials are
+needed for the public API. `/api/health` checks database reachability. Requests
+have bounded body sizes/timeouts/concurrency and a 120-request/minute limit per
+API replica, not a distributed per-visitor firewall. Errors show **Views
+unavailable**, never a fabricated zero, and don't block reading or comments.
+
+The API uses `PGHOST`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` from Builder
+variables, alongside the existing `SITE_URL`. All Builder components receive
+these variables during builds and runtime: there is no runtime-only secret
+toggle. Never read database settings from Astro/client code, log environment
+values, commit credentials, or embed them in output. The build must be inspected
+for secret leakage. Remote database connections verify TLS certificates.
+`api/database.mjs` isolates credentials/pooling for a future identity-token
+implementation; it currently uses staging-only password authentication.
+
+The PostgreSQL schema is `api/schema.sql`. Deployment setup uses a separate
+administrator; runtime role `blog_counter` can update counters and prune receipts
+but cannot create tables or administer the database. Schema changes must be
+applied separately and remain compatible with retained Builder versions. The
+runtime image deliberately excludes administrative setup/migration files.
+
+The approved staging server is `asb-blog-pg-0444ff3f` in westus2, under
+`rg-azure-app-service-builder-blog`: PostgreSQL 16, Standard_B1ms, 32 GiB, and
+7-day backups. `infra/provision-postgres.py` provisions this exact new server,
+sets up the restricted role, stores credentials without printing them, and
+removes its temporary single-IP setup rule. It refuses to replace an existing
+server; do not rerun it to reset a working database. The generated admin password
+is not retained: reset it through Azure for future administrative work.
+
+The **staging Azure-services firewall exception was explicitly approved**:
+Azure workloads in other subscriptions can attempt connections. It is not
+restricted to this Builder app, although TLS/password/database privileges still
+apply. There is no all-internet firewall rule. Replace the broad Azure exception
+with qualified narrow egress/private networking before production; Builder's
+current preview does not expose those customer networking controls. Deleting
+the Builder app will not delete PostgreSQL or its data.
+
+Local API validation requires an **isolated loopback PostgreSQL database named
+`blog_api_test`** and an administrative test role:
+
+```bash
+npm ci --prefix api
+PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=blog_api_test PGUSER=your_test_admin \
+  npm test --prefix api
+```
+
+Supply a local test password through the environment if required. Never point
+integration tests at a real blog database: tests truncate counter tables and
+create/remove a temporary restricted role. CI uses a PostgreSQL 16 service.
+For compute packaging, use a separate fresh output directory:
+
+```bash
+DESTINATION_DIR=/absolute/path/to/fresh-api-output npm run build:api
+```
+
+This generates `api/` with runtime dependencies and the public-route allowlist.
+The existing `build:builder` stages static content only. Both are declared in
+`builder.yaml`, with the API mounted at `/api` and static assets at `/`.
+
 ## Article comments
 
 Published articles use [Giscus](https://giscus.app), backed by public GitHub
 Discussions in [embr-devs/app-service-builder-blog-comments](https://github.com/embr-devs/app-service-builder-blog-comments).
-The blog's source repository stays private. No database, backend, or API secret
-is added to the site.
+The blog's source repository stays private. Comments require no additional
+database, backend, or browser API secret.
 
 Comments load automatically on published articles, without a button or sign-in.
 The external Giscus script, styles, and iframe contact Giscus when the article loads.
@@ -224,7 +302,8 @@ configuration reads the process environment, not `.env` files automatically.
 
 ## Builder packaging
 
-The root `builder.yaml` declares one static Node build, mounted at `/`. It runs:
+The root `builder.yaml` declares a static Node build at `/` and a web API at `/api`.
+The static component runs:
 
 ```bash
 npm ci

@@ -9,14 +9,14 @@ web
 ## Product Purpose
 
 A Git-authored App Service Builder blog for sharing engineering articles and
-practical learning material. The first deliverable runs locally; deployment is
-deferred.
+practical learning material. It runs locally and on a qualified Builder staging target.
 
 ## Capabilities and Constraints
 
 Astro, TypeScript, and Markdown/MDX; static HTML with explicit `.html` page URLs.
 Homepage, articles, searchable archive, topics, and resource navigation. No CMS,
-newsletter, analytics, or backend. Builder packaging uses `builder.yaml`
+newsletter, or full analytics suite. A small Node/PostgreSQL backend counts article
+views. Builder packaging uses `builder.yaml`
 and stages built output beneath `DESTINATION_DIR`.
 
 Repository skills guide drafting and evidence-based editorial review. Authors
@@ -33,6 +33,13 @@ repository; the blog source stays private. The widget loads automatically,
 follows the reading theme, and is absent from unpublished draft previews.
 Anyone can read comments without signing in. Posting and reactions are public
 and require GitHub authorization.
+
+Published articles also show approximate PostgreSQL-backed views via the same-origin
+Builder API. A view is deduplicated by article/browser session/UTC day, not unique
+people. Drafts and local previews do not auto-count. Storage failures never block
+the article or display a fabricated zero. No raw IPs or geolocation are collected
+by this feature. Staging password authentication and its approved Azure-services
+database firewall exception are not production security qualifications.
 
 ## Brand Commitments
 

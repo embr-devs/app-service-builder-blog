@@ -19,6 +19,20 @@ jobs:
     name: Blog validation
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: blog_test_admin
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: blog_api_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +49,14 @@ jobs:
         run: npm run check
       - name: Run regression tests
         run: npm test
+      - name: Test API transactions and permissions
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGDATABASE: blog_api_test
+          PGUSER: blog_test_admin
+          PGPASSWORD: local-ci-only
+        run: npm ci --prefix api && npm test --prefix api
       - name: Build and verify the Builder artifact
         env:
           BLOG_PREVIEW_DRAFTS: "1"
@@ -42,3 +64,8 @@ jobs:
           destination="$(mktemp -d "$RUNNER_TEMP/builder-blog.XXXXXX")"
           DESTINATION_DIR="$destination" npm run build:builder
           npm run verify:output -- "$destination/dist"
+          api_destination="$(mktemp -d "$RUNNER_TEMP/builder-api.XXXXXX")"
+          DESTINATION_DIR="$api_destination" npm run build:api
+          test -f "$api_destination/api/server.mjs"
+          test -f "$api_destination/api/node_modules/pg/package.json"
+          node -e 'const fs=require("node:fs"); const slugs=JSON.parse(fs.readFileSync(process.argv[1])); if (!slugs.length || slugs.includes("unpublished-example")) process.exit(1)' "$api_destination/api/published-posts.json"

@@ -1,0 +1,27 @@
+import { cp, readdir, readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { stageBuilderOutput } from "./stage-builder.mjs";
+
+const output = await stageBuilderOutput();
+const slugs = (await readdir(resolve(output, "posts")))
+  .filter((name) => name.endsWith(".html"))
+  .map((name) => name.slice(0, -5)).sort();
+if (!slugs.length) throw new Error("No published articles found.");
+const api = resolve(output, "../api");
+await cp("api", api, {
+  recursive: true,
+  filter: (source) => !source.split(/[\\/]/).some((segment) =>
+    ["node_modules", "tests", "published-posts.json", "setup.mjs", "schema.sql"].includes(segment)),
+});
+await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\n");
+const result = spawnSync("npm", ["ci", "--omit=dev", "--prefix", api], {
+  stdio: "inherit",
+  env: Object.fromEntries(Object.entries(process.env).filter(([name]) =>
+    !name.startsWith("PG") && name !== "DATABASE_URL")),
+});
+if (result.error) throw result.error;
+if (result.status !== 0) throw new Error("API dependency staging failed.");
+const metadata = JSON.parse(await readFile(resolve(api, "package.json"), "utf8"));
+if (!metadata.dependencies.pg) throw new Error("Missing staged PostgreSQL client.");
+console.log(`Builder API staged with ${slugs.length} published slugs at ${api}`);

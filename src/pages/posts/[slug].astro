@@ -5,6 +5,7 @@ import Icon from "../../components/Icon.astro";
 import PostMeta from "../../components/PostMeta.astro";
 import AuthorByline from "../../components/AuthorByline.astro";
 import ArticleComments from "../../components/ArticleComments.astro";
+import ArticleViews from "../../components/ArticleViews.astro";
 import { getPosts, getAuthor, getTopic, type Post } from "../../lib/posts";
 import { postUrl, topicUrl } from "../../lib/format";
 
@@ -38,7 +39,7 @@ const illustrationAlts = {
       <h1>{post.data.title}</h1>
       <p class="article-deck">{post.data.summary}</p>
       <div class="article-byline">
-        <AuthorByline author={author} variant="full"><PostMeta post={post} /></AuthorByline>
+        <AuthorByline author={author} variant="full"><PostMeta post={post} />{!post.data.draft && <ArticleViews slug={post.id} />}</AuthorByline>
         <div class="article-tags">{post.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}</div>
       </div>
       {post.data.demo && <p class="article-demo-notice">Demo article &middot; Sample writing and dates, not a product announcement.</p>}
