@@ -112,7 +112,7 @@ test("homepage covers featured and both recent card shapes, and search cannot pu
   const roadmap = await read("src/lib/roadmap.ts");
   assert.match(roadmap, /!data\.draft/);
   assert.match(roadmap, /b\.data\.completedDate/);
-  const detail = await read("src/pages/roadmap/[slug].astro");
+  const detail = await read("src/components/RoadmapDetails.astro");
   assert.match(detail, /ArticleComments postPath=\{roadmapUrl\(item\.id\)\}/);
   const staging = await read("scripts/stage-api.mjs");
   assert.match(staging, /name !== "completed\.html"/);

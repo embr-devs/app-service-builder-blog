@@ -2,6 +2,7 @@
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import RoadmapCard from "../../components/RoadmapCard.astro";
 import RoadmapFilters from "../../components/RoadmapFilters.astro";
+import RoadmapPanel from "../../components/RoadmapPanel.astro";
 import { getRoadmap, completedItems } from "../../lib/roadmap";
 const items = completedItems(await getRoadmap());
 ---
@@ -16,5 +17,6 @@ const items = completedItems(await getRoadmap());
       <p class="roadmap-column-empty" data-column-empty hidden={items.length > 0}>No completed items yet. We will add work here once completion is confirmed.</p>
     </section>
   </main>
+  <RoadmapPanel items={items} />
   <script>import "../../scripts/roadmap";</script>
 </SiteLayout>

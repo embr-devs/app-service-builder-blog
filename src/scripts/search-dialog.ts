@@ -9,20 +9,32 @@ const isEntry = (entry: unknown): entry is SearchEntry => {
     && typeof value.url === "string" && /^\/(?:posts|roadmap)\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(value.url)
     && (value.kind === "Article" || value.kind === "Roadmap");
 };
-const trigger = document.querySelector<HTMLAnchorElement>("[data-search-trigger]");
-const dialog = document.querySelector<HTMLDialogElement>("[data-site-search]");
-if (trigger && dialog && typeof dialog.showModal === "function") {
-  const input = dialog.querySelector<HTMLInputElement>("input");
-  const results = dialog.querySelector<HTMLUListElement>("[data-search-results]");
-  const status = dialog.querySelector<HTMLElement>("[data-search-status]");
-  const retry = dialog.querySelector<HTMLButtonElement>("[data-search-retry]");
-  const close = dialog.querySelector<HTMLButtonElement>("[data-search-close]");
-  if (!input || !results || !status || !retry || !close) throw new Error("Missing site search controls.");
+const root = document.querySelector<HTMLElement>("[data-header-search]");
+if (root) {
+  const panel = root.querySelector<HTMLElement>("[data-site-search]");
+  const input = root.querySelector<HTMLInputElement>("input");
+  const form = root.querySelector<HTMLFormElement>("form");
+  const results = root.querySelector<HTMLUListElement>("[data-search-results]");
+  const status = root.querySelector<HTMLElement>("[data-search-status]");
+  const retry = root.querySelector<HTMLButtonElement>("[data-search-retry]");
+  if (!panel || !input || !results || !status || !retry || !form) throw new Error("Missing site search controls.");
   let entries: SearchEntry[] | undefined;
   let loading: Promise<void> | undefined;
-  let restoreFocus: HTMLElement | null = null;
+  let activeIndex = -1;
+  const select = (index: number) => {
+    const links = Array.from(results.querySelectorAll<HTMLAnchorElement>("a"));
+    activeIndex = index;
+    for (const [i, link] of links.entries()) link.setAttribute("aria-selected", String(i === index));
+    const active = links[index];
+    if (active) {
+      input.setAttribute("aria-activedescendant", active.id);
+      active.scrollIntoView({ block: "nearest" });
+    } else input.removeAttribute("aria-activedescendant");
+  };
   const render = () => {
     results.replaceChildren();
+    activeIndex = -1;
+    input.removeAttribute("aria-activedescendant");
     if (!entries) return;
     if (!input.value.trim()) { status.textContent = "Start typing to find articles and roadmap items."; return; }
     const matches = entries.filter((entry) => matchesPost(entry, input.value, ""));
@@ -31,6 +43,10 @@ if (trigger && dialog && typeof dialog.showModal === "function") {
       const li = document.createElement("li");
       const link = document.createElement("a");
       link.href = entry.url;
+      li.setAttribute("role", "presentation");
+      link.setAttribute("role", "option");
+      link.setAttribute("aria-selected", "false");
+      link.id = `search-result-${results.children.length}`;
       const label = document.createElement("span");
       label.className = "search-result-kind";
       label.textContent = entry.kind;
@@ -81,33 +97,59 @@ if (trigger && dialog && typeof dialog.showModal === "function") {
     return loading;
   };
   const open = () => {
-    if (dialog.open) return;
-    restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : trigger;
-    dialog.showModal();
-    input.focus();
+    panel.hidden = false;
+    input.setAttribute("aria-expanded", "true");
     void load();
   };
-  trigger.setAttribute("aria-haspopup", "dialog");
-  const key = trigger.querySelector<HTMLElement>("[data-search-key]");
+  const dismiss = () => {
+    panel.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    select(-1);
+  };
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-controls", results.id);
+  input.setAttribute("aria-expanded", "false");
+  const key = root.querySelector<HTMLElement>("[data-search-key]");
   if (key) { key.textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "\u2318 K" : "Ctrl K"; key.hidden = false; }
-  trigger.addEventListener("click", (event) => { event.preventDefault(); open(); });
-  close.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => restoreFocus?.focus());
-  input.addEventListener("input", render);
+  input.addEventListener("focus", open);
+  input.addEventListener("click", open);
+  input.addEventListener("input", () => { render(); open(); });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const selected = results.querySelector<HTMLAnchorElement>('a[aria-selected="true"]');
+    if (selected && !panel.hidden) selected.click();
+    else if (!panel.hidden && results.querySelector("a")) results.querySelector<HTMLAnchorElement>("a")?.click();
+    else open();
+  });
   retry.addEventListener("click", () => { void load(); });
   document.addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !event.altKey && !event.isComposing) {
-      event.preventDefault(); open();
+      event.preventDefault(); input.focus(); open();
     }
   });
-  dialog.addEventListener("keydown", (event) => {
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      input.focus();
+      dismiss();
+      return;
+    }
     if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
     const links = Array.from(results.querySelectorAll<HTMLAnchorElement>("a"));
     if (!links.length) return;
-    const current = links.findIndex((link) => link === document.activeElement);
-    const next = current < 0 ? (event.key === "ArrowDown" ? 0 : links.length - 1)
-      : (current + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+    const next = activeIndex < 0 ? (event.key === "ArrowDown" ? 0 : links.length - 1)
+      : (activeIndex + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
     event.preventDefault();
-    links[next]?.focus();
+    input.focus();
+    panel.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    select(next);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target instanceof Node && !root.contains(event.target)) dismiss();
+  });
+  root.addEventListener("focusout", (event) => {
+    if (!(event.relatedTarget instanceof Node) || !root.contains(event.relatedTarget)) dismiss();
   });
 }

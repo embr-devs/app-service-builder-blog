@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import RoadmapCard from "../components/RoadmapCard.astro";
 import RoadmapFilters from "../components/RoadmapFilters.astro";
+import RoadmapPanel from "../components/RoadmapPanel.astro";
 import { getRoadmap, workflows, completedItems } from "../lib/roadmap";
 const items = await getRoadmap();
 const done = completedItems(items);
@@ -23,5 +24,6 @@ const done = completedItems(items);
       })}
     </div>
   </main>
+  <RoadmapPanel items={items} />
   <script>import "../scripts/roadmap";</script>
 </SiteLayout>

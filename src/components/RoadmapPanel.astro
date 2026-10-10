@@ -1,0 +1,16 @@
+---
+import RoadmapDetails from "./RoadmapDetails.astro";
+import Icon from "./Icon.astro";
+import type { RoadmapItem } from "../lib/roadmap";
+interface Props { items: RoadmapItem[] }
+const { items } = Astro.props;
+---
+<dialog class="roadmap-panel" data-roadmap-panel aria-labelledby="roadmap-panel-heading">
+  <div class="roadmap-panel-toolbar">
+    <a data-panel-permalink class="text-link">Open feature page <Icon name="arrow-up-right" size={16} /></a>
+    <button type="button" data-panel-close aria-label="Close feature details"><Icon name="close" /></button>
+  </div>
+  <div class="roadmap-panel-content" data-panel-content></div>
+</dialog>
+{items.map((item) => <template data-roadmap-template={item.id}><RoadmapDetails item={item} panel /></template>)}
+<script>import "../scripts/roadmap-panel";</script>

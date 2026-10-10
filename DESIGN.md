@@ -39,16 +39,21 @@ preview is visibly labeled and noindex, without changing production visibility.
 The archive uses readable rows and a focused search field. Topic buttons combine
 with search and expose their selection through `aria-pressed` and URL state.
 
-The header has a compact Search pill with a platform-specific keyboard hint,
-collapsing to an icon on narrow screens. A native modal dialog searches local
-published articles and roadmap items with clear result-type labels. Keep loading,
-retry, empty results, keyboard navigation, and focus return explicit.
+The header has a directly editable search box with a platform-specific keyboard
+hint. Results drop beneath the box without a centered modal or backdrop.
+Search local published articles and roadmap items with clear result-type labels.
+Keep loading, retry, empty results, keyboard selection, outside-click dismissal,
+and continuous typing focus explicit. Narrow screens retain the editable input.
 
 The roadmap is one workflow board, with mobile stacked sections and permanent
 feature detail pages. Availability is independent of workflow and uses labeled
 neutral/violet/blue/sage tints, never color alone. Keep provisional planning
 information visibly qualified. The Done column caps matching results at ten;
 the full history links to the same canonical detail pages and discussions.
+Board/history feature links open a right-hand reading panel, full-screen on
+mobile, with Close/Escape, focus restoration, preserved filters and board scroll,
+and a canonical feature-page link. Shared content and strict discussion identity
+are identical to the standalone page; no-JavaScript navigation stays intact.
 The favicon is an asymmetric open book with the original enlarged Builder mark
 on the wider page; header/footer branding stays unaltered.
 

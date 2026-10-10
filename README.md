@@ -284,6 +284,13 @@ Public preview, and GA have distinct tints and explicit text in both themes.
 Readers can discuss a feature on its permanent `/roadmap/<id>.html` page using
 the same public Giscus repository/category, with strict path matching. Renaming
 the title or moving a status preserves the discussion; changing the ID does not.
+On the board and completed history, feature and discussion links open a right-hand
+detail panel without losing scroll position or filters. Mobile uses a full-screen
+panel. Escape or Close restores focus; browser Back closes the panel and Forward
+reopens it. The `item` query parameter can link to a selected panel. “Open feature
+page” retains the canonical standalone URL, as do no-JavaScript and modified-click
+navigation. Comments load only for the selected feature and are cleaned up on
+close. The panel and standalone page use the same content and discussion key.
 Roadmap discussion counts use read-only `/api/roadmap-engagement/<id>` requests
 with a separate build-generated allowlist, the same two-minute cache policy, and
 the existing two-worker client queue. Roadmap browsing does not record views.
@@ -306,11 +313,14 @@ does not change its completion date or imply GA. Moving it out of Done removes i
 from the completed history. `completed` is a reserved ID. No fake completions are
 seeded; an empty history is expected until delivery is confirmed.
 
-The header Search control opens a keyboard-accessible dialog with Cmd+K on Apple
-devices or Ctrl+K elsewhere. It fetches `/search-index.json` once on demand,
+The header search box accepts typing directly, with results dropping beneath it.
+Cmd+K on Apple devices or Ctrl+K elsewhere focuses that same box.
+It fetches `/search-index.json` once on demand,
 matches article and roadmap titles/summaries/tags, and excludes drafts even in
-local draft preview. Arrow keys navigate results; Escape closes the dialog and
-returns focus. Without JavaScript, the trigger links to Articles and the normal
+local draft preview. Arrow keys select results while keeping typing focus in the
+box; Enter opens the selected result. Escape, clicking outside, or moving focus
+outside dismisses the dropdown. Without JavaScript, submitting the form opens
+Articles and the normal
 Roadmap navigation remains available. Search creates no view or discussion writes.
 The blog uses a distinct open-book favicon with the complete enlarged Builder
 mark; the original header/footer product artwork is unchanged.

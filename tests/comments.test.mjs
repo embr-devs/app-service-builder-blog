@@ -24,6 +24,9 @@ class Element {
     for (const callback of this.listeners.get(name) ?? []) callback(event);
   }
   remove() { this.removed = true; }
+  removeEventListener(name, callback) {
+    this.listeners.set(name, (this.listeners.get(name) ?? []).filter(listener => listener !== callback));
+  }
 }
 
 function initialize(href = "https://blog.example/posts/a-small-manifest.html") {
@@ -42,6 +45,8 @@ function initialize(href = "https://blog.example/posts/a-small-manifest.html") {
   const warnings = [];
   const timers = new Map();
   const observers = [];
+  const exports = {};
+  let disconnected = 0;
   let frame;
   let timerId = 0;
   const window = new Element();
@@ -55,7 +60,7 @@ function initialize(href = "https://blog.example/posts/a-small-manifest.html") {
   container.replaceChildren = () => { frame = undefined; };
   container.querySelector = () => frame;
   runInNewContext(script, {
-    URL, window,
+    URL, window, exports,
     document: {
       documentElement: root,
       querySelector: () => section,
@@ -67,6 +72,7 @@ function initialize(href = "https://blog.example/posts/a-small-manifest.html") {
         assert.equal(target, root);
         assert.equal(options.attributeFilter[0], "data-theme");
       }
+      disconnect() { disconnected++; }
     },
     console: { warn: (...args) => warnings.push(args) },
   });
@@ -77,9 +83,23 @@ function initialize(href = "https://blog.example/posts/a-small-manifest.html") {
     container.emit("load", { target: frame });
     return frame;
   };
-  return { button, status, root, scripts, messages, warnings, timers, observers, window, loadFrame };
+  return { button, status, root, scripts, messages, warnings, timers, observers, window, loadFrame, remount: () => exports.mountComments(section), disconnected: () => disconnected };
 }
 
+test("dynamic feature comments clean up timers, observers, listeners and iframe on close", () => {
+  const fixture = initialize();
+  const dispose = fixture.remount();
+  const frame = fixture.loadFrame();
+  const lastScript = fixture.scripts.at(-1);
+  dispose();
+  assert.equal(fixture.disconnected(), 1);
+  assert.equal(lastScript.removed, true);
+  assert.equal(fixture.timers.size, 0);
+  const warnings = fixture.warnings.length;
+  lastScript.emit("error");
+  fixture.window.emit("message", { origin: "https://giscus.app", source: frame.contentWindow, data: { giscus: { error: "late error" } } });
+  assert.equal(fixture.warnings.length, warnings);
+});
 test("published articles use the public comments repo; drafts never render the widget", async () => {
   assert.equal(comments.repository, "embr-devs/app-service-builder-blog-comments");
   assert.match(comments.repositoryId, /^R_/);
