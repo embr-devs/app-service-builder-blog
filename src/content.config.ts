@@ -23,6 +23,7 @@ const posts = defineCollection({
 const roadmap = defineCollection({
   loader: file("./src/content/roadmap.json"),
   schema: z.object({
+    number: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
     id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).refine((id) => id !== "completed", "Reserved roadmap route."),
     title: z.string().min(1),
     summary: z.string().min(1),

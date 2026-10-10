@@ -15,9 +15,15 @@ await cp("api", api, {
     ["node_modules", "tests", "published-posts.json", "published-roadmap.json", "setup.mjs", "schema.sql"].includes(segment)),
 });
 await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\n");
-const roadmapSlugs = (await readdir(resolve(output, "roadmap")))
-  .filter((name) => name.endsWith(".html") && name !== "completed.html")
-  .map((name) => name.slice(0, -5)).sort();
+const searchEntries = JSON.parse(await readFile(resolve(output, "search-index.json"), "utf8"));
+if (!Array.isArray(searchEntries)) throw new Error("Missing published search entries.");
+const roadmapSlugs = searchEntries.filter((entry) => entry.kind === "Roadmap").map((entry) => {
+  const match = typeof entry.url === "string"
+    && /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.exec(entry.url);
+  if (!match || match[1] === "completed") throw new Error("Invalid published roadmap panel URL.");
+  return match[1];
+}).sort();
+if (new Set(roadmapSlugs).size !== roadmapSlugs.length) throw new Error("Duplicate published roadmap IDs.");
 await writeFile(resolve(api, "published-roadmap.json"), JSON.stringify(roadmapSlugs) + "\n");
 await cp("src/config/comments.json", resolve(api, "comments-config.json"));
 const result = spawnSync("npm", ["ci", "--omit=dev", "--prefix", api], {

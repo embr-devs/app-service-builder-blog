@@ -46,14 +46,16 @@ Keep loading, retry, empty results, keyboard selection, outside-click dismissal,
 and continuous typing focus explicit. Narrow screens retain the editable input.
 
 The roadmap is one workflow board, with mobile stacked sections and permanent
-feature detail pages. Availability is independent of workflow and uses labeled
+item numbers for tracking. Availability is independent of workflow and uses labeled
 neutral/violet/blue/sage tints, never color alone. Keep provisional planning
 information visibly qualified. The Done column caps matching results at ten;
-the full history links to the same canonical detail pages and discussions.
+the full history links to the same feature panels and discussions.
 Board/history feature links open a right-hand reading panel, full-screen on
 mobile, with Close/Escape, focus restoration, preserved filters and board scroll,
-and a canonical feature-page link. Shared content and strict discussion identity
-are identical to the standalone page; no-JavaScript navigation stays intact.
+and backdrop-click dismissal. Direct item query URLs open the relevant panel;
+there are no separate feature pages or feature-page links. Without JavaScript,
+render the same details beneath the board with per-feature GitHub discussion links.
+Keep item numbers independent of sorting, status and completion date.
 The favicon is an asymmetric open book with the original enlarged Builder mark
 on the wider page; header/footer branding stays unaltered.
 

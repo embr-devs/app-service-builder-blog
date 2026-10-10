@@ -281,22 +281,25 @@ diagnostic logs in public discussions.
 `/roadmap.html` shows one workflow board: Backlog, In progress, and Done.
 Work that has not started belongs in Backlog. Availability is independent: Not yet available, Private preview,
 Public preview, and GA have distinct tints and explicit text in both themes.
-Readers can discuss a feature on its permanent `/roadmap/<id>.html` page using
-the same public Giscus repository/category, with strict path matching. Renaming
+Readers open features in panels, with direct links such as
+`/roadmap.html?item=custom-domains#feature-custom-domains`. There are no separate
+feature pages. Each feature uses the same public Giscus repository/category,
+with its own strict `/roadmap/<id>.html` discussion key (an identifier, not a page).
+Renaming
 the title or moving a status preserves the discussion; changing the ID does not.
 On the board and completed history, feature and discussion links open a right-hand
 detail panel without losing scroll position or filters. Mobile uses a full-screen
 panel. Escape or Close restores focus; browser Back closes the panel and Forward
-reopens it. The `item` query parameter can link to a selected panel. “Open feature
-page” retains the canonical standalone URL, as do no-JavaScript and modified-click
-navigation. Comments load only for the selected feature and are cleaned up on
-close. The panel and standalone page use the same content and discussion key.
+reopens it. Modified clicks open the selected panel in a new tab. Without
+JavaScript, the same board includes feature details and GitHub discussion links.
+Comments load only for the selected feature and are cleaned up on close.
 Roadmap discussion counts use read-only `/api/roadmap-engagement/<id>` requests
 with a separate build-generated allowlist, the same two-minute cache policy, and
 the existing two-worker client queue. Roadmap browsing does not record views.
 
 Edit `src/content/roadmap.json` in the private blog source repository. Each item
-has an immutable safe `id`, title, summary, description, `workflow`, `availability`,
+has an immutable safe `id`, a permanent unique positive integer `number`, title,
+summary, description, `workflow`, `availability`,
 and public-safe `rationale`. Optional fields are `draft` (excluded from every public
 route, search index, and API manifest), `provisional` (defaults to true),
 `completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
@@ -312,6 +315,11 @@ shows the full history using the same items and discussion URLs. Editing an item
 does not change its completion date or imply GA. Moving it out of Done removes it
 from the completed history. `completed` is a reserved ID. No fake completions are
 seeded; an empty history is expected until delivery is confirmed.
+
+Item numbers appear on cards, panels, search results and completed history.
+Search accepts numbers such as `#21`. Never renumber existing items or reuse a
+retired number; assign each new item the next unused number. Duplicate numbers,
+including on drafts, fail the build.
 
 Clicking the dimmed page outside a feature panel also closes it; clicks within
 the panel keep it open.

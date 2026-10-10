@@ -6,8 +6,10 @@ const isEntry = (entry: unknown): entry is SearchEntry => {
   const value = entry as Record<string, unknown>;
   return typeof value.title === "string" && typeof value.summary === "string"
     && Array.isArray(value.tags) && value.tags.every((tag) => typeof tag === "string")
-    && typeof value.url === "string" && /^\/(?:posts|roadmap)\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(value.url)
-    && (value.kind === "Article" || value.kind === "Roadmap");
+    && typeof value.url === "string" && (
+      (value.kind === "Article" && /^\/posts\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(value.url))
+      || (value.kind === "Roadmap" && /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.test(value.url))
+    );
 };
 const root = document.querySelector<HTMLElement>("[data-header-search]");
 if (root) {

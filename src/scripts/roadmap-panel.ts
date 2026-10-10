@@ -5,8 +5,7 @@ const board = document.querySelector<HTMLElement>("[data-roadmap]");
 if (dialog && board && typeof dialog.showModal === "function") {
   const content = dialog.querySelector<HTMLElement>("[data-panel-content]");
   const close = dialog.querySelector<HTMLButtonElement>("[data-panel-close]");
-  const permalink = dialog.querySelector<HTMLAnchorElement>("[data-panel-permalink]");
-  if (!content || !close || !permalink) throw new Error("Missing roadmap panel controls.");
+  if (!content || !close) throw new Error("Missing roadmap panel controls.");
   const templates = new Map(Array.from(document.querySelectorAll<HTMLTemplateElement>("[data-roadmap-template]"))
     .map((template) => [template.dataset.roadmapTemplate, template]));
   let disposeComments: (() => void) | undefined;
@@ -27,7 +26,6 @@ if (dialog && board && typeof dialog.showModal === "function") {
       clean();
       content.append(template.content.cloneNode(true));
       selected = id;
-      permalink.href = `/roadmap/${id}.html`;
       const section = content.querySelector<HTMLElement>(".article-comments");
       if (section) disposeComments = mountComments(section);
     }
@@ -42,7 +40,7 @@ if (dialog && board && typeof dialog.showModal === "function") {
     const id = new URL(location.href).searchParams.get("item");
     if (id && templates.has(id)) {
       if (!dialog.open) restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      open(id);
+      open(id, location.hash === "#comments-heading");
     } else if (dialog.open) {
       navigating = true;
       dialog.close();
@@ -53,9 +51,8 @@ if (dialog && board && typeof dialog.showModal === "function") {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("[data-roadmap-card] a, [data-search-results] a") : null;
     if (!link || link.target || link.hasAttribute("download")) return;
     const url = new URL(link.href);
-    const match = /^\/roadmap\/([a-z0-9-]+)\.html$/.exec(url.pathname);
-    const id = match?.[1];
-    if (!id || url.origin !== location.origin || !templates.has(id)) return;
+    const id = url.searchParams.get("item");
+    if (!id || url.pathname !== "/roadmap.html" || url.origin !== location.origin || !templates.has(id)) return;
     event.preventDefault();
     restoreFocus = link.closest("[data-search-results]") ? document.querySelector<HTMLInputElement>("#site-search-input") : link;
     if (!open(id, url.hash === "#comments-heading")) return;

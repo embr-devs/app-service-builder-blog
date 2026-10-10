@@ -13,7 +13,9 @@ const compiled = ts.transpileModule(await read("src/scripts/roadmap.ts"), { comp
 test("the 27 review items use unique permanent IDs, public-safe content, and no invented completions or availability", () => {
   assert.equal(items.length, 27);
   assert.equal(new Set(items.map(item => item.id)).size, 27);
+  assert.equal(new Set(items.map(item => item.number)).size, 27);
   for (const item of items) {
+    assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.notEqual(item.id, "completed");
     assert.ok(item.title && item.summary && item.description && item.rationale);
@@ -36,7 +38,8 @@ test("roadmap schema reserves history routes, validates dates and requires compl
   const schema = exports.collections.roadmap.schema;
   assert.equal(schema.safeParse(items[0]).success, true);
   for (const override of [
-    { id: "completed" }, { id: "../bad" }, { workflow: "Done" },
+    { id: "completed" }, { id: "../bad" }, { number: 0 }, { number: -1 }, { number: 1.5 },
+    { number: undefined }, { number: Number.MAX_SAFE_INTEGER + 1 }, { workflow: "Done" },
     { workflow: "Done", completedDate: "2026-02-30" },
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
@@ -45,11 +48,26 @@ test("roadmap schema reserves history routes, validates dates and requires compl
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
+test("item numbers are stored identifiers and duplicates fail even when a duplicate is a draft", async () => {
+  const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+  let records = [
+    { id: "later", data: { number: 21, title: "Z later", workflow: "Backlog" } },
+    { id: "earlier", data: { number: 3, title: "A earlier", workflow: "Done" } },
+  ];
+  const exports = {};
+  runInNewContext(source, { exports, require: () => ({ getCollection: async () => records }) });
+  const result = await exports.getRoadmap();
+  assert.deepEqual(Array.from(result, item => item.data.number), [3, 21]);
+  records = [...records, { id: "duplicate", data: { number: 21, draft: true, title: "Duplicate" } }];
+  await assert.rejects(exports.getRoadmap(), /Duplicate roadmap item number: 21/);
+});
 test("completion sorting depends on completion dates and stable IDs, not edits or release stage", async () => {
   const source = (await read("src/lib/roadmap.ts")).replace("import.meta", "({env:{}})");
   const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const exports = {};
   runInNewContext(compiled, { exports, require: () => ({ getCollection: async () => [] }) });
+  assert.equal(exports.roadmapUrl("custom-domains"), "/roadmap.html?item=custom-domains#feature-custom-domains");
+  assert.equal(exports.roadmapDiscussionKey("custom-domains"), "/roadmap/custom-domains.html");
   const make = (id, completedDate, workflow = "Done") => ({ id, data: { completedDate, workflow, availability: "Private preview" } });
   const result = exports.completedItems([make("z", "2026-10-08"), make("b", "2026-10-09"), make("a", "2026-10-09"), make("moved", "2026-10-10", "In progress")]);
   assert.deepEqual(Array.from(result, item => item.id), ["a", "b", "z"]);
@@ -113,9 +131,13 @@ test("homepage covers featured and both recent card shapes, and search cannot pu
   assert.match(roadmap, /!data\.draft/);
   assert.match(roadmap, /b\.data\.completedDate/);
   const detail = await read("src/components/RoadmapDetails.astro");
-  assert.match(detail, /ArticleComments postPath=\{roadmapUrl\(item\.id\)\}/);
+  assert.match(detail, /ArticleComments postPath=\{roadmapDiscussionKey\(item\.id\)\}/);
   const staging = await read("scripts/stage-api.mjs");
-  assert.match(staging, /name !== "completed\.html"/);
+  assert.match(staging, /entry\.kind === "Roadmap"/);
+  assert.match(staging, /match\[1\] === "completed"/);
+  const panel = await read("src/components/RoadmapPanel.astro");
+  assert.doesNotMatch(panel, /data-panel-permalink|Open feature page/);
+  assert.match(panel, /<noscript>/);
   const favicon = await read("public/assets/brand/blog-book.svg");
   assert.doesNotMatch(favicon, /<image|href=/);
 });
