@@ -9,13 +9,14 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
 }).outputText;
 
-async function run({ enabled = true, hostname = "blog.example", blocked = false, response = { views: 12 }, ok = true } = {}) {
+async function run({ enabled = true, hostname = "blog.example", blocked = false, response = { views: 12 }, ok = true, readOnly = false, slugs = ["a-small-manifest"] } = {}) {
   const calls = [];
   const warnings = [];
-  const counter = { dataset: { slug: "a-small-manifest", enabled: String(enabled) }, hidden: true };
+  const counters = slugs.map(slug => ({ dataset: { slug, enabled: String(enabled), readOnly: String(readOnly) }, hidden: true }));
+  const counter = counters[0];
   let saved;
   runInNewContext(compiled, {
-    document: { querySelector: () => counter }, location: { hostname },
+    document: { querySelectorAll: () => counters }, location: { hostname },
     sessionStorage: {
       getItem() { if (blocked) throw new Error("blocked"); return saved; },
       setItem(_key, value) { saved = value; },
@@ -26,8 +27,17 @@ async function run({ enabled = true, hostname = "blog.example", blocked = false,
     console: { warn: (...args) => warnings.push(args) },
   });
   await new Promise((resolve) => setImmediate(resolve));
-  return { calls, warnings, counter, saved };
+  return { calls, warnings, counter, counters, saved };
 }
+
+test("archive counters read every article without accessing session storage or recording views", async () => {
+  const fixture = await run({ readOnly: true, blocked: true, slugs: ["a-small-manifest", "build-is-not-deploy"] });
+  assert.deepEqual(fixture.calls.map(call => call[0]), ["/api/views/a-small-manifest", "/api/views/build-is-not-deploy"]);
+  assert.ok(fixture.calls.every(call => call[1].method === "GET" && call[1].body === undefined));
+  assert.ok(fixture.counters.every(counter => counter.textContent === "12 views" && !counter.hidden));
+  assert.equal(fixture.saved, undefined);
+  assert.equal(fixture.warnings.length, 0);
+});
 
 test("published hosted article records a session and displays the actual total", async () => {
   const fixture = await run();
@@ -60,6 +70,10 @@ test("blocked session storage reads without inflating counts; failures never bec
 test("drafts omit view tracking and API manifest comes only from built public routes", async () => {
   const article = await readFile(new URL("../src/pages/posts/[slug].astro", import.meta.url), "utf8");
   assert.match(article, /!post\.data\.draft && <ArticleViews/);
+  const card = await readFile(new URL("../src/components/PostCard.astro", import.meta.url), "utf8");
+  assert.match(card, /showViews && !post\.data\.draft && <ArticleViews slug=\{post\.id\} readOnly/);
+  const archive = await readFile(new URL("../src/pages/posts.astro", import.meta.url), "utf8");
+  assert.match(archive, /<PostCard post=\{post\} variant="row" showViews/);
   const staging = await readFile(new URL("../scripts/stage-api.mjs", import.meta.url), "utf8");
   assert.match(staging, /readdir\(resolve\(output, "posts"\)\)/);
   const manifest = await readFile(new URL("../builder.yaml", import.meta.url), "utf8");

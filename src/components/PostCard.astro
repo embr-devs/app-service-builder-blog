@@ -3,9 +3,10 @@ import type { Post } from "../lib/posts";
 import { getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import PostMeta from "./PostMeta.astro";
+import ArticleViews from "./ArticleViews.astro";
 import Icon from "./Icon.astro";
-interface Props { post: Post; variant?: "story" | "row" }
-const { post, variant = "story" } = Astro.props;
+interface Props { post: Post; variant?: "story" | "row"; showViews?: boolean }
+const { post, variant = "story", showViews = false } = Astro.props;
 const url = postUrl(post.id);
 const topic = post.data.tags[0];
 ---
@@ -21,6 +22,7 @@ const topic = post.data.tags[0];
     <div class="post-card-bottom">
       {topic && <a class="topic-label" href={topicUrl(topic)}>{getTopic(topic).label}</a>}
       <PostMeta post={post} />
+      {showViews && !post.data.draft && <ArticleViews slug={post.id} readOnly />}
     </div>
   </div>
 </article>

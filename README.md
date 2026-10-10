@@ -143,6 +143,8 @@ Published articles display PostgreSQL-backed approximate view counts. The static
 site calls the same-origin Builder API at `/api/views/<slug>`. The backend accepts
 only slugs from its build-generated published-route manifest. Drafts omit the
 counter; localhost and builds without `SITE_URL` never automatically record views.
+The all-articles page also displays totals on its cards using read-only GET
+requests. Browsing, searching, or filtering that list does not record views.
 
 The API is live on the [Builder staging blog](https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/).
 It runs alongside the static site in the same Builder app and connects to the

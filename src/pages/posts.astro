@@ -26,7 +26,7 @@ const posts = await getPosts();
       </form>
       <noscript><p class="preview-note">Search and filters use JavaScript. All articles remain available below, or browse <a href="/topics.html">topics</a>.</p></noscript>
       <div class="archive-count"><p data-result-count role="status" aria-live="polite">{posts.length} articles</p><span>Newest first</span></div>
-      <div class="archive-list">{posts.map((post) => <PostCard post={post} variant="row" />)}</div>
+      <div class="archive-list">{posts.map((post) => <PostCard post={post} variant="row" showViews />)}</div>
       <div class="search-empty" data-search-empty hidden>
         <h2>No articles found.</h2>
         <p data-empty-message>Try another search or explore a different topic.</p>

@@ -1,6 +1,6 @@
-const counter = document.querySelector<HTMLElement>("[data-article-views]");
-if (counter && counter.dataset.enabled === "true"
-  && !["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname)) {
+for (const counter of document.querySelectorAll<HTMLElement>("[data-article-views]")) {
+  if (counter.dataset.enabled !== "true"
+    || ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname)) continue;
   const slug = counter.dataset.slug;
   if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     const show = (value: number) => {
@@ -8,18 +8,20 @@ if (counter && counter.dataset.enabled === "true"
       counter.title = "Approximate views: one per browser session per article per UTC day.";
       counter.hidden = false;
     };
-    const record = async () => {
+    const load = async () => {
       let session: string | null = null;
-      try {
-        const key = "builder-blog-view-session";
-        session = sessionStorage.getItem(key);
-        if (!session || !/^[0-9a-f-]{36}$/i.test(session)) {
-          session = crypto.randomUUID();
-          sessionStorage.setItem(key, session);
+      if (counter.dataset.readOnly !== "true") {
+        try {
+          const key = "builder-blog-view-session";
+          session = sessionStorage.getItem(key);
+          if (!session || !/^[0-9a-f-]{36}$/i.test(session)) {
+            session = crypto.randomUUID();
+            sessionStorage.setItem(key, session);
+          }
+        } catch {
+          console.warn("View-session storage is unavailable; displaying the count without recording a view.");
+          session = null;
         }
-      } catch {
-        console.warn("View-session storage is unavailable; displaying the count without recording a view.");
-        session = null;
       }
       const url = `/api/views/${slug}`;
       const response = await fetch(url, {
@@ -37,7 +39,7 @@ if (counter && counter.dataset.enabled === "true"
       }
       show(data.views);
     };
-    record().catch((error: unknown) => {
+    load().catch((error: unknown) => {
       console.warn("Article view count is unavailable.", error instanceof Error ? error.message : "Unknown error");
       counter.textContent = "Views unavailable";
       counter.hidden = false;
