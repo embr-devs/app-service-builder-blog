@@ -183,6 +183,10 @@ sets up the restricted role, stores credentials without printing them, and
 removes its temporary single-IP setup rule. It refuses to replace an existing
 server; do not rerun it to reset a working database. The generated admin password
 is not retained: reset it through Azure for future administrative work.
+If first-time provisioning was interrupted before database variables were saved,
+`--resume-unconfigured` verifies the exact tagged server, waits for readiness,
+and rotates its unused administrator password to finish setup. It refuses this
+recovery once any `PG*` Builder variables exist; do not use it on an active setup.
 
 The **staging Azure-services firewall exception was explicitly approved**:
 Azure workloads in other subscriptions can attempt connections. It is not

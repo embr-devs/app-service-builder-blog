@@ -3,6 +3,7 @@ import ipaddress
 import json
 import secrets
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -61,7 +62,10 @@ def poll(resource, timeout=1200):
     deadline = time.monotonic() + timeout
     previous = None
     while time.monotonic() < deadline:
-        code, headers, result = request("GET", resource)
+        code, headers, result = request("GET", resource, allowed=(200, 404))
+        if code == 404:
+            time.sleep(15)
+            continue
         state = result.get("properties", {}).get("state") or result.get("properties", {}).get("provisioningState")
         if state != previous:
             print(f"PostgreSQL state: {state}", flush=True)
@@ -74,12 +78,45 @@ def poll(resource, timeout=1200):
     raise RuntimeError("PostgreSQL provisioning timed out; reconcile before retrying.")
 
 
+def follow(code, headers):
+    if code != 202:
+        return
+    operation = headers.get("Azure-AsyncOperation")
+    if not operation:
+        return
+    deadline = time.monotonic() + 1200
+    while time.monotonic() < deadline:
+        time.sleep(int(headers.get("Retry-After", "15")))
+        code, headers, result = request("GET", operation)
+        state = result.get("status", "").lower()
+        if state == "succeeded":
+            return
+        if state in ("failed", "canceled", "cancelled"):
+            raise RuntimeError(f"PostgreSQL operation {state}; code {result.get('error', {}).get('code')}")
+    raise RuntimeError("PostgreSQL operation timed out; reconcile before retrying.")
+
+
+resume = sys.argv[1:] == ["--resume-unconfigured"]
+if sys.argv[1:] and not resume:
+    raise RuntimeError("Unknown provisioning mode.")
 code, headers, existing = request("GET", url(), allowed=(200, 404))
-if code != 404:
+if code != 404 and not resume:
     raise RuntimeError("Target server already exists; refusing to reset credentials or replace it.")
 admin_password = secrets.token_urlsafe(42) + "Aa7!"
 app_password = secrets.token_urlsafe(42) + "Bb8!"
-request("PUT", url(), {
+if resume:
+    if code != 200 or existing.get("id", "").lower() != BASE.lower():
+        raise RuntimeError("Cannot resume an unknown server.")
+    if existing.get("tags", {}).get("purpose") != "app-service-builder-blog":
+        raise RuntimeError("Resume target is not the approved blog server.")
+    code, headers, current_app = request("GET", APP)
+    if any(item["name"].startswith("PG") for item in current_app["properties"].get("versionConfiguration", {}).get("variables", [])):
+        raise RuntimeError("Database credentials are already configured; refusing to rotate them.")
+    poll(url())
+    code, headers, result = request("PATCH", url(), {"properties": {"administratorLoginPassword": admin_password}})
+    follow(code, headers)
+else:
+    code, headers, result = request("PUT", url(), {
     "location": "westus2",
     "tags": {"purpose": "app-service-builder-blog", "environment": "staging"},
     "sku": {"name": "Standard_B1ms", "tier": "Burstable"},
@@ -93,7 +130,8 @@ request("PUT", url(), {
         "highAvailability": {"mode": "Disabled"},
         "network": {"publicNetworkAccess": "Enabled"},
     },
-}, {"If-None-Match": "*"})
+    }, {"If-None-Match": "*"})
+    follow(code, headers)
 server = poll(url())
 host = server["properties"]["fullyQualifiedDomainName"]
 if host != f"{SERVER}.postgres.database.azure.com":
