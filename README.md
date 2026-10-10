@@ -278,8 +278,8 @@ diagnostic logs in public discussions.
 
 ## Roadmap and site search
 
-`/roadmap.html` shows one workflow board: Backlog, Approved, In progress, Under
-review, and Done. Availability is independent: Not yet available, Private preview,
+`/roadmap.html` shows one workflow board: Backlog, In progress, and Done.
+Work that has not started belongs in Backlog. Availability is independent: Not yet available, Private preview,
 Public preview, and GA have distinct tints and explicit text in both themes.
 Readers can discuss a feature on its permanent `/roadmap/<id>.html` page using
 the same public Giscus repository/category, with strict path matching. Renaming

@@ -38,9 +38,11 @@ test("roadmap schema reserves history routes, validates dates and requires compl
   for (const override of [
     { id: "completed" }, { id: "../bad" }, { workflow: "Done" },
     { workflow: "Done", completedDate: "2026-02-30" },
-    { availability: "Unknown" }, { publicLink: "http://example.com" },
+    { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 10);
+  assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
 test("completion sorting depends on completion dates and stable IDs, not edits or release stage", async () => {

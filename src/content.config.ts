@@ -27,7 +27,7 @@ const roadmap = defineCollection({
     title: z.string().min(1),
     summary: z.string().min(1),
     description: z.string().min(1),
-    workflow: z.enum(["Backlog", "Approved", "In progress", "Under review", "Done"]),
+    workflow: z.enum(["Backlog", "In progress", "Done"]),
     availability: z.enum(["Not yet available", "Private preview", "Public preview", "GA"]),
     rationale: z.string().min(1),
     provisional: z.boolean().default(true),

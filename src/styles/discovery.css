@@ -45,7 +45,7 @@
 [data-release="public-preview"] { background: var(--release-public); }
 [data-release="ga"] { background: var(--release-ga); }
 .roadmap-result-count { margin-bottom: 26px; font-size: 13px; color: var(--muted); }
-.roadmap-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.roadmap-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .roadmap-column { min-width: 0; }
 .roadmap-column > h2, .history-count { display: flex; align-items: center; gap: 10px; padding-block: 14px; border-top: 1px solid var(--line-strong); font-size: 17px; margin-bottom: 14px; }
 [data-column-count] { font-size: 12px; font-weight: 400; color: var(--muted); }
