@@ -26,12 +26,13 @@ production builds always exclude unpublished articles.
 
 Light and dark reading themes follow the system initially and remember a reader's
 explicit browser-local selection. The blog stores no server-side theme preference;
-the requested comments widget receives its current display theme.
+the comments widget receives its current display theme.
 
 Published article comments use Giscus and a separate public GitHub Discussions
-repository; the blog source stays private. The widget loads on reader request,
+repository; the blog source stays private. The widget loads automatically,
 follows the reading theme, and is absent from unpublished draft previews.
-Comments and reactions are public and require GitHub authorization.
+Anyone can read comments without signing in. Posting and reactions are public
+and require GitHub authorization.
 
 ## Brand Commitments
 

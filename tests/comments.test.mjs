@@ -88,15 +88,17 @@ test("published articles use the public comments repo; drafts never render the w
   assert.match(article, /!post\.data\.draft && <ArticleComments postPath=\{postUrl\(post\.id\)\}/);
   const component = await readFile(new URL("../src/components/ArticleComments.astro", import.meta.url), "utf8");
   assert.match(component, /View discussions on GitHub/);
-  assert.match(component, /Comments are public/);
+  assert.match(component, /Anyone can read the comments/);
+  assert.match(component, /Sign in with GitHub to comment or react/);
   assert.ok(!component.includes('src="https://giscus.app'));
 });
 
-test("no external script loads until the reader asks; thread keys exclude the hostname", () => {
+test("comments load automatically without sign-in or a button; thread keys exclude the hostname", () => {
   const fixture = initialize();
-  assert.equal(fixture.scripts.length, 0);
-  assert.equal(fixture.button.hidden, false);
-  fixture.button.emit("click");
+  assert.equal(fixture.scripts.length, 1);
+  assert.equal(fixture.button.hidden, true);
+  assert.equal(fixture.status.hidden, false);
+  assert.match(fixture.status.textContent, /Loading/);
   const script = fixture.scripts[0];
   assert.equal(script.src, "https://giscus.app/client.js");
   assert.equal(script.crossOrigin, "anonymous");
@@ -118,8 +120,9 @@ test("no external script loads until the reader asks; thread keys exclude the ho
 test("comments follow the latest theme, including changes while the iframe is loading", () => {
   const fixture = initialize();
   fixture.root.dataset.theme = "dark";
-  fixture.button.emit("click");
-  assert.equal(fixture.scripts[0].dataset.theme, "dark_dimmed");
+  assert.equal(fixture.scripts[0].dataset.theme, "light");
+  fixture.loadFrame();
+  assert.equal(fixture.messages.at(-1).message.giscus.setConfig.theme, "dark_dimmed");
   fixture.root.dataset.theme = "light";
   fixture.loadFrame();
   assert.equal(fixture.messages.at(-1).message.giscus.setConfig.theme, "light");
@@ -132,7 +135,6 @@ test("comments follow the latest theme, including changes while the iframe is lo
 test("script errors, blocked execution, and timeouts surface recovery rather than claiming success", () => {
   for (const failure of ["error", "load", "timeout"]) {
     const fixture = initialize();
-    fixture.button.emit("click");
     if (failure === "timeout") [...fixture.timers.values()][0]();
     else fixture.scripts[0].emit(failure);
     assert.equal(fixture.status.hidden, false);
@@ -140,15 +142,16 @@ test("script errors, blocked execution, and timeouts surface recovery rather tha
     assert.equal(fixture.button.disabled, false);
     assert.equal(fixture.button.textContent, "Retry comments");
     assert.equal(fixture.warnings.length, 1);
+    assert.equal(fixture.button.hidden, false);
     fixture.button.emit("click");
     assert.equal(fixture.scripts[0].removed, true);
     assert.equal(fixture.scripts.length, 2);
+    assert.equal(fixture.button.hidden, true);
   }
 });
 
 test("only the Giscus iframe can report errors, and a new article's empty thread is normal", () => {
   const fixture = initialize();
-  fixture.button.emit("click");
   const frame = fixture.loadFrame();
   const error = { giscus: { error: "Repository unavailable" } };
   fixture.window.emit("message", { origin: "https://untrusted.example", source: frame.contentWindow, data: error });

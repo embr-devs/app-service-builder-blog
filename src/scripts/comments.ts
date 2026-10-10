@@ -24,7 +24,7 @@ if (section && loadButton && commentsStatus && container) {
   };
   const load = () => {
     loadButton.disabled = true;
-    loadButton.hidden = false;
+    loadButton.hidden = true;
     commentsStatus.textContent = "Loading GitHub comments...";
     commentsStatus.hidden = false;
     script?.remove();
@@ -61,7 +61,6 @@ if (section && loadButton && commentsStatus && container) {
     section.append(script);
   };
 
-  loadButton.hidden = false;
   loadButton.addEventListener("click", load);
   container.addEventListener("load", (event) => {
     if (event.target !== iframe()) return;
@@ -81,6 +80,5 @@ if (section && loadButton && commentsStatus && container) {
     if (!message.error.includes("Discussion not found")) fail();
   });
 
-  // Complete a sign-in the reader already initiated without leaving its session in the URL.
-  if (new URL(window.location.href).searchParams.has("giscus")) load();
+  load();
 }

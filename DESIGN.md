@@ -48,12 +48,12 @@ success. Browsing and reading must remain available without JavaScript.
 An unknown destination is a visible, non-clickable "Coming soon" item, never an
 anchor to `#`. Demo writing is labeled and must not imply an actual release,
 availability commitment, or real author. Keep imagery, fonts, and site scripts
-local. The reader-requested Giscus comments widget is the explicit exception:
-external scripts/styles and a themed iframe load only after the reader asks to
-load comments or returns from a GitHub sign-in they initiated.
+local. The Giscus comments widget is the explicit exception:
+external scripts/styles and a themed iframe load automatically on published
+articles. Reading comments requires no sign-in; posting and reactions do.
 
 Published articles place a comments section after the reading sign-off, within
-the body column. Public-posting guidance, an accessible loading/retry control,
+the body column. Public-posting guidance, accessible loading status and failure retry,
 and a GitHub link precede the widget. Reading and the no-JavaScript link remain
 available if comments fail. Draft previews never load or link public comments.
 

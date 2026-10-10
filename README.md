@@ -143,8 +143,9 @@ Discussions in [embr-devs/app-service-builder-blog-comments](https://github.com/
 The blog's source repository stays private. No database, backend, or API secret
 is added to the site.
 
-Readers choose **Load GitHub comments** before the external Giscus script, styles,
-and iframe load. Reading never depends on the service. The GitHub discussion
+Comments load automatically on published articles, without a button or sign-in.
+The external Giscus script, styles, and iframe contact Giscus when the article loads.
+Reading the article never depends on the service. The GitHub discussion
 link also works without JavaScript. Posting and reactions require GitHub
 authorization; replies are public and can be moderated on GitHub.
 
