@@ -249,10 +249,18 @@ and directory prefixes; do not remove `.html` based on an assumed directory-inde
 rewrite. Its extensionless SPA fallback is not a general custom-404 contract.
 `404.html` provides the local not-found experience.
 
-**No Builder deployment is included.** Before deploying later, qualify a build
-environment that provides the required Node toolchain, confirm the production
-origin and resource URLs, and replace demo material. Build compatibility does not
-guarantee a selected preview target's availability or production suitability.
+**Builder staging preview:**
+https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/
+
+The blog is deployed from this private repository's `main` branch in Demo Three
+Subscription, resource group `rg-azure-app-service-builder-blog`, Builder location
+`westus2stage`. Builder's non-secret `SITE_URL` variable supplies the actual HTTPS
+origin for canonical and social-image URLs. GitHub validation does not deploy;
+releases currently require an explicit Builder deployment of a committed revision.
+
+This is a development/test preview with labeled demo articles and placeholder
+destinations, not a production launch. Before production, replace demo material,
+confirm the final origin and resource URLs, and qualify the production target.
 
 ## Assets and structure
 
