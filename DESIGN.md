@@ -21,8 +21,14 @@ Both palettes and their code-token colors must meet the reading contrast floor.
 
 ## Surfaces
 
-The homepage has a compact product header, a two-line editorial masthead, and one
-dominant split illustrated story. Two medium stories and compact later stories
+The homepage has a compact product header and a product-first editorial masthead:
+the supplied Builder symbol at a meaningful scale, the App Service Builder name,
+a concise platform introduction, a primary "Start building" platform link,
+and a secondary "Browse articles" link in one focused action group. Documentation
+remains in Resources, not the masthead. The same platform destination is available
+as "Open Builder" in desktop/mobile navigation and "Start building" in the footer. It identifies
+the publication without becoming a product-launch page. One dominant split illustrated
+story follows immediately. Two medium stories and compact later stories
 create varied emphasis. Topic navigation follows the editorial material.
 
 Articles use a readable body column, a secondary table of contents, clear metadata,
@@ -84,6 +90,18 @@ blocking the article. Draft/local previews do not record; the database is access
 only by the `/api` Node process, never by static/browser code.
 
 ## Responsive invariants
+
+Feature requests use editorial rows, not roadmap columns. Titles and plain-text
+problem excerpts lead; issue status and separate blog up/down totals remain
+legible. In-page Upvote/Downvote buttons have visible selected states, `aria-pressed`,
+44px targets, pending/disabled states and explicit success/failure announcements.
+Clicking the selected vote removes it; opposite votes switch rather than add.
+GitHub discussion links, open/closed filters, support
+sorting, loading, empty, failure/retry and pagination states remain explicit.
+The Requests navigation link is available in desktop and mobile menus. Blog
+votes are explicitly separate from GitHub reactions. A failed voting service
+does not hide request content; uncertain saves require reconciliation via Refresh
+votes before another write, without optimistic counts or loss of keyboard focus.
 
 No horizontal page overflow at narrow mobile sizes. Story images may crop
 decoratively; article images retain descriptive alt text. Reading headings remain

@@ -12,7 +12,7 @@ const api = resolve(output, "../api");
 await cp("api", api, {
   recursive: true,
   filter: (source) => !source.split(/[\\/]/).some((segment) =>
-    ["node_modules", "tests", "published-posts.json", "published-roadmap.json", "setup.mjs", "schema.sql"].includes(segment)),
+    ["node_modules", "tests", "published-posts.json", "published-roadmap.json", "setup.mjs", "schema.sql", "migrate-votes.mjs"].includes(segment)),
 });
 await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\n");
 const searchEntries = JSON.parse(await readFile(resolve(output, "search-index.json"), "utf8"));

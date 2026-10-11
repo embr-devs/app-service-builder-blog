@@ -29,6 +29,7 @@ try {
     GRANT USAGE ON SCHEMA blog_metrics TO blog_counter;
     GRANT SELECT, INSERT, UPDATE ON blog_metrics.article_views, blog_metrics.daily_views TO blog_counter;
     GRANT SELECT, INSERT, DELETE ON blog_metrics.view_receipts TO blog_counter;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON blog_metrics.feature_votes TO blog_counter;
   `);
   const appPool = new pg.Pool({
     host: config.host, database: "blog", user: "blog_counter",

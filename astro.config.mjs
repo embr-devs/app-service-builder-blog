@@ -15,6 +15,11 @@ export default defineConfig({
   output: "static",
   build: { format: "file" },
   integrations: [mdx()],
+  vite: {
+    server: {
+      proxy: { "/api/feature-votes": "http://127.0.0.1:4324" },
+    },
+  },
   markdown: {
     shikiConfig: { themes: { light: codeTheme, dark: codeDarkTheme }, wrap: true },
   },

@@ -20,24 +20,13 @@ export const resources: readonly ResourceLink[] = [
     id: "documentation",
     label: "Documentation",
     description: "The reference for your next build.",
-    status: "pending",
+    status: "ready",
+    href: "https://builder.appservice.azure.com/docs/",
   },
   {
     id: "samples",
     label: "Sample apps",
     description: "Small starting points. Real possibilities.",
-    status: "pending",
-  },
-  {
-    id: "roadmap",
-    label: "Roadmap",
-    description: "A look at what's ahead.",
-    status: "pending",
-  },
-  {
-    id: "community",
-    label: "Community",
-    description: "Meet the people behind the builds.",
     status: "pending",
   },
 ];
@@ -46,7 +35,8 @@ export const productLink: ResourceLink = {
   id: "builder",
   label: "Open Builder",
   description: "Start your next app.",
-  status: "pending",
+  status: "ready",
+  href: "https://builder.appservice.azure.com",
 };
 
 export const footerLinks: readonly ResourceLink[] = [

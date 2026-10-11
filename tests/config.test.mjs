@@ -2,6 +2,21 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { resources, productLink } from "../src/config/site.ts";
+
+test("platform calls to action use the confirmed Builder URL", () => {
+  assert.equal(productLink.status, "ready");
+  assert.equal(productLink.href, "https://builder.appservice.azure.com");
+  assert.equal(productLink.label, "Open Builder");
+});
+
+test("Resources links to approved documentation without duplicate Roadmap or Community", () => {
+  assert.deepEqual(resources.map((entry) => entry.id), ["documentation", "samples"]);
+  assert.equal(resources[0].status, "ready");
+  assert.equal(resources[0].href, "https://builder.appservice.azure.com/docs/");
+  assert.equal(resources[1].status, "pending");
+  assert.equal("href" in resources[1], false);
+});
 
 const cwd = fileURLToPath(new URL("../", import.meta.url));
 const loadConfig = (site) => {

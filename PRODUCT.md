@@ -68,3 +68,12 @@ Readers can discuss each feature through a permanent public GitHub/Giscus thread
 Completed work has a full history; only ten recent matching completions appear
 on the board. Header search includes published articles and roadmap items.
 Homepage article counts are read-only, as are archive and roadmap discussion totals.
+
+The separate Feature requests page reads public `enhancement` issues from
+`microsoft/azure-app-service-builder`, with anonymous up/down voting directly on
+the blog and GitHub links for discussion. PostgreSQL stores one active vote per
+request/random browser identifier hash, separate from GitHub reactions. There is
+no OAuth or identity guarantee; users can switch/remove votes, and clearing browser
+storage can allow another vote. It is lightweight feedback, not a delivery roadmap.
+Local development reads the public GitHub feed and uses an isolated local voting
+API/database; hosted versions use the existing backend and database.

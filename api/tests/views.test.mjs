@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import pg from "pg";
 import { createApp } from "../app.mjs";
 import { createPool, createViewStore } from "../database.mjs";
+import { applyTestSchema, lockDatabaseFixture } from "./schema-fixture.mjs";
 
 test("HTTP API validates published articles, origin, bodies, limits, and failures", async (t) => {
   const store = { health: async () => {}, read: async () => 7, record: async () => ({ views: 8, counted: true }) };
@@ -60,9 +60,10 @@ test("real PostgreSQL transactions, concurrent deduplication, retention, and lea
     user: process.env.PGUSER, password: process.env.PGPASSWORD, max: 2,
   });
   const password = randomUUID();
+  const releaseFixture = await lockDatabaseFixture(admin);
   let pool;
   try {
-    await admin.query(await readFile(new URL("../schema.sql", import.meta.url), "utf8"));
+    await applyTestSchema(admin);
     await admin.query("TRUNCATE blog_metrics.article_views, blog_metrics.daily_views, blog_metrics.view_receipts");
     await admin.query(`CREATE ROLE blog_counter_test LOGIN PASSWORD ${pg.escapeLiteral(password)}`);
     await admin.query(`
@@ -94,8 +95,9 @@ test("real PostgreSQL transactions, concurrent deduplication, retention, and lea
     assert.equal(await store.read("article"), 31);
   } finally {
     if (pool) await pool.end();
-    await admin.query("DROP OWNED BY blog_counter_test");
-    await admin.query("DROP ROLE blog_counter_test");
-    await admin.end();
+    try {
+      await admin.query("DROP OWNED BY blog_counter_test");
+      await admin.query("DROP ROLE blog_counter_test");
+    } finally { await releaseFixture(); await admin.end(); }
   }
 });

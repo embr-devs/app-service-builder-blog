@@ -1,5 +1,5 @@
 ---
-import { site, footerLinks } from "../config/site";
+import { site, footerLinks, productLink } from "../config/site";
 interface Props { demo?: boolean }
 const { demo = true } = Astro.props;
 ---
@@ -10,7 +10,10 @@ const { demo = true } = Astro.props;
       <span>{site.name}</span>
     </a>
     <p>Good ideas are better when they're shared.</p>
-    <a class="footer-archive" href="/posts.html">Read the articles <span aria-hidden="true">&rarr;</span></a>
+    <div class="footer-actions">
+      {productLink.status === "ready" && <a class="footer-archive footer-product" href={productLink.href}>Start building<span aria-hidden="true">&nearr;</span></a>}
+      <a class="footer-archive" href="/posts.html">Read the articles <span aria-hidden="true">&rarr;</span></a>
+    </div>
   </div>
   <div class="footer-bottom">
     <p>{demo ? "Local preview · Original demo content" : site.title}</p>

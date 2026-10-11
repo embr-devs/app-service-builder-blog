@@ -36,6 +36,85 @@ npm run preview
 The preview command prints its local URL. If a port is already occupied, Astro may
 select another one; use the URL printed in your terminal.
 
+## Feature requests
+
+`/feature-requests.html` displays public issues labeled `enhancement` from
+`microsoft/azure-app-service-builder`. Its existing Feature request form applies
+that label automatically. Requests stay separate from the editorial roadmap;
+votes never change delivery plans.
+
+The board shows titles, short plain-text Customer problem excerpts, issue state,
+triage/duplicate/not-planned labels, blog up/down vote buttons and GitHub comment counts.
+Readers can filter open/all/closed requests and sort by newest or net support
+(upvotes minus downvotes, then upvotes, then newest). Twenty requests appear per
+page. Voting happens directly on the blog with no sign-in. Requests and
+discussion remain on GitHub and require a GitHub account to contribute.
+
+Blog votes are separate from GitHub reactions. A random UUID stored under
+`builder-blog-voter` identifies the browser; the database stores only its SHA-256
+hash, issue number and vote direction. One active vote per issue/browser is
+enforced by the table's primary key. Click the same button to remove a vote or
+the opposite button to switch. Writes are absolute/idempotent and transactional,
+not increments. No raw IP, GitHub identity or geolocation is stored by voting.
+Anonymous identifiers are not identities: clearing storage or using another
+browser can allow another vote. This is lightweight feedback, not a ballot.
+
+Votes survive navigation and backend restarts. A storage notification refreshes
+other tabs; the **Refresh votes** button updates counts and reconciles uncertain
+network results before further writes. UI counts change only after a confirmed
+API response. If voting fails, request descriptions/discussion links remain
+available, without showing fabricated zero votes. Browser storage is required to
+vote. Closed, duplicate and not-planned requests cannot receive new votes, but an
+existing vote can be removed.
+
+The `/api/feature-votes` read endpoint and `/api/feature-votes/<issue-number>` POST
+endpoint share the existing API's limits. POST requires the configured site
+origin, JSON, a validated `X-Blog-Voter` UUID and a known feature issue from the
+cached GitHub feed. Additional best-effort throttling limits each identifier to
+30 write attempts/minute/process and bounds that limiter to 5,000 identifiers.
+There is no authentication guarantee; determined users can replace identifiers.
+
+In development, the browser reads the public GitHub API directly, with no token.
+Hosted builds use the existing `/api/feature-requests` backend, which coalesces
+requests and caches the feed for five minutes; upstream failures have a 30-second
+retry cooldown. GitHub's anonymous rate limits still apply. No token or new
+service is needed. Voting uses `blog_metrics.feature_votes` in the existing
+PostgreSQL database. The fetch is bounded to ten 100-issue pages;
+if more results exist, the board explicitly indicates the incomplete feed and
+links to the full GitHub list. Bugs, feedback-only issues and pull requests are
+not shown. Failed loads expose a retry and GitHub fallback, never a fabricated
+empty list. GitHub remains the authoritative source.
+
+The repository form warns that submissions are public. Do not include personal,
+customer or confidential data in requests. Maintainers can relabel an issue to
+remove it from the board; `duplicate` and `wontfix` are displayed explicitly.
+
+### Run voting locally
+
+Keep `npm run dev` running at `http://localhost:4321/`. In another terminal,
+configure the `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` settings
+for an **isolated loopback PostgreSQL database**, apply `api/schema.sql` with its
+administrator, and grant the runtime role access to the metrics/voting tables.
+Run `npm run build` once to provide the local API's published-article manifest,
+then `npm run dev:voting`. The API binds to `127.0.0.1:4324`; Astro proxies only
+the voting endpoints to it. Local preview votes stay in that local database,
+never in the hosted blog's database or in GitHub reactions.
+
+Without a local voting API, the request feed still loads from GitHub, and the
+page explains that voting is unavailable. `dev:voting` refuses non-loopback
+database/site hosts; it is not a production entry point.
+
+### Enable voting on an existing hosted database
+
+Before deploying this revision, run `node api/migrate-votes.mjs` with administrator
+`PG*` settings for the intended database. This idempotently applies the schema
+and grants the existing `blog_counter` role SELECT/INSERT/UPDATE/DELETE on the
+voting table. For a new database, `api/setup.mjs` includes these grants.
+The runtime role must not have schema-creation privileges. The API checks voting
+schema access at startup/health; missing migrations do not silently create a
+table or fake working votes. No hosted database migration is performed by a
+static build or packaging command.
+
 ## Write a post
 
 Add a `.md` or `.mdx` file under `src/content/posts/`. Its filename becomes the
@@ -366,6 +445,11 @@ CI cannot judge a post's value or verify every product claim.
 
 Edit `src/config/site.ts`, the single registry for resource, product, and footer links.
 Pending entries have **no URL** and render with a non-clickable "Coming soon" label.
+Documentation now links to <https://builder.appservice.azure.com/docs/>.
+“Start building” on the homepage/footer and “Open Builder” in desktop/mobile
+navigation link to <https://builder.appservice.azure.com>, using the shared product entry.
+Roadmap has its own desktop/mobile navigation link, not a duplicate Resources
+entry. Resources contains Documentation and the pending Sample apps entry.
 
 Once a destination is confirmed, replace `status: "pending"` with:
 

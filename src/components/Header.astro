@@ -7,6 +7,7 @@ const path = Astro.url.pathname;
 const articleActive = path === "/posts.html" || path.startsWith("/posts/");
 const topicActive = path === "/topics.html" || path.startsWith("/topics/");
 const roadmapActive = path === "/roadmap.html" || path.startsWith("/roadmap/");
+const requestsActive = path === "/feature-requests.html";
 ---
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
@@ -19,11 +20,12 @@ const roadmapActive = path === "/roadmap.html" || path.startsWith("/roadmap/");
       <a href="/posts.html" class:list={[{ active: articleActive }]} aria-current={articleActive ? "page" : undefined}>Articles</a>
       <a href="/topics.html" class:list={[{ active: topicActive }]} aria-current={topicActive ? "page" : undefined}>Topics</a>
       <a href="/roadmap.html" class:list={[{ active: roadmapActive }]} aria-current={roadmapActive ? "page" : undefined}>Roadmap</a>
+      <a href="/feature-requests.html" class:list={[{ active: requestsActive }]} aria-current={requestsActive ? "page" : undefined}>Requests</a>
       <ResourceMenu />
     </nav>
     <div class="header-product">
       {productLink.status === "ready"
-        ? <a class="product-link" href={productLink.href} target="_blank" rel="noopener noreferrer">{productLink.label}<Icon name="arrow-up-right" size={16} /><span class="sr-only">(opens in a new tab)</span></a>
+        ? <a class="product-link" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={16} /></a>
         : <span class="product-pending" data-link-status="pending">{productLink.label}<span>Coming soon</span></span>}
     </div>
     <div class="header-actions">
@@ -40,8 +42,11 @@ const roadmapActive = path === "/roadmap.html" || path.startsWith("/roadmap/");
         <a href="/posts.html" aria-current={articleActive ? "page" : undefined}>Articles<Icon name="arrow-right" size={18} /></a>
         <a href="/topics.html" aria-current={topicActive ? "page" : undefined}>Topics<Icon name="arrow-right" size={18} /></a>
         <a href="/roadmap.html" aria-current={roadmapActive ? "page" : undefined}>Roadmap<Icon name="arrow-right" size={18} /></a>
+        <a href="/feature-requests.html" aria-current={requestsActive ? "page" : undefined}>Feature requests<Icon name="arrow-right" size={18} /></a>
         <ResourceMenu />
-        <p class="mobile-product">Open Builder <span class="pending-tag">Coming soon</span></p>
+        {productLink.status === "ready"
+          ? <a class="mobile-product" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={18} /></a>
+          : <p class="mobile-product">{productLink.label}<span class="pending-tag">Coming soon</span></p>}
       </nav>
       </details>
     </div>

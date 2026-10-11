@@ -1,0 +1,62 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { featureRequests } from "../../api/feature-requests.mjs";
+---
+<SiteLayout title="Feature requests" description="Explore community requests for App Service Builder and vote here on the blog." demo={false}>
+  <main id="main" class="page-shell requests-page" data-feature-requests>
+    <header class="requests-heading">
+      <div><h1>What would help you build?</h1><p>Explore community requests and vote here. Share your use case in the GitHub discussion.</p></div>
+      <div class="requests-submit-group">
+        <a class="requests-submit" href={featureRequests.submitUrl}>Request a feature</a>
+        <p>On GitHub · sign-in required</p>
+      </div>
+    </header>
+    <aside class="requests-note">Requests and votes are community feedback, not delivery commitments. The <a href="/roadmap.html">roadmap</a> tracks product plans separately. Voting here needs no sign-in; submitting requests and commenting happen on GitHub.</aside>
+    <form class="requests-filters" data-request-filters hidden>
+      <label>Show<select name="state"><option value="open">Open requests</option><option value="all">All requests</option><option value="closed">Closed requests</option></select></label>
+      <label>Sort<select name="sort"><option value="supported">Most supported</option><option value="newest">Newest first</option></select></label>
+    </form>
+    <p class="requests-status" role="status" aria-live="polite" data-request-status>Loading feature requests from GitHub...</p>
+    <button type="button" class="requests-retry" data-request-retry hidden>Retry requests</button>
+    <div class="vote-help">
+      <p data-vote-status role="status" aria-live="polite">Blog votes load after the requests.</p>
+      <button type="button" class="requests-retry" data-refresh-votes>Refresh votes</button>
+    </div>
+    <ol class="request-list" data-request-list></ol>
+    <div class="requests-pagination" data-request-pagination hidden>
+      <button type="button" data-request-previous>Previous</button>
+      <span data-request-page></span>
+      <button type="button" data-request-next>Next</button>
+    </div>
+    <p class="requests-explainer">These are blog votes, separate from GitHub reactions. “Most supported” sorts by blog upvotes minus downvotes, then upvotes, then newest. One active vote per request is remembered using a random identifier in your browser. Clearing storage or switching browsers can allow another vote, so this is lightweight feedback, not a count of unique people. Closed, duplicate and not-planned requests don't accept new votes.</p>
+    <a class="requests-github" href={featureRequests.issuesUrl} target="_blank" rel="noopener noreferrer">Browse all feature requests on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+    <noscript><p>JavaScript is needed to display requests and vote here. Use the GitHub link above to browse requests and comment.</p></noscript>
+  </main>
+  <script>import "../scripts/feature-requests";</script>
+</SiteLayout>
+<style>
+  .requests-page { padding-block: 56px 80px; }
+  .requests-heading { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .requests-heading h1 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.03em; }
+  .requests-heading p { margin-top: 16px; color: var(--muted); max-width: 65ch; }
+  .requests-submit-group { flex-shrink: 0; }
+  .requests-submit-group p { margin-top: 8px; font-size: 12px; text-align: center; }
+  .requests-submit-group a { display: block; text-align: center; }
+  .requests-submit { padding: 12px 18px; background: var(--ink); color: var(--surface); border-radius: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .requests-submit:hover { background: var(--violet-hover); }
+  .requests-note { padding: 20px; margin-block: 32px; background: var(--note); color: var(--note-ink); font-size: 14px; }
+  .requests-note a, .requests-github { text-decoration: underline; text-underline-offset: 3px; }
+  .requests-filters { display: flex; flex-wrap: wrap; gap: 20px; }
+  .requests-filters label { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .requests-filters select { min-height: 44px; padding: 8px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; font: inherit; }
+  .requests-status { margin-block: 24px; color: var(--muted); }
+  .vote-help { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; font-size: 14px; color: var(--muted); }
+  .request-list { list-style: none; margin: 0; padding: 0; }
+  .requests-pagination { display: flex; align-items: center; gap: 20px; margin-top: 24px; }
+  .requests-pagination button, .requests-retry { min-height: 44px; padding: 8px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; font: inherit; }
+  .requests-pagination button:hover:not(:disabled), .requests-retry:hover { background: var(--violet-soft); }
+  .requests-pagination button:disabled { color: var(--muted); background: var(--code); }
+  .requests-explainer { color: var(--muted); font-size: 13px; max-width: 75ch; margin-block: 32px 16px; }
+  .requests-github { color: var(--violet); font-size: 14px; }
+  @media (max-width: 700px) { .requests-heading { flex-direction: column; align-items: flex-start; } .requests-page { padding-block: 32px 56px; } }
+</style>
