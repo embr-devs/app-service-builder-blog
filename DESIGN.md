@@ -64,6 +64,8 @@ render the same details beneath the board with per-feature GitHub discussion lin
 Keep item numbers independent of sorting, status and completion date.
 The favicon is an asymmetric open book with the original enlarged Builder mark
 on the wider page; header/footer branding stays unaltered.
+The footer's legal row pairs the locally stored official Microsoft wordmark
+with Microsoft copyright and the build year; the Builder identity remains above it.
 
 ## Interaction and content
 

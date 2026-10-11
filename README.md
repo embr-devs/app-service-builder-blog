@@ -449,6 +449,11 @@ Documentation now links to <https://builder.appservice.azure.com/docs/>.
 “Start building” in the footer and “Open Builder” in desktop/mobile
 navigation link to <https://builder.appservice.azure.com>, using the shared product entry.
 The homepage's primary action is “Browse articles”; it has no portal call to action.
+The footer Microsoft wordmark is stored at `public/assets/brand/microsoft.png`,
+downloaded unchanged from Microsoft's official website asset
+<https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE1Mu3b?ver=5c31>.
+Footer links use the public Builder GitHub repository, Microsoft Privacy Statement,
+and Microsoft's general website Terms of Use, all confirmed for this footer.
 Roadmap has its own desktop/mobile navigation link, not a duplicate Resources
 entry. Resources contains Documentation and the pending Sample apps entry.
 

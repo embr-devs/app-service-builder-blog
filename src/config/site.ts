@@ -40,7 +40,7 @@ export const productLink: ResourceLink = {
 };
 
 export const footerLinks: readonly ResourceLink[] = [
-  { id: "github", label: "GitHub", description: "", status: "pending" },
-  { id: "privacy", label: "Privacy", description: "", status: "pending" },
-  { id: "terms", label: "Terms", description: "", status: "pending" },
+  { id: "github", label: "GitHub", description: "", status: "ready", href: "https://github.com/microsoft/azure-app-service-builder" },
+  { id: "privacy", label: "Privacy", description: "", status: "ready", href: "https://privacy.microsoft.com/privacystatement" },
+  { id: "terms", label: "Terms of use", description: "", status: "ready", href: "https://www.microsoft.com/en-us/legal/terms-of-use" },
 ];

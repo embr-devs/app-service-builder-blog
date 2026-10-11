@@ -218,6 +218,8 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 .footer-product { color: var(--violet); }
 .footer-archive:hover { color: var(--violet); }
 .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0 30px; font-size: 10px; color: var(--muted); }
+.footer-microsoft { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; }
+.footer-microsoft img { width: 108px; height: 23px; flex-shrink: 0; }
 .footer-bottom nav { display: flex; flex-wrap: wrap; gap: 24px; }
 .footer-bottom nav > span { display: flex; gap: 6px; }
 .footer-bottom small { font-size: 9px; }

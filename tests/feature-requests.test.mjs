@@ -7,7 +7,7 @@ test("feature requests have desktop/mobile navigation and an independent public 
   assert.equal((header.match(/href="\/feature-requests\.html"/g) || []).length, 2);
   const page = await readFile(new URL("../src/pages/feature-requests.astro", import.meta.url), "utf8");
   assert.match(page, /featureRequests\.submitUrl/);
-  assert.match(page, /class="requests-submit" href=\{featureRequests\.submitUrl\}>/);
+  assert.match(page, /class="requests-submit" href=\{featureRequests\.submitUrl\} target="_blank" rel="noopener noreferrer">Request a feature<span class="sr-only"> \(opens in a new tab\)<\/span>/);
   assert.match(page, /On GitHub · sign-in required/);
   assert.match(page, /featureRequests\.issuesUrl/);
   assert.match(page, /not delivery commitments/);

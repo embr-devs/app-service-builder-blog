@@ -2,6 +2,7 @@
 import { site, footerLinks, productLink } from "../config/site";
 interface Props { demo?: boolean }
 const { demo = true } = Astro.props;
+const copyrightYear = new Date().getUTCFullYear();
 ---
 <footer class="site-footer">
   <div class="footer-main">
@@ -16,7 +17,13 @@ const { demo = true } = Astro.props;
     </div>
   </div>
   <div class="footer-bottom">
-    <p>{demo ? "Local preview · Original demo content" : site.title}</p>
+    <div class="footer-microsoft">
+      <img src="/assets/brand/microsoft.png" alt="Microsoft" width="108" height="23" />
+      <div>
+        <p>&copy; {copyrightYear} Microsoft</p>
+        {demo && <p>Original demo content</p>}
+      </div>
+    </div>
     <nav aria-label="Footer">
       {footerLinks.map((link) => (
         link.status === "ready"

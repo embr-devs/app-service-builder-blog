@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { resources, productLink } from "../src/config/site.ts";
+import { resources, productLink, footerLinks } from "../src/config/site.ts";
+
+test("footer uses the approved public GitHub, Microsoft privacy and terms destinations", () => {
+  assert.equal(footerLinks.find((link) => link.id === "github").href, "https://github.com/microsoft/azure-app-service-builder");
+  assert.equal(footerLinks.find((link) => link.id === "privacy").href, "https://privacy.microsoft.com/privacystatement");
+  assert.equal(footerLinks.find((link) => link.id === "terms").href, "https://www.microsoft.com/en-us/legal/terms-of-use");
+  assert.ok(footerLinks.every((link) => link.status === "ready"));
+});
 
 test("platform calls to action use the confirmed Builder URL", () => {
   assert.equal(productLink.status, "ready");
