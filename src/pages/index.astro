@@ -9,7 +9,6 @@ import ArticleEngagement from "../components/ArticleEngagement.astro";
 import { getPosts, getAuthor, getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import { topicEntries } from "../data/topics";
-import { productLink } from "../config/site";
 
 const posts = await getPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
@@ -31,8 +30,7 @@ const demo = posts.some((post) => post.data.demo);
         <p class="masthead-purpose">From code to a running app.</p>
         <p>Describe, build, and deploy web apps on Azure with App Service Builder. Go deeper with engineering notes, practical guides, and ideas from the Builder community.</p>
         <div class="masthead-links">
-          {productLink.status === "ready" && <a class="masthead-start" href={productLink.href}>Start building<Icon name="arrow-up-right" size={18} /></a>}
-          <a class="text-link" href="/posts.html">Browse articles <Icon name="arrow-right" size={18} /></a>
+          <a class="masthead-browse" href="/posts.html">Browse articles <Icon name="arrow-right" size={18} /></a>
         </div>
       </div>
     </section>

@@ -23,8 +23,8 @@ Both palettes and their code-token colors must meet the reading contrast floor.
 
 The homepage has a compact product header and a product-first editorial masthead:
 the supplied Builder symbol at a meaningful scale, the App Service Builder name,
-a concise platform introduction, a primary "Start building" platform link,
-and a secondary "Browse articles" link in one focused action group. Documentation
+a concise platform introduction and a primary "Browse articles" link.
+The homepage leads into reading, not the platform portal. Documentation
 remains in Resources, not the masthead. The same platform destination is available
 as "Open Builder" in desktop/mobile navigation and "Start building" in the footer. It identifies
 the publication without becoming a product-launch page. One dominant split illustrated

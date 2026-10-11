@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-test("homepage identifies Builder before the stories with two focused actions", async () => {
+test("homepage identifies Builder before the stories with a reading-first action", async () => {
   const page = await readFile(new URL("../src/pages/index.astro", import.meta.url), "utf8");
   assert.match(page, /<h1 id="page-heading">App Service<br \/><span>Builder<\/span><\/h1>/);
   assert.match(page, /class="masthead-logo" src="\/assets\/brand\/app-service-builder\.svg" alt=""/);
   assert.ok(!page.includes("Explore Builder docs"));
   assert.match(page, /href="\/posts\.html">Browse articles/);
-  assert.match(page, /class="masthead-start" href=\{productLink\.href\}/);
+  assert.match(page, /class="masthead-browse" href="\/posts\.html"/);
+  assert.ok(!page.includes("Start building"));
   assert.ok(page.indexOf('class="masthead"') < page.indexOf('class="featured-story"'));
   assert.ok(!page.includes("A little insight."));
 });

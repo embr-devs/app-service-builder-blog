@@ -446,8 +446,9 @@ CI cannot judge a post's value or verify every product claim.
 Edit `src/config/site.ts`, the single registry for resource, product, and footer links.
 Pending entries have **no URL** and render with a non-clickable "Coming soon" label.
 Documentation now links to <https://builder.appservice.azure.com/docs/>.
-“Start building” on the homepage/footer and “Open Builder” in desktop/mobile
+“Start building” in the footer and “Open Builder” in desktop/mobile
 navigation link to <https://builder.appservice.azure.com>, using the shared product entry.
+The homepage's primary action is “Browse articles”; it has no portal call to action.
 Roadmap has its own desktop/mobile navigation link, not a duplicate Resources
 entry. Resources contains Documentation and the pending Sample apps entry.
 
