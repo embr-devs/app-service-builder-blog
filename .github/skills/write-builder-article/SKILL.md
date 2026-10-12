@@ -103,9 +103,17 @@ to make them appear real.
 The date controls display and sorting, not scheduled publication. Visibility is
 controlled by `draft`; a future date does not keep `draft: false` content private.
 
-`image` is optional and currently accepts `manifest`, `workflow`, or `layers`.
-Adding another cover requires an explicit schema/alt-text mapping update and a
-local asset. Do not claim a demo illustration is a real product screenshot.
+`image` is optional in the schema; its registered IDs currently include
+`manifest`, `workflow`, and `layers`. As part of drafting a new article, invoke
+`generate-builder-cover` by default (or read and follow
+`../generate-builder-cover/SKILL.md` if skill invocation is unavailable).
+Generate and integrate a new article-specific SVG using the Article cover
+standard in `DESIGN.md`. Honor an explicit no-cover or reuse request.
+The author can supply a visual brief or revise the subject, composition, and
+approved palette family; do not ask for input already supplied by the article.
+Do not stop at a prompt: deliver the asset, register its image ID and alt text,
+and set the frontmatter as described by the cover skill.
+Do not claim a concept illustration is a real product screenshot.
 Only one published article may be featured; do not replace it without editorial
 direction. New topic IDs need an intentional registry change, not free-form tags.
 
