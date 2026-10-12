@@ -1,6 +1,63 @@
 # Builder deployment plan
 
-Status: Deployed — October 11 footer revision 3f93254bd9cb76d7ee21e571459c419b9416a1ec
+Status: Validated — October 12 roadmap review release
+
+## October 12 roadmap release
+
+The user approved merging the reviewed roadmap through a pull request after CI
+passes and deploying to the existing Demo Three Subscription
+(7e574780-0f87-42e8-af8c-5e8cb7d3540a), resource group
+rg-azure-app-service-builder-blog, Builder location westus2stage.
+All 27 items have confirmed scope, work status, and availability. No database,
+credentials, permissions, source configuration, or infrastructure changes.
+
+Current main was merged into the review branch to preserve the newer cover
+guidance, release-notes resource placeholder, and removal of the event banner.
+Roadmap implementation commit: 07f38f1. Integrated application tree:
+179bab2c71d26cf1132d645fd015664ce9fabca7.
+
+### Section 7: Roadmap validation proof (azure-validate)
+
+Actual checks completed October 12, 2026, approximately 13:41 local time:
+- `npm run check`: zero errors, warnings, or hints across 78 files.
+- `npm test`: all 61 regression tests passed after integration with current main.
+- Hosted-origin `npm run build:api`: static and API artifacts staged successfully,
+  including locked PostgreSQL client dependencies and published route manifests.
+- `npm run verify:output`: 16 HTML pages, 642 local references, draft exclusion.
+- Reviewed data: nine Done, fifteen In progress, three Backlog; fourteen Private
+  preview, thirteen Not yet available; every item explicitly nonprovisional.
+- Generated roadmap, completed history, and search contain no provisional notice
+  or availability suffix. Permanent feature numbers and discussion IDs retained.
+- `git diff --check`: passed. Scope against main is only roadmap data, page
+  notice gating, directly related tests/documentation, and this release record.
+- Azure MCP confirms Demo Three is enabled/default. Explicit target read confirms
+  the existing app location, GitHub repository/main source, Configured source
+  integration, Succeeded provisioning, and automatic deployment enabled.
+- Active runtime before this release:
+  ver_dc1019ece2393dc8889d476194b4b8ce /
+  adp_dc1019ece2393dc8889d476194b4b8ce.
+- Applicable target policy assignment read returned no assignments.
+- Native existing-app update: azd, Bicep, Terraform, container provisioning, and
+  static/live verification of new RBAC assignments are not applicable. Existing
+  runtime variable names and configuration are preserved.
+
+### Execution and verification gates
+
+Require successful Blog validation CI for the exact PR head before merging.
+That CI includes real PostgreSQL 16 API transactions/permissions and both Builder
+packages. Merge only the reviewed head into main. Main has automatic deployment
+enabled; inspect its resulting deployment before requesting any explicit deploy
+to avoid duplicate execution. If automatic deployment does not start, use the
+installed Builder CLI to deploy the exact merged full commit SHA.
+
+Verify the deployed version's source revision and readiness, live HTTPS roadmap
+and completed history, exact reviewed state counts, absence of provisional
+messaging, and API health. Do not change source policy, variables, infrastructure,
+or the preserved Vite app.
+
+## Previous release record
+
+October 11 footer revision: 3f93254bd9cb76d7ee21e571459c419b9416a1ec
 
 Footer deployment succeeded: active version ver_c659047c4c2724e9bd6b35bba0f6ea8f,
 deployment adp_c659047c4c2724e9bd6b35bba0f6ea8f. Exact source revision confirmed;
