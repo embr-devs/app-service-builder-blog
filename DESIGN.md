@@ -19,11 +19,59 @@ links, preserving the same layout and unaltered artwork. Light/dark preference
 defaults to the system, with an accessible header control and local persistence.
 Both palettes and their code-token colors must meet the reading contrast floor.
 
-## Surfaces
+## Article cover standard
 
-A site-wide pale violet welcome banner sits directly below navigation, pairing
-the fixed October 12, 2026 event date with "Welcome MVPs to the App Service Builder PGI!".
-It wraps naturally on narrow screens and uses the existing light/dark tokens.
+New covers are original, locally authored SVG concept illustrations, not stock
+photos, product screenshots, or output from a configured image-model service.
+The authoring assistant draws the SVG using the
+`generate-builder-cover` skill; no cloud generation account is required.
+Use the three existing illustrations as visual references, not templates to
+copy indiscriminately. Existing artwork is retained unchanged.
+
+### Fixed visual language
+
+- Canvas: `960 x 680`, with `viewBox="0 0 960 680"` and an opaque background.
+- Style: restrained geometric engineering illustrations; flat shapes, fine
+  outlines, generous negative space, and one clear article-specific metaphor.
+  Use simple folders, windows, layers, connectors, or other relevant objects,
+  not generic robots, neon clouds, photorealism, or glossy 3D renders.
+- Linework: 2px primary outlines, 1px background guides, 3px emphasis; restrained
+  8-12px corner radii. A subtle downward shadow is optional, not required.
+- Composition: one focal object or a small related group. Keep the essential
+  subject in the central `x=180..780, y=120..560` region, where it survives
+  centered square and wide card crops. Peripheral details must be expendable.
+- Typography: prefer no embedded text. If needed, use short factual labels in
+  Segoe UI/system sans-serif at least 24px; Consolas/monospace only for code.
+  Do not bake the article title, dates, author name, marketing copy, or a
+  purported product UI into the cover. Explain technical details in the article.
+- Accessibility: use shape/position as well as color, maintain 4.5:1 contrast
+  for informative labels, include an SVG title and descriptive article alt
+  text. Keep the same opaque illustration in light and dark reading themes.
+- Assets: self-contained SVG with no scripts, event handlers, animation,
+  `foreignObject`, remote references, embedded raster data, or external fonts.
+  Do not redraw or invent Builder/Microsoft/partner logos.
+
+### Approved palette
+
+Choose one family per cover. Use only the listed family colors plus white
+`#FFFFFF` and common dark ink `#202636`; use opacity for subtle guides/shadows,
+not new arbitrary shades. Violet is the default. Sage and sand provide
+editorial variety without changing the illustration language.
+
+| Family | Background | Light shape | Mid shape | Outline | Dark ink |
+| --- | --- | --- | --- | --- | --- |
+| Violet | `#F0ECF8` | `#E7DDF4` | `#DACBEE` | `#947CB8` | `#442679` |
+| Sage | `#EAF2ED` | `#D3E3D9` | `#C1D7C8` | `#728E7C` | `#365943` |
+| Sand | `#F3EEE5` | `#E7D8BD` | `#D8C5A7` | `#AE9272` | `#715C41` |
+
+Authors can customize the subject, metaphor, objects, composition, and approved
+palette family, or supply a permitted reference image. The fixed style,
+dimensions, safety, and accessibility rules remain. An exception requires an
+explicit editorial decision, not a prompt that silently overrides the standard.
+Screenshots and explanatory diagrams in the article body are separate evidence,
+not subject to cover styling that would obscure their meaning.
+
+## Surfaces
 
 The homepage has a compact product header and a product-first editorial masthead:
 the supplied Builder symbol at a meaningful scale, the App Service Builder name,

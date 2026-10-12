@@ -29,6 +29,12 @@ export const resources: readonly ResourceLink[] = [
     description: "Small starting points. Real possibilities.",
     status: "pending",
   },
+  {
+    id: "release-notes",
+    label: "Release notes",
+    description: "What's new and what's changed.",
+    status: "pending",
+  },
 ];
 
 export const productLink: ResourceLink = {

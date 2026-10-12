@@ -123,11 +123,6 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 :root[data-theme="dark"] .theme-icon-sun { display: inline; }
 .theme-status { padding: 10px 24px; background: var(--note); color: var(--note-ink); text-align: center; font-size: 13px; }
 
-.welcome-banner { background: var(--violet-soft); color: var(--violet-hover); border-bottom: 1px solid var(--line); }
-.welcome-banner-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 24px; padding-block: 14px; text-align: center; }
-.welcome-banner time { font-size: 13px; white-space: nowrap; }
-.welcome-banner p { font-size: 16px; font-weight: 600; text-wrap: balance; }
-
 .masthead { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 64px; padding: 64px 0 56px; }
 .masthead-identity { display: flex; align-items: flex-start; gap: 28px; min-width: 0; }
 .masthead-logo { width: 112px; height: 112px; flex-shrink: 0; margin-top: 8px; }
