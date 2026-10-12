@@ -10,7 +10,7 @@ const items = JSON.parse(await read("src/content/roadmap.json"));
 const search = ts.transpileModule(await read("src/lib/search.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 const compiled = ts.transpileModule(await read("src/scripts/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 
-test("the 27 review items use unique permanent IDs, public-safe content, and no invented completions or availability", () => {
+test("all 27 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
   assert.equal(items.length, 27);
   assert.equal(new Set(items.map(item => item.id)).size, 27);
   assert.equal(new Set(items.map(item => item.number)).size, 27);
@@ -19,11 +19,66 @@ test("the 27 review items use unique permanent IDs, public-safe content, and no 
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.notEqual(item.id, "completed");
     assert.ok(item.title && item.summary && item.description && item.rationale);
-    assert.equal(item.availability, "Not yet available");
-    assert.notEqual(item.provisional, false);
-    assert.notEqual(item.workflow, "Done");
+    assert.equal(item.provisional, false);
+    if (["static-site-deployment", "web-app-deployment", "api-deployment", "full-stack-deployment", "github-repositories", "builder-portal", "deployment-history", "build-logs", "cpu-memory-autoscaling"].includes(item.id)) {
+      assert.equal(item.availability, "Private preview");
+      assert.equal(item.provisional, false);
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, "2026-10-12");
+    } else if (["command-line", "github-copilot", "azure-resources", "rollback-recovery", "scale-to-zero"].includes(item.id)) {
+      assert.equal(item.availability, "Private preview");
+      assert.equal(item.provisional, false);
+      assert.equal(item.workflow, "In progress");
+      assert.equal(item.completedDate, undefined);
+    } else if (["github-actions", "guided-setup", "runtime-logs", "github-sign-in", "entra-sign-in", "service-connections", "managed-identity", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets"].includes(item.id)) {
+      assert.equal(item.availability, "Not yet available");
+      assert.equal(item.provisional, false);
+      assert.equal(item.workflow, "In progress");
+    } else if (["application-metrics", "custom-domains", "application-secrets"].includes(item.id)) {
+      assert.equal(item.availability, "Not yet available");
+      assert.equal(item.provisional, false);
+      assert.equal(item.workflow, "Backlog");
+    } else {
+      assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
+    }
     assert.doesNotMatch(JSON.stringify(item), /https?:\/\/|coreai-microsoft|dev\.azure\.com/);
   }
+});
+
+test("GitHub Actions has confirmed scope, in-progress status, and not-yet-available access", () => {
+  const item = items.find(item => item.id === "github-actions");
+  assert.equal(item.workflow, "In progress");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.provisional, false);
+  assert.equal(item.completedDate, undefined);
+});
+
+test("review notices depend on provisional items, not availability or work status", async () => {
+  const page = await read("src/pages/roadmap.astro");
+  assert.match(page, /items\.some\(\(\{ data \}\) => data\.provisional\) && <aside class="roadmap-review"/);
+  const details = await read("src/components/RoadmapDetails.astro");
+  assert.match(details, /item\.data\.provisional && <aside class="roadmap-review"/);
+});
+
+test("source-aligned scope distinguishes investigations, supported surfaces, and shared authentication work", () => {
+  const byId = new Map(items.map(item => [item.id, item]));
+  assert.match(byId.get("guided-setup").title, /builder\.yaml/);
+  assert.match(byId.get("guided-setup").description, /investigates/);
+  assert.match(byId.get("github-copilot").title, /app canvas/);
+  assert.match(byId.get("azure-resources").title, /Azure Resource Manager/);
+  assert.match(byId.get("application-secrets").description, /inline\/read-only/);
+  for (const id of ["github-sign-in", "entra-sign-in"]) {
+    assert.equal(byId.get(id).workflow, "In progress");
+    assert.equal(byId.get(id).availability, "Not yet available");
+    assert.match(byId.get(id).rationale, /shared built-in application authentication/);
+  }
+  const evaluation = byId.get("key-vault-secrets");
+  assert.match(evaluation.title, /^Evaluate /);
+  assert.match(evaluation.description, /not a commitment/);
+  assert.equal(evaluation.workflow, "In progress");
+  assert.equal(evaluation.availability, "Not yet available");
+  assert.equal(evaluation.provisional, false);
+  assert.notEqual(byId.get("enterprise-managed-users").draft, true);
 });
 
 test("roadmap schema reserves history routes, validates dates and requires completion evidence", async () => {
@@ -36,15 +91,15 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     return { isAuthorId: () => true, isTopicId: () => true };
   } });
   const schema = exports.collections.roadmap.schema;
-  assert.equal(schema.safeParse(items[0]).success, true);
+  for (const item of items) assert.equal(schema.safeParse(item).success, true, item.id);
   for (const override of [
     { id: "completed" }, { id: "../bad" }, { number: 0 }, { number: -1 }, { number: 1.5 },
-    { number: undefined }, { number: Number.MAX_SAFE_INTEGER + 1 }, { workflow: "Done" },
+    { number: undefined }, { number: Number.MAX_SAFE_INTEGER + 1 }, { workflow: "Done", completedDate: undefined },
     { workflow: "Done", completedDate: "2026-02-30" },
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 10);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 3);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
@@ -118,6 +173,48 @@ test("completed history is not capped and availability remains independent of wo
   f.select.value = "GA";
   f.events["select:change"]();
   assert.equal(f.cards.filter(card => !card.hidden).length, 7);
+  f.input.value = "does not exist";
+  f.events["input:input"]();
+  assert.equal(f.empty.hidden, false);
+  assert.match(f.empty.textContent, /No completed items match your filters/);
+  f.events["form:reset"]({ preventDefault() {} });
+  assert.equal(f.cards.filter(card => !card.hidden).length, 14);
+  assert.equal(f.empty.hidden, true);
+});
+
+test("completed work has a dedicated list with filter and feature-panel contracts", async () => {
+  const page = await read("src/pages/roadmap/completed.astro");
+  assert.match(page, /<ol class="completed-list" role="list">/);
+  assert.match(page, /<RoadmapHistoryRow item=\{item\}/);
+  assert.match(page, /<RoadmapFilters history/);
+  assert.match(page, /<RoadmapPanel items=\{items\}/);
+  assert.doesNotMatch(page, /completed-grid|history-count|<RoadmapCard/);
+  const row = await read("src/components/RoadmapHistoryRow.astro");
+  for (const attribute of ["data-roadmap-card", "data-title", "data-summary", "data-availability", "data-workflow", "data-completed", "data-id"]) {
+    assert.ok(row.includes(attribute), attribute);
+  }
+  assert.match(row, /href=\{roadmapUrl\(item\.id\)\}/);
+  assert.match(row, /<time datetime=\{item\.data\.completedDate\}/);
+  assert.match(row, /item\.data\.provisional && " \(provisional\)"/);
+  assert.match(row, /<ArticleEngagement slug=\{item\.id\} kind="roadmap"/);
+  const filters = await read("src/components/RoadmapFilters.astro");
+  assert.match(filters, /!history && <p class="roadmap-legend"/);
+  const styles = await read("src/styles/discovery.css");
+  assert.match(styles, /\.completed-row \{ position: relative;/);
+  assert.match(styles, /\.completed-row h3 a::after \{ content: ""; position: absolute; inset: 0; cursor: pointer;/);
+  assert.match(styles, /\.completed-row:has\(h3 a:focus-visible\) \{ outline: 2px solid var\(--violet\)/);
+  assert.match(styles, /\.completed-row \.article-engagement a \{ position: relative; z-index: 1;/);
+});
+
+test("roadmap and completed work have explicit two-way view navigation", async () => {
+  const views = await read("src/components/RoadmapViews.astro");
+  assert.match(views, /<nav class="roadmap-views" aria-label="Roadmap views"/);
+  assert.match(views, /href="\/roadmap\.html" aria-current=\{view === "all" \? "page" : undefined\}>All items/);
+  assert.match(views, /href="\/roadmap\/completed\.html" aria-current=\{view === "completed" \? "page" : undefined\}>Completed work/);
+  const board = await read("src/pages/roadmap.astro");
+  const history = await read("src/pages/roadmap/completed.astro");
+  assert.match(board, /<RoadmapViews view="all"/);
+  assert.match(history, /<RoadmapViews view="completed"/);
 });
 
 test("homepage covers featured and both recent card shapes, and search cannot publish drafts", async () => {

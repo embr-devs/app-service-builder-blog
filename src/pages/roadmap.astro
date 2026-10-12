@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import RoadmapCard from "../components/RoadmapCard.astro";
 import RoadmapFilters from "../components/RoadmapFilters.astro";
 import RoadmapPanel from "../components/RoadmapPanel.astro";
+import RoadmapViews from "../components/RoadmapViews.astro";
 import { getRoadmap, workflows, completedItems } from "../lib/roadmap";
 const items = await getRoadmap();
 const done = completedItems(items);
@@ -10,7 +11,8 @@ const done = completedItems(items);
 <SiteLayout title="Roadmap" description="Explore App Service Builder plans and discuss individual features." demo>
   <main id="main" class="page-shell roadmap-page" data-roadmap>
     <header class="roadmap-heading"><h1>What we're building.</h1><p>Explore the direction of App Service Builder. Open a feature to discuss what would help your team.</p></header>
-    <aside class="roadmap-review"><strong>Provisional roadmap for review.</strong> These planning states and availability labels await product confirmation. “Not yet available” is a conservative placeholder, not a verified statement about current access. Plans can change; no delivery dates or release commitments are implied.</aside>
+    {items.some(({ data }) => data.provisional) && <aside class="roadmap-review"><strong>Roadmap under review.</strong> Items marked provisional still await product confirmation. For those items, “Not yet available” is a conservative placeholder, not a verified statement about current access. Confirmed completed work is listed separately with its availability. Plans can change; no future delivery dates or release commitments are implied.</aside>}
+    <RoadmapViews view="all" />
     <RoadmapFilters />
     <div class="roadmap-board">
       {workflows.map((workflow) => {
