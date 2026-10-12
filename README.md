@@ -399,9 +399,29 @@ and public-safe `rationale`. Optional fields are `draft` (excluded from every pu
 route, search index, and API manifest), `provisional` (defaults to true),
 `completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
 availability before marking an item nonprovisional. Never put private source links,
-customer details, or secrets in this file. The initial 27 items are explicitly
-provisional; their conservative availability placeholders are not verified
-access information or delivery commitments.
+customer details, or secrets in this file. All 27 items had their scope, work
+status, and availability reviewed and confirmed on October 12, 2026. They are
+nonprovisional: nine Done, fifteen In progress, and three Backlog. Fourteen are
+available in Private preview; thirteen are Not yet available. Availability does
+not imply completion. The content file is authoritative for each item's state.
+New unreviewed items should remain provisional; their conservative availability
+placeholders are not verified access information or delivery commitments.
+
+Roadmap copy was checked against the preview priorities, preview requirements,
+and feature-list sources on October 12, 2026. Preserve the source's scope:
+configuration-file onboarding is an investigation, Copilot support refers to the
+app canvas, and Azure resource management refers to ARM rather than Azure portal
+integration. GitHub and Microsoft Entra sign-in describe providers of the same
+in-progress application authentication work. Secret-handling design completion
+is not feature delivery. Key Vault remains an active evaluation, not a promised
+integration; both it and Enterprise Managed Users support were confirmed
+In progress / Not yet available.
+Keep internal source URLs and implementation details out of generated pages.
+Do not add an item merely because its name appears in planning notes when its
+customer-facing scope is undefined.
+Source alignment alone does not remove provisional labels. Review each item's
+scope, current work status, and availability before setting `provisional: false`.
+Retain the page-wide review notice while any visible item remains provisional.
 
 Done items require a completion date and are sorted newest completion first,
 with ID as a tie-breaker. The board shows at most ten matching Done items;
@@ -409,7 +429,8 @@ search/availability filtering happens before that cap. `/roadmap/completed.html`
 shows the full history using the same items and discussion URLs. Editing an item
 does not change its completion date or imply GA. Moving it out of Done removes it
 from the completed history. `completed` is a reserved ID. No fake completions are
-seeded; an empty history is expected until delivery is confirmed.
+seeded. When the original completion date is unknown, an explicitly approved
+confirmation date may be used; the rationale must identify it as such.
 
 Item numbers appear on cards, panels, search results and completed history.
 Search accepts numbers such as `#21`. Never renumber existing items or reuse a
