@@ -1,0 +1,22 @@
+---
+import ArticleEngagement from "./ArticleEngagement.astro";
+import { availabilityKey, roadmapUrl, type RoadmapItem } from "../lib/roadmap";
+interface Props { item: RoadmapItem }
+const { item } = Astro.props;
+---
+<li data-roadmap-card data-title={`#${item.data.number} ${item.data.title}`} data-summary={item.data.summary} data-availability={item.data.availability} data-workflow={item.data.workflow} data-completed={item.data.completedDate} data-id={item.id}>
+  <article class="completed-row">
+    <div class="completed-row-copy">
+      <h3>
+        <span class="roadmap-item-number" aria-label={`Roadmap item ${item.data.number}`}>#{item.data.number}</span>
+        <a href={roadmapUrl(item.id)}>{item.data.title}</a>
+      </h3>
+      <p>{item.data.summary}</p>
+    </div>
+    <div class="completed-row-meta">
+      <span class="availability-label" data-release={availabilityKey(item.data.availability)}>{item.data.availability}{item.data.provisional && " (provisional)"}</span>
+      <p>Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time></p>
+    </div>
+    <ArticleEngagement slug={item.id} kind="roadmap" />
+  </article>
+</li>

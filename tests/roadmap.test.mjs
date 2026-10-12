@@ -173,6 +173,48 @@ test("completed history is not capped and availability remains independent of wo
   f.select.value = "GA";
   f.events["select:change"]();
   assert.equal(f.cards.filter(card => !card.hidden).length, 7);
+  f.input.value = "does not exist";
+  f.events["input:input"]();
+  assert.equal(f.empty.hidden, false);
+  assert.match(f.empty.textContent, /No completed items match your filters/);
+  f.events["form:reset"]({ preventDefault() {} });
+  assert.equal(f.cards.filter(card => !card.hidden).length, 14);
+  assert.equal(f.empty.hidden, true);
+});
+
+test("completed work has a dedicated list with filter and feature-panel contracts", async () => {
+  const page = await read("src/pages/roadmap/completed.astro");
+  assert.match(page, /<ol class="completed-list" role="list">/);
+  assert.match(page, /<RoadmapHistoryRow item=\{item\}/);
+  assert.match(page, /<RoadmapFilters history/);
+  assert.match(page, /<RoadmapPanel items=\{items\}/);
+  assert.doesNotMatch(page, /completed-grid|history-count|<RoadmapCard/);
+  const row = await read("src/components/RoadmapHistoryRow.astro");
+  for (const attribute of ["data-roadmap-card", "data-title", "data-summary", "data-availability", "data-workflow", "data-completed", "data-id"]) {
+    assert.ok(row.includes(attribute), attribute);
+  }
+  assert.match(row, /href=\{roadmapUrl\(item\.id\)\}/);
+  assert.match(row, /<time datetime=\{item\.data\.completedDate\}/);
+  assert.match(row, /item\.data\.provisional && " \(provisional\)"/);
+  assert.match(row, /<ArticleEngagement slug=\{item\.id\} kind="roadmap"/);
+  const filters = await read("src/components/RoadmapFilters.astro");
+  assert.match(filters, /!history && <p class="roadmap-legend"/);
+  const styles = await read("src/styles/discovery.css");
+  assert.match(styles, /\.completed-row \{ position: relative;/);
+  assert.match(styles, /\.completed-row h3 a::after \{ content: ""; position: absolute; inset: 0; cursor: pointer;/);
+  assert.match(styles, /\.completed-row:has\(h3 a:focus-visible\) \{ outline: 2px solid var\(--violet\)/);
+  assert.match(styles, /\.completed-row \.article-engagement a \{ position: relative; z-index: 1;/);
+});
+
+test("roadmap and completed work have explicit two-way view navigation", async () => {
+  const views = await read("src/components/RoadmapViews.astro");
+  assert.match(views, /<nav class="roadmap-views" aria-label="Roadmap views"/);
+  assert.match(views, /href="\/roadmap\.html" aria-current=\{view === "all" \? "page" : undefined\}>All items/);
+  assert.match(views, /href="\/roadmap\/completed\.html" aria-current=\{view === "completed" \? "page" : undefined\}>Completed work/);
+  const board = await read("src/pages/roadmap.astro");
+  const history = await read("src/pages/roadmap/completed.astro");
+  assert.match(board, /<RoadmapViews view="all"/);
+  assert.match(history, /<RoadmapViews view="completed"/);
 });
 
 test("homepage covers featured and both recent card shapes, and search cannot publish drafts", async () => {

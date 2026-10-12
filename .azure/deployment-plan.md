@@ -1,6 +1,49 @@
 # Builder deployment plan
 
-Status: Validated — October 12 roadmap review release
+Status: Validated — October 12 completed-work view release
+
+## October 12 completed-work view release
+
+The user approved deploying the compact chronological completed-work list,
+explicit All items / Completed work navigation, and whole-row feature panel
+interaction to the same existing staging app and subscription below. No roadmap
+scope, status, availability, database, credentials, permissions, infrastructure,
+or source configuration changes. Existing read-only discussion links remain
+separate click targets.
+
+Application implementation: 9bab29b. Integrated deployed main baseline:
+9457cec, including deployed roadmap revision 96d322ca1495686e6299bbeccabd19b04c69f345.
+
+### Section 7: Completed-work validation proof (azure-validate)
+
+Actual checks completed October 12, 2026, approximately 14:01 local time:
+- `npm run check`: zero errors, warnings, or hints across 80 files.
+- `npm test`: all 63 regression tests passed on the integrated release tree.
+- Hosted-origin `npm run build:api`: static site, API, locked client dependencies,
+  and published route manifests staged successfully.
+- `npm run verify:output`: 16 HTML pages, 645 local references, draft exclusion.
+- `git diff --check`: passed; application delta against main is only the list,
+  navigation, whole-row interaction, related filtering copy, tests, and documentation.
+- Browser verified desktop and narrow mobile light/dark layouts without overflow;
+  all nine completions, numeric search, availability filtering, clear/reset, and
+  two-way view navigation work. Whole-row whitespace and keyboard activation open
+  the feature panel; Escape preserves filters and restores focus. Discussion links
+  remain independently clickable and open directly at comments.
+- Azure MCP confirms Demo Three Subscription is Enabled and default. Native target
+  read confirms westus2stage, Succeeded provisioning, source reference main, and
+  automatic deployment enabled. Previous deployment remains succeeded and active:
+  adp_6d25dbb280ca02bc426e28a71fc0f49a.
+- Native existing-app source update; no azd, Bicep, Terraform, provisioning,
+  migrations, or new RBAC assignments apply.
+
+### Completed-work execution and verification gates
+
+Require successful Blog validation CI for the exact new PR head before merging.
+Merge through a new PR because the previous roadmap PR is already merged.
+Observe the resulting main-push automatic deployment; do not request a duplicate.
+Verify its exact merged source revision, ready components, live nine-row history,
+explicit All items navigation, whole-row panel activation, and API health.
+Preserve all runtime configuration and the other existing app.
 
 ## October 12 roadmap release
 
