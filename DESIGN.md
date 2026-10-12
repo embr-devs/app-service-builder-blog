@@ -21,6 +21,10 @@ Both palettes and their code-token colors must meet the reading contrast floor.
 
 ## Surfaces
 
+A site-wide pale violet welcome banner sits directly below navigation, pairing
+the fixed October 12, 2026 event date with "Welcome MVPs to the App Service Builder PGI!".
+It wraps naturally on narrow screens and uses the existing light/dark tokens.
+
 The homepage has a compact product header and a product-first editorial masthead:
 the supplied Builder symbol at a meaningful scale, the App Service Builder name,
 a concise platform introduction and a primary "Browse articles" link.
