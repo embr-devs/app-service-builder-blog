@@ -426,8 +426,12 @@ Retain the page-wide review notice while any visible item remains provisional.
 Done items require a completion date and are sorted newest completion first,
 with ID as a tie-breaker. The board shows at most ten matching Done items;
 search/availability filtering happens before that cap. `/roadmap/completed.html`
-shows the full history using the same items and discussion URLs. Editing an item
-does not change its completion date or imply GA. Moving it out of Done removes it
+shows the full history as a compact chronological list, with summaries, availability,
+completion dates, and discussion links. Its search and availability filters apply to
+all completions; clicking a row opens the same reading panel as the board.
+Discussion-count links open the panel directly at comments.
+Both pages have explicit All items / Completed work navigation.
+Editing an item does not change its completion date or imply GA. Moving it out of Done removes it
 from the completed history. `completed` is a reserved ID. No fake completions are
 seeded. When the original completion date is unknown, an explicitly approved
 confirmation date may be used; the rationale must identify it as such.

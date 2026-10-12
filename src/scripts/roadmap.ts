@@ -27,7 +27,12 @@ if (root) {
       const count = column.querySelector<HTMLElement>("[data-column-count]");
       const empty = column.querySelector<HTMLElement>("[data-column-empty]");
       if (count) count.textContent = String(matching);
-      if (empty) empty.hidden = matching > 0;
+      if (empty) {
+        empty.hidden = matching > 0;
+        if (historyPage) empty.textContent = cards.length === 0
+          ? "No completed items yet. We will add work here once completion is confirmed."
+          : "No completed items match your filters. Clear filters or try another search.";
+      }
       total += matching;
       shown += displayed;
     }

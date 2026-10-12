@@ -1,19 +1,20 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import RoadmapCard from "../../components/RoadmapCard.astro";
+import RoadmapHistoryRow from "../../components/RoadmapHistoryRow.astro";
 import RoadmapFilters from "../../components/RoadmapFilters.astro";
 import RoadmapPanel from "../../components/RoadmapPanel.astro";
+import RoadmapViews from "../../components/RoadmapViews.astro";
 import { getRoadmap, completedItems } from "../../lib/roadmap";
 const items = completedItems(await getRoadmap());
 ---
 <SiteLayout title="Completed work" description="The full history of completed App Service Builder roadmap items." demo>
-  <main id="main" class="page-shell roadmap-page" data-roadmap data-history>
-    <a class="back-link" href="/roadmap.html">Back to the roadmap</a>
-    <header class="roadmap-heading"><h1>Completed work.</h1><p>The full history, newest completion first. Completion and release availability are separate.</p></header>
-    <RoadmapFilters />
-    <section data-roadmap-column data-workflow="Done" aria-label="Completed items">
-      <h2 class="history-count">All completed items <span data-column-count>{items.length}</span></h2>
-      <div class="completed-grid">{items.map((item) => <RoadmapCard item={item} />)}</div>
+  <main id="main" class="page-shell roadmap-page completed-page" data-roadmap data-history>
+    <header class="roadmap-heading"><h1>Completed work.</h1><p>Completed roadmap items, newest first. Availability is shown separately for each feature.</p></header>
+    <RoadmapViews view="completed" />
+    <RoadmapFilters history />
+    <section data-roadmap-column data-workflow="Done" aria-labelledby="completed-list-heading">
+      <h2 id="completed-list-heading" class="sr-only">Completed features</h2>
+      <ol class="completed-list" role="list">{items.map((item) => <RoadmapHistoryRow item={item} />)}</ol>
       <p class="roadmap-column-empty" data-column-empty hidden={items.length > 0}>No completed items yet. We will add work here once completion is confirmed.</p>
     </section>
   </main>
