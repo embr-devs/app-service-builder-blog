@@ -253,7 +253,7 @@ Counters load only on page open/reload; an already open page does not poll or
 refresh when the cache expires. Two minutes is a cache lifetime, not a push-update
 guarantee.
 
-The API is live on the [Builder staging blog](https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/).
+The API is live on the [Builder staging blog](https://app-service-builder-blog-69b004c7.app.westus2.staging.builderapps.dev/).
 It runs alongside the static site in the same Builder app and connects to the
 staging PostgreSQL server below. Counts and session deduplication persist across
 redeployments; no separate analytics service or reader sign-in is required.
@@ -290,9 +290,10 @@ but cannot create tables or administer the database. Schema changes must be
 applied separately and remain compatible with retained Builder versions. The
 runtime image deliberately excludes administrative setup/migration files.
 
-The approved staging server is `asb-blog-pg-0444ff3f` in westus2, under
+The approved staging server is `asb-blog-pg-3e993fae` in westus2, under
 `rg-azure-app-service-builder-blog`: PostgreSQL 16, Standard_B1ms, 32 GiB, and
-7-day backups. `infra/provision-postgres.py` provisions this exact new server,
+7-day backups, in subscription `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`.
+`infra/provision-postgres.py` targets this exact server for provisioning,
 sets up the restricted role, stores credentials without printing them, and
 removes its temporary single-IP setup rule. It refuses to replace an existing
 server; do not rerun it to reset a working database. The generated admin password
@@ -548,13 +549,23 @@ rewrite. Its extensionless SPA fallback is not a general custom-404 contract.
 `404.html` provides the local not-found experience.
 
 **Builder staging preview:**
-https://app-service-builder-blog-0444ff3f.app.westus2.staging.builderapps.dev/
+https://app-service-builder-blog-69b004c7.app.westus2.staging.builderapps.dev/
 
-The blog is deployed from this private repository's `main` branch in Demo Three
-Subscription, resource group `rg-azure-app-service-builder-blog`, Builder location
+The blog is deployed from this private repository's `main` branch in
+Private Test Sub APP SERVICE BUILDER (`3e993fae-f7aa-4df2-8712-5fd25b5ea26c`),
+resource group `rg-azure-app-service-builder-blog`, Builder location
 `westus2stage`. Builder's non-secret `SITE_URL` variable supplies the actual HTTPS
-origin for canonical and social-image URLs. GitHub validation does not deploy;
-releases currently require an explicit Builder deployment of a committed revision.
+origin for canonical and social-image URLs. Builder automatically deploys pushes
+to `main`; GitHub validation is separate and does not gate that deployment.
+
+The October 13 subscription migration created a fresh database, as approved for
+this development preview; historical counts and votes were not copied. Existing
+GitHub discussions and feature requests are unchanged. After the replacement
+passed live checks, the user approved deleting the previous Builder app,
+PostgreSQL server `asb-blog-pg-0444ff3f`, and resource group in Demo Three
+(`7e574780-0f87-42e8-af8c-5e8cb7d3540a`). That deletion is complete; the previous
+preview URL is retired. The new resource group has a **CanNotDelete** lock.
+Removing it for future cleanup requires explicit approval.
 
 This is a development/test preview with labeled demo articles and placeholder
 destinations, not a production launch. Before production, replace demo material,

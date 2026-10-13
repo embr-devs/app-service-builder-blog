@@ -10,9 +10,9 @@ import urllib.parse
 from email.parser import Parser
 from pathlib import Path
 
-SUB = "7e574780-0f87-42e8-af8c-5e8cb7d3540a"
+SUB = "3e993fae-f7aa-4df2-8712-5fd25b5ea26c"
 GROUP = "rg-azure-app-service-builder-blog"
-SERVER = "asb-blog-pg-0444ff3f"
+SERVER = "asb-blog-pg-3e993fae"
 ARM = "https://management.azure.com"
 STAGE = "https://brazilus.management.azure.com"
 PG_API = "2024-08-01"

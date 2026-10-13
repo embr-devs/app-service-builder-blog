@@ -12,3 +12,13 @@ test("footer shows Microsoft copyright with the build year and a separate demo n
   assert.equal(logo.subarray(1, 4).toString(), "PNG");
   assert.ok(!footer.includes("Local preview"));
 });
+
+test("the footer keeps one separator without a trailing line on the last homepage row", async () => {
+  const global = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/styles/home.css", import.meta.url), "utf8");
+  const footerMain = global.match(/\.footer-main \{([^}]*)\}/);
+  assert.ok(footerMain);
+  assert.match(footerMain[1], /border-top: 1px solid var\(--line-strong\)/);
+  assert.doesNotMatch(footerMain[1], /border-bottom/);
+  assert.match(home, /\.home-journal \.journal-list \.post-card:last-child \{ border-bottom: 0;/);
+});

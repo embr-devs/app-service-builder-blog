@@ -100,11 +100,12 @@
 .roadmap-panel { position: fixed; inset: 0 0 0 auto; width: min(660px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--paper); color: var(--ink); box-shadow: -12px 0 36px rgb(0 0 0 / 15%); }
 .roadmap-panel::backdrop { background: rgb(8 12 24 / 35%); }
 .roadmap-panel-open { overflow: hidden; }
-.roadmap-panel-toolbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: flex-end; padding: 14px 28px; border-bottom: 1px solid var(--line); background: var(--paper); }
-.roadmap-panel-toolbar button { width: 44px; height: 44px; display: grid; place-items: center; background: var(--code); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.roadmap-panel-toolbar { position: sticky; top: 0; z-index: 1; height: 0; }
+.roadmap-panel-toolbar button { position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); color: var(--muted); border: 0; border-radius: 4px; }
 .roadmap-panel-toolbar button:hover { background: var(--violet-soft); }
 .roadmap-panel-content { padding: 0 32px 40px; }
 .roadmap-panel .article-header { padding-block: 30px; }
+.roadmap-panel .roadmap-item-number { padding-right: 52px; }
 .roadmap-panel .article-header > h2 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -.025em; }
 .roadmap-panel .article-deck { font-size: 17px; margin-top: 18px; }
 .roadmap-panel .prose { font-size: 16px; }
@@ -112,7 +113,7 @@
 .roadmap-panel .roadmap-detail-state { gap: 12px; }
 @media (max-width: 680px) {
   .roadmap-panel { width: 100%; border-left: 0; }
-  .roadmap-panel-toolbar { padding-inline: 18px; }
+  .roadmap-panel-toolbar button { right: 12px; }
   .roadmap-panel-content { padding-inline: 20px; }
 }
 @media (max-width: 1250px) {

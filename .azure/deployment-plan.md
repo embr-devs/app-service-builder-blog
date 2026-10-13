@@ -1,6 +1,259 @@
 # Builder deployment plan
 
-Status: Validated — October 12 completed-work view release
+Status: Validated — October 13 homepage release
+
+## October 13 homepage release
+
+The user requested deployment and explicitly approved committing the pending
+blog changes, pushing `main`, and deploying to the existing replacement blog.
+The subscription migration and retirement records below remain historical.
+
+### Release scope and recipe
+
+- Deploy the approved image-led homepage, native whole-row article links, compact
+  footer with one boundary rule, and smaller roadmap-panel close control.
+- Include the pending design documentation, tests, and migration target updates.
+- Existing target: subscription `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`,
+  group `rg-azure-app-service-builder-blog`, app `app-service-builder-blog`,
+  location `westus2stage`. Preserve the existing West US 2 PostgreSQL database.
+- Use the existing native Builder GitHub-source deployment recipe. Source is
+  private `embr-devs/app-service-builder-blog`, repository ID `1412340797`,
+  reference `main`, with `autoDeploy=true`. Push the validated commit and verify
+  that the active version reports that exact full SHA. If automatic deployment
+  fails to start, use native `builder app deploy --commit` for the same revision.
+- Preserve runtime variables, database credentials and data, networking,
+  external discussion identities, and both CanNotDelete locks. Do not provision
+  resources, run database setup, change permissions, or remove locks.
+- Acceptance requires the updated HTTPS homepage, working archive-row links,
+  correct hosted canonical origin, healthy API, and functioning view counters.
+
+### Validation gates
+
+- [x] Verify the approved existing subscription, group, source, and runtime.
+- [x] Pass Astro checks and frontend regression tests.
+- [x] Build and stage both Builder components with the actual hosted SITE_URL.
+- [x] Verify generated routes, local references, draft exclusion, and API staging.
+- [x] Review role requirements and preserve existing identity/access configuration.
+- [ ] Commit and push the validated revision; observe Builder and GitHub validation.
+- [ ] Verify the exact active revision and live HTTPS site/API behavior.
+
+### Section 7: Homepage release validation proof
+
+Actual checks October 13, 2026; final artifact validation at 21:13:20 UTC:
+
+- Azure MCP subscription listing and explicit `az account show --subscription`
+  confirm the approved subscription is Enabled. The CLI default still names
+  Demo Three, so every Builder/Azure command specifies the replacement ID.
+- `az group show` reports eastus2 and Succeeded. `az lock list` confirms the group
+  and database CanNotDelete locks remain present.
+- `builder app show` confirms the exact replacement resource ID, westus2stage,
+  Succeeded state, configured GitHub source/main reference, and auto-deploy.
+  The existing runtime is `ver_a2435a6bbe14e28eaa14b4d7fc70f695`;
+  live `/api/health` returns `{"status":"ok"}` before release.
+- Local and fetched `origin/main` match before the release commit; repository
+  privacy is confirmed. Reviewed pending changes introduce no runtime secrets.
+- `npm run check` at 21:05 UTC: zero diagnostics across 80 files.
+- `npm test`: all 66 frontend/content/configuration tests passed.
+- With the actual live `SITE_URL`, `npm run build:builder` and
+  `npm run build:api` succeed with separate fresh absolute session destinations.
+  Static output verification passes 16 HTML pages, 639 local references, and
+  draft exclusion. The API package stages five published article slugs and
+  locked PostgreSQL dependencies successfully.
+- Desktop/mobile browser checks confirm image-left/text-right composition,
+  stacked mobile ordering, no overflow/broken images, keyboard and whole-row
+  navigation, independent topic links, and a single footer boundary.
+- `git diff --check` and the homepage layout detector pass.
+- Static/live role review: Builder identity type is None; the unchanged API uses
+  existing restricted PostgreSQL credentials. No Azure managed-identity data
+  roles are required or changed. No Bicep, Terraform, azd, Docker, provisioning,
+  capacity increase, or database migration applies to this source-only release.
+
+Deployment execution and live acceptance are still pending.
+
+## October 13 parallel subscription migration
+
+The user approved parallel provisioning with fresh counts and votes, followed
+by enabling new-app auto-deploy and disabling old-app auto-deploy.
+Provisioning is completed and verified. The user subsequently approved deleting
+the entire old resource group after replacement verification, and requested a
+delete lock on the new group. Approved retirement is completed and verified.
+Previous release records and validation proofs below are historical and do not
+validate this migration.
+
+### Context and scope
+
+- Source subscription: Demo Three, 7e574780-0f87-42e8-af8c-5e8cb7d3540a.
+- Source resource group: rg-azure-app-service-builder-blog.
+- Read-only source inventory: Microsoft.Web/builderApps app-service-builder-blog
+  in westus2stage and PostgreSQL flexible server asb-blog-pg-0444ff3f in westus2.
+- Confirmed destination from the user's screenshot:
+  3e993fae-f7aa-4df2-8712-5fd25b5ea26c, resource group
+  rg-azure-app-service-builder-blog. User confirmed this subscription.
+  Standard browser Azure CLI sign-in succeeded October 13; destination is
+  Enabled and resource group is Succeeded in eastus2. Device-code sign-in was
+  denied by Conditional Access; no access policies were changed.
+- User confirmed current regions: Builder westus2stage and PostgreSQL westus2.
+  The user does not require historical view counts and explicitly approved a
+  fresh database with empty counts and votes.
+- Microsoft.Web is Registered and advertises westus2stage builderApps.
+  Microsoft.DBforPostgreSQL is NotRegistered; registration is required.
+  Destination PostgreSQL SKU listing includes Standard_B1ms (1 vCore / 2 GiB).
+  Both resource providers' quota APIs returned BadRequest; do not interpret
+  this as unlimited capacity. Resource Graph found zero Builder apps or
+  PostgreSQL servers in this subscription. Provisioning remains a capacity gate.
+- Preserve uncommitted footer and roadmap styling changes; no commit or push
+  authorized by this migration request.
+
+### Recipe and architecture
+
+Use the existing native Builder staging CLI/REST recipe and PostgreSQL ARM
+provisioning pattern, not azd or a different hosting product. Source is the
+existing private repository embr-devs/app-service-builder-blog, main revision
+069af79ff8063f152e99b96e4a56375ccfe5378e. No source changes or push are required.
+
+New resources in the confirmed destination group:
+- Builder app app-service-builder-blog in westus2stage, same static and API
+  components and configuration.
+- PostgreSQL asb-blog-pg-3e993fae in westus2, version 16, Standard_B1ms,
+  32 GiB Premium_LRS, seven-day backups, no HA, matching the current dev/test
+  configuration. Fresh blog database and least-privilege blog_counter role.
+
+Generate new database credentials, send only in memory/stdin, and store only
+the runtime password in Builder settings. Do not print secrets or read/reset
+the old database credentials. Preserve the current schema and runtime grants.
+Match the current Azure-services firewall rule on the new server; add only a
+temporary single-IP setup rule and remove it before accepting the replacement.
+Apply a delete lock to new resources after setup cleanup. No existing locks,
+firewall rules, credentials, source, or runtime configuration may be changed.
+
+Giscus discussions and the public feature-request repository remain on GitHub;
+they are external dependencies, not resources to relocate. Preserve their
+repository IDs and stable discussion paths. New SITE_URL must use the actual
+service-issued HTTPS origin, not a guessed hostname or the old origin.
+If the service does not allocate an origin until first deployment, use the
+existing origin only to bootstrap API startup, then replace it with the distinct
+service-issued replacement origin and redeploy before acceptance. This bootstrap
+deployment is not the ready replacement and must not be adopted by readers.
+
+Keep new auto-deploy off until the initial replacement is verified, then
+configure main-push automation with explicit confirmation. Old auto-deploy
+stays unchanged unless separately authorized.
+
+### Proposed gates
+
+1. Confirm destination and inspect access, existing resources, provider support,
+   regions, database configuration, and external integrations without secrets.
+2. Finalize and obtain approval for the parallel deployment and data-copy plan,
+   including duplicate hosting costs and the database write/cutover strategy.
+3. Prepare and validate the new target before executing deployment.
+4. Create an independent fresh database and Builder app; preserve schema,
+   runtime behavior and source integration, with counts/votes initially empty
+   if approved. Duplicate hosting/database costs apply while both exist.
+5. Verify HTTPS site/API readiness, empty tables and least-privilege access,
+   comments, links, build-origin configuration, and deployment automation.
+6. Obtain approval to adopt the new URL and deployment target. Historical
+   counter synchronization is unnecessary if the fresh database is approved.
+   Keep the old environment available for rollback; counters on the old and new
+   URLs are independent and do not merge.
+7. Delete nothing until separately requested after the replacement is accepted.
+
+### Section 7: Migration validation proof
+
+Actual azure-validate checks October 13, 2026, approximately 16:06-16:10 local:
+- Azure CLI 2.87.0, standard browser authentication succeeded, explicit destination
+  subscription Enabled, existing group Succeeded; effective group actions `*`
+  and no notActions. Builder staging list succeeded for this subscription.
+- Applicable Azure Policy assignment list returned no assignments.
+- Destination ARM and Builder inventories empty, including PostgreSQL servers.
+  No resource-name conflicts found. Source delete-lock remains CanNotDelete.
+- Provider and SKU reads: Microsoft.Web Registered, builderApps in westus2stage,
+  PostgreSQL Standard_B1ms available in westus2. PostgreSQL registration is an
+  approved deployment prerequisite. Quota APIs do not expose these providers;
+  actual provisioning capacity remains a service-enforced execution gate, not
+  a claim of unlimited quota.
+- `npm run check`: zero diagnostics across 80 files. `npm test`: 63 passed.
+- Hosted-origin Astro build succeeded. Initial API staging correctly refused
+  missing DESTINATION_DIR; reran `scripts/stage-api.mjs` with an absolute
+  session-owned destination: static/API package and locked dependencies succeeded.
+- `npm run verify:output`: 16 HTML pages, 645 references, draft exclusion passed.
+  `git diff --check` passed.
+- Published main SHA 069af79ff8063f152e99b96e4a56375ccfe5378e matches local HEAD.
+  Blog validation CI for this exact SHA succeeded, including PostgreSQL tests.
+  Deploy this published SHA, not the uncommitted local styling.
+- Migration-only helpers in session artifacts passed Python compilation and
+  Node syntax checking. Guards prohibit mutation outside the new subscription,
+  refuse existing database/settings overwrite, require TLS certificate/hostname
+  verification, check empty tables and restricted SQL role, and verify temporary
+  firewall cleanup. Credentials are never printed or persisted locally.
+- Native existing-project CLI/REST recipe: Bicep/what-if, azd environment,
+  Terraform, Docker and Azure RBAC role assignments are not applicable. No
+  hosting-product conversion or application authentication change is proposed.
+
+All applicable pre-deployment validation checks passed. Provisioning, new-origin
+rebuild, HTTPS/API checks and new access-rule cleanup must still pass before
+marking the replacement ready. Cutover and old-resource deletion remain gated.
+
+### October 13 execution and replacement acceptance evidence
+
+- PostgreSQL provider registered; replacement Builder app and source connection
+  created successfully. No existing app or database was moved or deleted.
+- New PostgreSQL server is Ready in westus2: version 16, Standard_B1ms,
+  32 GiB, seven-day backups. All four tables were verified empty and the runtime
+  role lacks schema creation and server-administration privileges.
+- Initial accepted PostgreSQL create was temporarily invisible to the first GET.
+  Reconciled the actual Provisioning resource rather than recreating it. User
+  approved resetting only the unretained new-server setup password. Bounded
+  setup-access propagation retry completed initialization successfully.
+- New runtime credentials stored only in Builder; old credentials never read or
+  reset. TemporaryMigrationSetup removal independently verified; the only
+  remaining firewall rule is StagingAzureServices (0.0.0.0 exception). New
+  PostgreSQL CanNotDelete lock applied after temporary access was removed.
+- Bootstrap deployment succeeded, allocated the distinct new service URL.
+  Configured SITE_URL with that origin and redeployed before verification:
+  https://app-service-builder-blog-69b004c7.app.westus2.staging.builderapps.dev/
+- Active ready version ver_a2435a6bbe14e28eaa14b4d7fc70f695 and deployment
+  adp_a2435a6bbe14e28eaa14b4d7fc70f695; exact source SHA
+  069af79ff8063f152e99b96e4a56375ccfe5378e, both site/api components ready.
+- HTTPS health returns ok. Homepage, archive, roadmap, completed history,
+  requests and article render with the new canonical origin and no old-domain
+  references. All five article counters initially zero; requests, voting,
+  article engagement and roadmap engagement endpoints return successfully.
+- Browser verified no overflow/broken images on homepage, correct canonical,
+  article view recording (one new preview visit), and the existing Giscus
+  repository with unchanged stable article discussion key on the new origin.
+- User explicitly selected enabling new-app automatic deployment and disabling
+  it on the old app. Both settings were applied and read back. Old runtime
+  remains ver_f2991acf7ebc51b87567d31c46fa768d; old health was verified ok.
+  No push was made to test a new webhook event; policy readback is confirmed,
+  not an assertion of a new successful push-triggered deployment.
+- README and provisioning target constants updated locally for the new
+  subscription/server. No commits or pushes authorized or performed. Existing
+  local footer and roadmap-close changes remain untouched and uncommitted.
+- Old environment is retained for user review and rollback. Its counters remain
+  independent; deleting it requires a separate explicit user request.
+
+### Approved old-environment retirement
+
+The user subsequently requested deleting the old resources, then explicitly
+requested the entire old resource group and a delete lock on the new group.
+Separate ask_user confirmations covered removal of the old delete lock and
+permanent deletion of the old group, with its exact Demo Three subscription ID.
+Inventory immediately before deletion contained only the old Builder app and
+PostgreSQL server, not unrelated resources.
+
+- Removed only the old group's delete-lock.
+- Created and read back CanNotDelete delete-lock on the new resource group.
+  The new PostgreSQL server's existing delete lock remains as well.
+- Native `builder app delete` in Demo Three reported completed durable cleanup.
+- `az group delete` used explicit source subscription and group; completed
+  successfully. `az group exists` returned false for the old group.
+- New API remains healthy. Origin tests reject the old origin with HTTP 403;
+  the new origin reaches input validation (HTTP 400 for an intentionally invalid
+  empty payload), without creating a synthetic view.
+- New app auto-deploy remains enabled; old source connection/runtime was removed
+  with the old app. Old historical counters were discarded as approved.
+- No repository commit or push performed. New-target documentation and
+  provisioning constants remain local alongside the earlier styling edits.
 
 ## October 12 completed-work view release
 

@@ -73,15 +73,25 @@ not subject to cover styling that would obscure their meaning.
 
 ## Surfaces
 
-The homepage has a compact product header and a product-first editorial masthead:
-the supplied Builder symbol at a meaningful scale, the App Service Builder name,
-a concise platform introduction and a primary "Browse articles" link.
-The homepage leads into reading, not the platform portal. Documentation
-remains in Resources, not the masthead. The same platform destination is available
-as "Open Builder" in desktop/mobile navigation and "Start building" in the footer. It identifies
-the publication without becoming a product-launch page. One dominant split illustrated
-story follows immediately. Two medium stories and compact later stories
-create varied emphasis. Topic navigation follows the editorial material.
+The homepage uses a compact engineering-journal layout: shared navigation carries
+the Builder branding, without a second visible logo or product-name masthead.
+A visible "The blog" heading and quiet publication description introduce the
+stories, while "Browse articles" sits beside "Latest articles". The featured
+story pairs a larger landscape illustration on the left with its title, summary,
+author, and metadata on the right. Narrow screens stack the image before the
+story details in the same DOM order; stories without artwork use a single text
+column. Up to four recent articles use
+one consistent text-first row layout with small right-hand thumbnails. Mobile
+rows keep summaries and metadata full-width. There is no separate topic-browsing
+section on the homepage; topics remain available through shared navigation and
+article tags.
+
+Homepage-specific styling is scoped under `.home-journal` in `home.css` and
+inherits the shared light/dark tokens. This composition change does not alter
+the shared navigation, article pages, archive, roadmap, or requests. The same
+platform destination remains available as "Open Builder" in desktop/mobile
+navigation and "Start building" in the footer. The homepage leads into reading,
+not the platform portal; documentation remains in Resources.
 
 Articles use a readable body column, a secondary table of contents, clear metadata,
 and syntax-highlighted code on a white surface. Narrow screens move navigation out
@@ -96,6 +106,9 @@ preview is visibly labeled and noindex, without changing production visibility.
 
 The archive uses readable rows and a focused search field. Topic buttons combine
 with search and expose their selection through `aria-pressed` and URL state.
+Article rows use a stretched native title link so their whole surface opens the
+article, including keyboard focus and normal browser link actions. Topic and
+discussion links remain independent click targets above that surface.
 
 The header has a directly editable search box with a platform-specific keyboard
 hint. Results drop beneath the box without a centered modal or backdrop.
@@ -118,6 +131,8 @@ The favicon is an asymmetric open book with the original enlarged Builder mark
 on the wider page; header/footer branding stays unaltered.
 The footer's legal row pairs the locally stored official Microsoft wordmark
 with Microsoft copyright and the build year; the Builder identity remains above it.
+A single top rule separates the footer from the page; the last homepage article
+has no trailing divider that would double that boundary.
 
 ## Interaction and content
 
