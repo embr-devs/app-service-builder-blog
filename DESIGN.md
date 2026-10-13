@@ -73,10 +73,6 @@ not subject to cover styling that would obscure their meaning.
 
 ## Surfaces
 
-A site-wide welcome banner sits directly below the navbar with
-"Welcome to the PaaS Serverless PM Team Townhall!". It uses the shared violet
-light/dark tokens and wraps naturally on narrow screens.
-
 The homepage has a compact product header and a product-first editorial masthead:
 the supplied Builder symbol at a meaningful scale, the App Service Builder name,
 a concise platform introduction and a primary "Browse articles" link.
