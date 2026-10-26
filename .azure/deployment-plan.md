@@ -1,6 +1,47 @@
 # Builder deployment plan
 
-Status: Validated — October 13 homepage release
+Status: Validated — October 26 samples link and footer label release
+
+## October 26 samples link and footer label release
+
+The user requested linking Sample apps to
+`https://builder.appservice.azure.com/docs/samples/`, committing to main, and
+deploying. The user then requested removing the footer's "Original demo content"
+label. Article demo badges and metadata remain unchanged.
+
+### Recipe and scope
+
+Use the existing native Builder GitHub-source auto-deployment on a push to main:
+subscription `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`, resource group
+`rg-azure-app-service-builder-blog`, app `app-service-builder-blog`, location
+`westus2stage`. No new resources, migrations, runtime variables, credentials,
+permissions, or locks change. Preserve prior release records below.
+
+### Section 7: Validation proof
+
+Actual azure-validate checks completed October 26, 2026 at 16:02:31 UTC:
+
+- Confirmed checkout is main and matches fetched origin/main before edits.
+  The existing local October 13 acceptance record is preserved.
+- The samples destination returns HTTPS 200 using curl's normal TLS validation.
+- Explicit-target `builder app show` confirms the existing resource and region,
+  GitHub repository `embr-devs/app-service-builder-blog`, reference main,
+  autoDeploy true, and active version `ver_71f7aac373d6d685b3aa7882bd8927e3`.
+- `npm run check`: zero diagnostics across 80 files.
+- Targeted config/footer regression tests: all seven passed.
+- Hosted-origin static build and output verification pass: 16 HTML pages,
+  639 local references, and draft exclusion. Built HTML confirms both desktop
+  and mobile Sample apps anchors, no footer demo label on homepage/archive/
+  completed history/articles, and preserved article demo badges.
+- `git diff --check` passes. The API, schema, deployment manifest, and dependency
+  manifests are unchanged. Existing identity type None and restricted database
+  credentials require no managed-identity role assignments or role changes.
+  Bicep/Terraform/azd/provisioning/capacity checks do not apply to this source-only
+  release using the already configured Builder deployment.
+
+After pushing, verify the exact committed SHA becomes active with site/API ready,
+the live samples link is present, the removed footer label is absent, and
+`/api/health` remains healthy.
 
 ## October 13 homepage release
 
@@ -34,8 +75,8 @@ The subscription migration and retirement records below remain historical.
 - [x] Build and stage both Builder components with the actual hosted SITE_URL.
 - [x] Verify generated routes, local references, draft exclusion, and API staging.
 - [x] Review role requirements and preserve existing identity/access configuration.
-- [ ] Commit and push the validated revision; observe Builder and GitHub validation.
-- [ ] Verify the exact active revision and live HTTPS site/API behavior.
+- [x] Commit and push the validated revision; observe Builder and GitHub validation.
+- [x] Verify the exact active revision and live HTTPS site/API behavior.
 
 ### Section 7: Homepage release validation proof
 
@@ -68,7 +109,35 @@ Actual checks October 13, 2026; final artifact validation at 21:13:20 UTC:
   roles are required or changed. No Bicep, Terraform, azd, Docker, provisioning,
   capacity increase, or database migration applies to this source-only release.
 
-Deployment execution and live acceptance are still pending.
+### Homepage release execution and live acceptance
+
+- Committed and pushed `61fcdc91c2102845880c2d43ab4b03c955d704ca` to `main`.
+  Local HEAD and the remote main ref match. GitHub Blog validation run
+  `38469063073` completed successfully, including the isolated PostgreSQL tests.
+- Builder automatically started building that exact revision after the push.
+  No manual deployment fallback was needed. Active version
+  `ver_71f7aac373d6d685b3aa7882bd8927e3` and deployment
+  `adp_71f7aac373d6d685b3aa7882bd8927e3` were confirmed active at
+  21:17:37 UTC; both site and API components report ready.
+- Live URL:
+  https://app-service-builder-blog-69b004c7.app.westus2.staging.builderapps.dev/
+  HTTPS homepage, index, archive, article, and roadmap requests succeed.
+  The homepage renders "The blog", image-left/story-right composition, and no
+  removed topic-browsing section. Its canonical is the existing file-route
+  convention on the correct new origin (`/index.html`).
+- Live browser inspection confirms no overflow, whole-row hit targets resolving
+  to the article, a single footer boundary, and visible enabled view counters.
+  `/api/health` returns `{"status":"ok"}`; the existing manifest article count
+  remains nonzero (two views at verification), without a database reset.
+- HTTP verification used curl's normal certificate validation. This machine's
+  standalone Python HTTPS client lacks a trusted issuer; verification did not
+  disable TLS checks. An initial root-canonical assertion was corrected to match
+  the repository's established explicit-HTML route convention, without changing
+  the deployed metadata.
+- No resource, credential, access, managed identity, database, or lock changes
+  were performed. Nonsecret runtime and HTTP receipts are saved in the session
+  release artifacts. This post-release acceptance update remains local to avoid
+  triggering a second, documentation-only automatic deployment.
 
 ## October 13 parallel subscription migration
 

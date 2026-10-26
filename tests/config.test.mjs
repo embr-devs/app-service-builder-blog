@@ -21,8 +21,8 @@ test("Resources links to approved documentation without duplicate Roadmap or Com
   assert.deepEqual(resources.map((entry) => entry.id), ["documentation", "samples", "release-notes"]);
   assert.equal(resources[0].status, "ready");
   assert.equal(resources[0].href, "https://builder.appservice.azure.com/docs/");
-  assert.equal(resources[1].status, "pending");
-  assert.equal("href" in resources[1], false);
+  assert.equal(resources[1].status, "ready");
+  assert.equal(resources[1].href, "https://builder.appservice.azure.com/docs/samples/");
   assert.equal(resources[2].label, "Release notes");
   assert.equal(resources[2].status, "pending");
   assert.equal("href" in resources[2], false);

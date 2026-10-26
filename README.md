@@ -495,7 +495,9 @@ downloaded unchanged from Microsoft's official website asset
 Footer links use the public Builder GitHub repository, Microsoft Privacy Statement,
 and Microsoft's general website Terms of Use, all confirmed for this footer.
 Roadmap has its own desktop/mobile navigation link, not a duplicate Resources
-entry. Resources contains Documentation and the pending Sample apps entry.
+entry. Resources links to Documentation and
+[Sample apps](https://builder.appservice.azure.com/docs/samples/); Release notes
+remains pending.
 
 Once a destination is confirmed, replace `status: "pending"` with:
 

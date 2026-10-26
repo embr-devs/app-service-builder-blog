@@ -66,7 +66,7 @@ const previewDrafts = import.meta.env.DEV && process.env.BLOG_PREVIEW_DRAFTS ===
     <p id="theme-status" class="theme-status" role="status" aria-live="polite" hidden></p>
     {previewDrafts && <div class="draft-preview-notice" role="status">Local draft preview &mdash; unpublished articles are visible here only. Production builds still exclude them.</div>}
     <slot />
-    <Footer demo={demo} />
+    <Footer />
     <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
     <script>
       import "../scripts/site";

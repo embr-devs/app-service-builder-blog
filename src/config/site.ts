@@ -27,7 +27,8 @@ export const resources: readonly ResourceLink[] = [
     id: "samples",
     label: "Sample apps",
     description: "Small starting points. Real possibilities.",
-    status: "pending",
+    status: "ready",
+    href: "https://builder.appservice.azure.com/docs/samples/",
   },
   {
     id: "release-notes",
