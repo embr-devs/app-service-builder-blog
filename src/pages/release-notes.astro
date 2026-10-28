@@ -10,7 +10,7 @@ const notes = await getReleaseNotes();
     <header class="release-notes-heading">
       <h1>Release notes</h1>
       <p>What's new and what's changed in App Service Builder.</p>
-      <p>Updates cover completed Production service deployments. Production is a service ring, not an availability milestone. Access and workload limitations are stated in each note.</p>
+      <p>Updates cover changes deployed to the Production service ring. Production is a service ring, not an availability milestone. Access and workload limitations are stated in each note.</p>
     </header>
     <ol class="release-notes-list" role="list">
       {notes.map((note) => <li>

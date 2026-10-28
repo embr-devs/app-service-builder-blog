@@ -21,9 +21,9 @@ assert.ok(files.includes(resolve(root, "index.html")), "The homepage is missing.
 assert.ok(!files.includes(resolve(root, "posts/unpublished-example.html")), "A draft article was published.");
 
 const releaseIndex = await readFile(resolve(root, "release-notes.html"), "utf8");
-const releaseSlug = "2026-10-28-runtime-maintenance";
+const releaseSlug = "2026-10-28-zip-deployment-and-portal-updates";
 const releasePath = `/release-notes/${releaseSlug}.html`;
-assert.ok(releaseIndex.includes(`href="${releasePath}"`), "Release index must link to the maintenance note.");
+assert.ok(releaseIndex.includes(`href="${releasePath}"`), "Release index must link to this week's release note.");
 const releaseHtml = await readFile(resolve(root, `.${releasePath}`), "utf8");
 for (const html of [releaseIndex, releaseHtml]) {
   assert.doesNotMatch(html, /noindex|msft\.ghe\.com|coreai\/embr|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b/,
@@ -32,9 +32,18 @@ for (const html of [releaseIndex, releaseHtml]) {
   assert.match(html, /href="\/release-notes\.html"/, "Resources must expose the release section.");
   assert.doesNotMatch(html, /href="\/release-notes\.html"[^>]*target="_blank"/,
     "Internal resource navigation must stay in the same tab.");
+  const visibleText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(visibleText, /\bdraft\b|awaiting approval|not published|unpublished|pull request/i,
+    "Public release notes must not show editorial process banners.");
 }
 assert.match(releaseHtml, /development and test/);
 assert.match(releaseHtml, /not an announcement of/);
+assert.match(releaseHtml, /ZIP source deployment is not available through the Portal/);
+assert.match(releaseHtml, /compatible Builder CLI/);
+assert.match(releaseHtml, /Danger zone/);
+assert.match(releaseHtml, /pending until cleanup succeeds/);
+assert.doesNotMatch(releaseHtml, /scale.to.zero|HTTP autoscal|deploy-zip-source/);
 for (const path of ["index.html", "posts.html", "topics.html", "search-index.json"]) {
   assert.ok(!(await readFile(resolve(root, path), "utf8")).includes(releaseSlug),
     `Release notes leaked into article discovery: ${path}`);

@@ -131,8 +131,10 @@ draft notes have no public route and never appear in the index, including when
 `BLOG_PREVIEW_DRAFTS` is enabled. Set `draft: false` in a reviewed publication PR
 to include the note when that PR is approved and merged, not to schedule it.
 
-Include only verified, customer-relevant changes from completed Production
-deployments. Production is a service ring, not GA; state actual availability and
+Include only verified, customer-relevant changes deployed to the Production
+service ring. Verify actual deployment and enabled configuration separately from
+managed validation/bake completion; an in-progress release pipeline does not by
+itself establish whether code is serving. Production is a service ring, not GA; state actual availability and
 workload restrictions in each note. Do not infer new runtime support, automatic
 updates to existing apps, or required customer actions from image maintenance.
 Keep private source links, consumed artifact/build identifiers, baseline SHAs,

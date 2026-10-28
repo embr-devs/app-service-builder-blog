@@ -68,11 +68,20 @@ test("release pages stay independent of article features and explicitly disable 
   assert.match(menu, /target=\{resource\.href\.startsWith\("https:\/\/"\) \? "_blank" : undefined\}/);
 });
 
-test("the maintenance note retains preview boundaries and excludes private evidence and unsupported announcements", async () => {
-  const note = await read("src/content/release-notes/2026-10-28-runtime-maintenance.md");
+test("the release note includes verified ZIP and Portal changes while retaining preview boundaries", async () => {
+  const note = await read("src/content/release-notes/2026-10-28-zip-deployment-and-portal-updates.md");
   assert.match(note, /availability: "Private preview"/);
   assert.match(note, /development and test/);
-  assert.match(note, /not an announcement of\s+new language-version support/);
+  assert.match(note, /not an announcement of new\s+language-version support/);
   assert.match(note, /does not establish/);
-  assert.doesNotMatch(note, /msft\.ghe\.com|coreai\/embr|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|CVE-|ZIP|scale-to-zero/);
+  assert.match(note, /without connecting a GitHub/);
+  assert.match(note, /API or a compatible Builder CLI/);
+  assert.match(note, /`builder\.yaml`\s+at the root of the ZIP/);
+  assert.match(note, /not available through the Portal/);
+  for (const phrase of ["fork the template repository inline", "environment you are using", "**Deploying**", "**Danger zone**", "access control (IAM)", "pending until cleanup succeeds"]) {
+    assert.ok(note.includes(phrase), phrase);
+  }
+  const body = note.split("---").slice(2).join("---");
+  assert.doesNotMatch(body, /\bdraft\b|awaiting approval|not published|unpublished|pull request/i);
+  assert.doesNotMatch(note, /msft\.ghe\.com|coreai\/embr|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|CVE-|scale.to.zero|HTTP autoscal|deploy-zip-source/);
 });
