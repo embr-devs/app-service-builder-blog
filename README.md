@@ -253,9 +253,9 @@ Counters load only on page open/reload; an already open page does not poll or
 refresh when the cache expires. Two minutes is a cache lifetime, not a push-update
 guarantee.
 
-The API is live on the [Builder staging blog](https://app-service-builder-blog-69b004c7.app.westus2.staging.builderapps.dev/).
+The API is live on the [Builder blog](https://app-service-builder-blog-69b004c7.app.westus2.builderapps.dev/).
 It runs alongside the static site in the same Builder app and connects to the
-staging PostgreSQL server below. Counts and session deduplication persist across
+existing PostgreSQL server below. Counts and session deduplication persist across
 redeployments; no separate analytics service or reader sign-in is required.
 
 A view means **one article visit per browser session per UTC day**, not a unique
@@ -282,7 +282,9 @@ toggle. Never read database settings from Astro/client code, log environment
 values, commit credentials, or embed them in output. The build must be inspected
 for secret leakage. Remote database connections verify TLS certificates.
 `api/database.mjs` isolates credentials/pooling for a future identity-token
-implementation; it currently uses staging-only password authentication.
+implementation; this development/test site currently uses password authentication.
+Managed identity and Key Vault integration are deferred until the required Builder
+support is available.
 
 The PostgreSQL schema is `api/schema.sql`. Deployment setup uses a separate
 administrator; runtime role `blog_counter` can update counters and prune receipts
@@ -290,10 +292,11 @@ but cannot create tables or administer the database. Schema changes must be
 applied separately and remain compatible with retained Builder versions. The
 runtime image deliberately excludes administrative setup/migration files.
 
-The approved staging server is `asb-blog-pg-3e993fae` in westus2, under
+The existing server is `asb-blog-pg-3e993fae` in westus2, under
 `rg-azure-app-service-builder-blog`: PostgreSQL 16, Standard_B1ms, 32 GiB, and
 7-day backups, in subscription `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`.
-`infra/provision-postgres.py` targets this exact server for provisioning,
+The original staging bootstrap script, `infra/provision-postgres.py`, targets
+this exact server for provisioning,
 sets up the restricted role, stores credentials without printing them, and
 removes its temporary single-IP setup rule. It refuses to replace an existing
 server; do not rerun it to reset a working database. The generated admin password
@@ -302,12 +305,16 @@ If first-time provisioning was interrupted before database variables were saved,
 `--resume-unconfigured` verifies the exact tagged server, waits for readiness,
 and rotates its unused administrator password to finish setup. It refuses this
 recovery once any `PG*` Builder variables exist; do not use it on an active setup.
+It retains its historical staging control-plane target and is not a migration
+or production-environment provisioning tool. The October 28 Builder replacement
+reused this database and its credentials without running that script.
 
-The **staging Azure-services firewall exception was explicitly approved**:
+The **Azure-services firewall exception was explicitly approved during staging**
+and remains unchanged as the `StagingAzureServices` rule:
 Azure workloads in other subscriptions can attempt connections. It is not
 restricted to this Builder app, although TLS/password/database privileges still
 apply. There is no all-internet firewall rule. Replace the broad Azure exception
-with qualified narrow egress/private networking before production; Builder's
+with qualified narrow egress/private networking before a production workload; Builder's
 current preview does not expose those customer networking controls. Deleting
 the Builder app will not delete PostgreSQL or its data.
 
@@ -550,13 +557,13 @@ and directory prefixes; do not remove `.html` based on an assumed directory-inde
 rewrite. Its extensionless SPA fallback is not a general custom-404 contract.
 `404.html` provides the local not-found experience.
 
-**Builder staging preview:**
-https://app-service-builder-blog-69b004c7.app.westus2.staging.builderapps.dev/
+**Builder production-environment preview:**
+https://app-service-builder-blog-69b004c7.app.westus2.builderapps.dev/
 
 The blog is deployed from this private repository's `main` branch in
 Private Test Sub APP SERVICE BUILDER (`3e993fae-f7aa-4df2-8712-5fd25b5ea26c`),
 resource group `rg-azure-app-service-builder-blog`, Builder location
-`westus2stage`. Builder's non-secret `SITE_URL` variable supplies the actual HTTPS
+`westus2`. Builder's non-secret `SITE_URL` variable supplies the actual HTTPS
 origin for canonical and social-image URLs. Builder automatically deploys pushes
 to `main`; GitHub validation is separate and does not gate that deployment.
 
@@ -569,9 +576,19 @@ PostgreSQL server `asb-blog-pg-0444ff3f`, and resource group in Demo Three
 preview URL is retired. The new resource group has a **CanNotDelete** lock.
 Removing it for future cleanup requires explicit approval.
 
+On October 28, the staging Builder app was deleted and recreated with the same
+name and resource group in the production service environment, West US 2.
+PostgreSQL, its credentials, article counts, feature votes, and GitHub discussion
+identities were preserved. The staging URL is retired. The resource-group
+CanNotDelete lock was temporarily removed for the approved app deletion and
+restored immediately afterward; the database's independent delete lock remained
+in place throughout. Both site and API are deployed, and pushes to `main` now
+target the production-environment app.
+
 This is a development/test preview with labeled demo articles and placeholder
-destinations, not a production launch. Before production, replace demo material,
-confirm the final origin and resource URLs, and qualify the production target.
+destinations, not a production workload or public launch. Using Builder's
+production service environment does not change its Private Preview development/
+test-only restriction or provide a production SLA.
 
 ## Assets and structure
 

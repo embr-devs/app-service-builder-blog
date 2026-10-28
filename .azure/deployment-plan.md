@@ -1,6 +1,128 @@
 # Builder deployment plan
 
-Status: Validated — October 26 samples link and footer label release
+## October 28 production-environment migration
+
+Status: Deployed and verified.
+
+The user approved replacing the staging Builder app with the same app name and
+resource group, including downtime and temporary removal/restoration of the
+resource-group delete lock. The site has no active users. Managed identity and
+Key Vault work are explicitly deferred.
+
+### Approved context and recipe
+
+- Subscription: Private Test Sub APP SERVICE BUILDER (JORDANSELIG),
+  `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`.
+- Resource group: `rg-azure-app-service-builder-blog`; app:
+  `app-service-builder-blog`; replacement location: `westus2`, not
+  `westus2stage`. Use native Builder CLI/ARM, not azd or replacement IaC.
+- Deploy published main revision `dc60cf7e5657542f54075ed3a001a164ccce2080`.
+  No new commit or push is authorized or needed.
+- Preserve PostgreSQL `asb-blog-pg-3e993fae`, database `blog`, its credentials,
+  data, firewall, and independent CanNotDelete lock. Preserve GitHub discussion
+  and feature-request repository identities.
+
+### Replacement sequence and acceptance
+
+1. Validate source, manifest, production region/access, retrievable settings,
+   production API reachability, and read-only database/API baseline.
+2. Hold all five existing settings only in process memory; never print or save
+   credentials. Temporarily remove only the group-level lock, delete only the
+   staging Builder resource, wait for durable cleanup, and restore the group
+   lock in a finally block. The independent database lock remains throughout.
+3. Create the same app in West US 2. Transfer and compare the five settings
+   securely, connect existing GitHub main, and keep auto-deploy off during setup.
+4. Deploy the pinned revision. Set SITE_URL to the actual service-issued
+   production HTTPS origin and rebuild before acceptance.
+5. Verify the exact active revision, both components ready, live HTML/canonical
+   URLs, API/database health, unchanged read-only counts/votes, and discussion
+   mapping. Enable main auto-deploy only after these checks.
+6. Confirm both delete locks are present, database/firewall unchanged, and update
+   local deployment documentation. Do not commit or push without a new request.
+
+### Provisioning and limitations
+
+Microsoft.Web is Registered and advertises West US 2 for builderApps. Existing
+subscription inventory contains one staging app; replacement results in one app,
+with one static component and one compute component, no additional database.
+Resource-group effective permissions are actions `*`, no exclusions.
+The quota CLI query cannot return limits because Microsoft.Quota is not
+registered. Do not register an unrelated provider merely for this move.
+Builder quotas are policy-backed; published preview-free and preview-standard
+app limits are 5 and 300 respectively. Current count is below either; actual
+regional admission remains a provisioning/deployment gate, not a capacity
+guarantee. Reference: https://builder.appservice.azure.com/docs/reference/limits/.
+This is the production service environment for a development/test site, not a
+production workload or SLA claim. No source, schema, runtime, or dependency
+changes are planned.
+
+### Section 7: Validation proof
+
+Actual azure-validate checks completed October 28, 2026:
+
+- Native Builder app/provider reads confirmed the staging identity and production
+  West US 2 support; group effective permissions allow the approved replacement.
+  `az policy assignment list` at the group including inherited scope returned [].
+- HEAD and GitHub main both report the pinned full SHA above. `git status` shows
+  only this deployment plan modified; application source and manifests unchanged.
+- `npm run check`: zero errors, warnings, hints across 80 files.
+- `node --test api/tests/views.test.mjs api/tests/voting.test.mjs`: 3 passed,
+  2 isolated-database integration tests intentionally skipped; no production DB
+  credentials supplied to tests and no live test writes.
+- Hosted-origin `npm run build` and `npm run verify:output` pass: 16 HTML pages,
+  639 local references, draft exclusion. `npm run build:api` additionally stages
+  both static output and API, installs its locked dependencies, and emits all five
+  published slugs. `git diff --check` passes.
+- Secret-safe preflight retrieves and validates all five nonempty variable
+  values without logging/persisting them. Existing API health, all five article
+  counts, feature request identities and vote counts were captured using GETs.
+- Production API is reachable. Its target-bound source-authorization action
+  returns the expected app-not-found response because the replacement has not
+  been created yet. Actual authorization is a post-create deployment gate.
+- Group and independent database delete locks read back correctly. Database
+  firewall remains the existing Azure-services rule. No new RBAC assignments,
+  database changes, identity changes, or network changes are required.
+- Native Builder source provisioning uses no Bicep/Terraform/azd/container
+  template; those compilation/what-if checks do not apply. Quota API limitation
+  and deployment-time admission gate are explicitly documented above.
+
+Earlier release records below are historical and do not validate this migration.
+
+### Deployment and acceptance receipt
+
+Completed October 28, 2026 at 13:14 UTC using the approved native Builder flow.
+
+- Staging Builder app durably deleted; same ARM resource ID recreated in
+  `westus2`. The group-level lock was restored before creating the replacement.
+  PostgreSQL's independent lock was never removed.
+- All five existing variables were transferred and compared entirely in process
+  memory. No credentials were printed, written to artifacts, or rotated.
+  Production GitHub source connection reports Configured for the same repo/main.
+- Bootstrap deployment `dep_20261028_fea14c0d22ea` succeeded. SITE_URL was then set
+  to the actual production HTTPS origin and a second build/deployment completed.
+- Accepted URL:
+  https://app-service-builder-blog-69b004c7.app.westus2.builderapps.dev/
+- Final deployment: `dep_20261028_bc85f6562fb9`; active version:
+  `ver_20261028_bc85f6562fb9`; source revision:
+  `dc60cf7e5657542f54075ed3a001a164ccce2080`. Operation Succeeded, both site and
+  API components ready, and app runtime points to that exact version/deployment.
+- Read-only API comparison matches the staging baseline exactly: article views
+  3/1/1/0/0 across the five published articles; feature request 4 retains its
+  zero upvotes and one downvote. API health is ok. No synthetic views/votes added.
+- All 15 published HTML pages load and have production-origin canonical URLs,
+  with no staging-origin references. Nine public JS/CSS/search assets load.
+  Secret-safe scans find no actual database password or hostname in these public
+  responses. Article discussion repository/category/path metadata is unchanged;
+  its engagement API still reports one comment and one reaction.
+- Invalid-body POST checks confirm the production Origin reaches normal payload
+  validation (400), while the staging Origin is rejected (403), without DB writes.
+- Auto-deploy enabled only after acceptance; readback confirms source main,
+  autoDeploy true, and unchanged accepted active version.
+- PostgreSQL remains Ready, version 16, same resource ID/hostname/West US 2
+  location. Firewall remains only the existing `StagingAzureServices` 0.0.0.0
+  exception. Both group `lock` and database `delete-lock` read CanNotDelete.
+- README updated locally with the new URL and retained preview/security limits.
+  No new Git commit or push was made.
 
 ## October 26 samples link and footer label release
 
