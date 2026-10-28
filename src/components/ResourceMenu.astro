@@ -8,9 +8,9 @@ import Icon from "./Icon.astro";
     <p class="menu-intro">A few useful places for your next build.</p>
     {resources.map((resource) => (
       resource.status === "ready"
-        ? <a class="resource-item" href={resource.href} target="_blank" rel="noopener noreferrer">
+        ? <a class="resource-item" href={resource.href} target={resource.href.startsWith("https://") ? "_blank" : undefined} rel={resource.href.startsWith("https://") ? "noopener noreferrer" : undefined}>
             <span><strong>{resource.label}</strong><span class="resource-description">{resource.description}</span></span>
-            <Icon name="arrow-up-right" size={17} /><span class="sr-only">(opens in a new tab)</span>
+            <Icon name={resource.href.startsWith("https://") ? "arrow-up-right" : "arrow-right"} size={17} />{resource.href.startsWith("https://") && <span class="sr-only">(opens in a new tab)</span>}
           </a>
         : <div class="resource-item pending-resource" data-link-status="pending">
             <span><strong>{resource.label}</strong><span class="resource-description">{resource.description}</span></span>
