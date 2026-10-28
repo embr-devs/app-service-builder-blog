@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
+import { test } from "node:test";
+import ts from "typescript";
+import { z } from "astro/zod";
+import { validateSlug } from "../src/lib/format.ts";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const compile = (source) => ts.transpileModule(source, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+}).outputText;
+
+test("release metadata requires real dates, explicit availability and a valid coverage period; drafts default private", async () => {
+  const exports = {};
+  runInNewContext(compile(await read("src/content.config.ts")), { exports, require: (name) => {
+    if (name === "astro:content") return { defineCollection: (options) => options };
+    if (name === "astro/zod") return { z };
+    if (name === "astro/loaders") return { glob() {}, file() {} };
+    return { isAuthorId: () => true, isTopicId: () => true };
+  } });
+  const schema = exports.collections.releaseNotes.schema;
+  const valid = { title: "Runtime maintenance", summary: "Image maintenance.", periodStart: "2026-10-26", date: "2026-10-28", availability: "Private preview" };
+  assert.equal(schema.parse(valid).draft, true);
+  assert.equal(schema.parse({ ...valid, draft: false }).draft, false);
+  for (const override of [
+    { title: " " }, { summary: "" }, { date: "2026-02-30" }, { date: "2026-10-25" },
+    { periodStart: "2026-13-01" }, { date: undefined }, { availability: undefined },
+    { availability: "Production" },
+  ]) assert.equal(schema.safeParse({ ...valid, ...override }).success, false);
+});
+
+test("release routes reject unsafe and duplicate slugs, sort deterministically and always exclude drafts", async () => {
+  let entries = [
+    { id: "z-maintenance", data: { date: "2026-10-28", draft: false } },
+    { id: "a-maintenance", data: { date: "2026-10-28", draft: false } },
+    { id: "older", data: { date: "2026-10-26", draft: false } },
+    { id: "unpublished-release", data: { date: "2026-10-29", draft: true } },
+  ];
+  const exports = {};
+  runInNewContext(compile(await read("src/lib/release-notes.ts")), {
+    exports, require: (name) => name === "astro:content"
+      ? { getCollection: async (collection) => { assert.equal(collection, "releaseNotes"); return entries; } }
+      : { validateSlug },
+  });
+  assert.deepEqual(Array.from(await exports.getReleaseNotes(), (note) => note.id), ["a-maintenance", "z-maintenance", "older"]);
+  assert.equal(exports.releaseNoteUrl("runtime-maintenance"), "/release-notes/runtime-maintenance.html");
+  for (const slug of ["../private", "UPPER", "a/b", "bad--slug"]) {
+    assert.throws(() => exports.releaseNoteUrl(slug), /Invalid route slug/);
+  }
+  entries.push({ ...entries[0], data: { ...entries[0].data, draft: true } });
+  await assert.rejects(exports.getReleaseNotes(), /Duplicate release note route/);
+  entries = [{ id: "../private", data: { draft: true } }];
+  await assert.rejects(exports.getReleaseNotes(), /Invalid route slug/);
+});
+
+test("release pages stay independent of article features and explicitly disable demo metadata", async () => {
+  for (const path of ["src/pages/release-notes.astro", "src/pages/release-notes/[slug].astro"]) {
+    const source = await read(path);
+    assert.match(source, /demo=\{false\}/);
+    assert.match(source, /getReleaseNotes/);
+    assert.doesNotMatch(source, /getPosts|ArticleComments|ArticleViews|AuthorByline|PostMeta/);
+  }
+  for (const path of ["src/pages/index.astro", "src/pages/posts.astro", "src/pages/topics.astro", "src/pages/topics/[tag].astro", "src/pages/search-index.json.ts"]) {
+    assert.doesNotMatch(await read(path), /getReleaseNotes|releaseNotes/);
+  }
+  const menu = await read("src/components/ResourceMenu.astro");
+  assert.match(menu, /target=\{resource\.href\.startsWith\("https:\/\/"\) \? "_blank" : undefined\}/);
+});
+
+test("the maintenance note retains preview boundaries and excludes private evidence and unsupported announcements", async () => {
+  const note = await read("src/content/release-notes/2026-10-28-runtime-maintenance.md");
+  assert.match(note, /availability: "Private preview"/);
+  assert.match(note, /development and test/);
+  assert.match(note, /not an announcement of\s+new language-version support/);
+  assert.match(note, /does not establish/);
+  assert.doesNotMatch(note, /msft\.ghe\.com|coreai\/embr|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|CVE-|ZIP|scale-to-zero/);
+});

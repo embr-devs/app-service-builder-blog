@@ -1,0 +1,24 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getReleaseNotes, releaseNoteUrl } from "../lib/release-notes";
+import { formatDate } from "../lib/format";
+import "../styles/release-notes.css";
+const notes = await getReleaseNotes();
+---
+<SiteLayout title="Release notes" description="Customer-facing App Service Builder updates, availability, and important limitations." demo={false}>
+  <main id="main" class="page-shell release-notes-page">
+    <header class="release-notes-heading">
+      <h1>Release notes</h1>
+      <p>What's new and what's changed in App Service Builder.</p>
+      <p>Updates cover completed Production service deployments. Production is a service ring, not an availability milestone. Access and workload limitations are stated in each note.</p>
+    </header>
+    <ol class="release-notes-list" role="list">
+      {notes.map((note) => <li>
+        <p class="release-notes-meta"><time datetime={note.data.date}>{formatDate(new Date(note.data.date))}</time><span>{note.data.availability}</span></p>
+        <h2><a href={releaseNoteUrl(note.id)}>{note.data.title}</a></h2>
+        <p>{note.data.summary}</p>
+      </li>)}
+    </ol>
+    {notes.length === 0 && <p>No release notes have been published yet.</p>}
+  </main>
+</SiteLayout>

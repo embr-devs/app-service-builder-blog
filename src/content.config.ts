@@ -39,4 +39,16 @@ const roadmap = defineCollection({
   }).refine((item) => item.workflow !== "Done" || Boolean(item.completedDate), "Done items require a completion date."),
 });
 
-export const collections = { posts, roadmap };
+const releaseNotes = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/release-notes" }),
+  schema: z.object({
+    title: z.string().trim().min(1),
+    summary: z.string().trim().min(1),
+    periodStart: z.iso.date(),
+    date: z.iso.date(),
+    availability: z.enum(["Private preview", "Public preview", "GA"]),
+    draft: z.boolean().default(true),
+  }).refine((note) => note.periodStart <= note.date, "Release period must end on or after it starts."),
+});
+
+export const collections = { posts, roadmap, releaseNotes };

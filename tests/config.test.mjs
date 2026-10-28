@@ -24,8 +24,8 @@ test("Resources links to approved documentation without duplicate Roadmap or Com
   assert.equal(resources[1].status, "ready");
   assert.equal(resources[1].href, "https://builder.appservice.azure.com/docs/samples/");
   assert.equal(resources[2].label, "Release notes");
-  assert.equal(resources[2].status, "pending");
-  assert.equal("href" in resources[2], false);
+  assert.equal(resources[2].status, "ready");
+  assert.equal(resources[2].href, "/release-notes.html");
 });
 
 const cwd = fileURLToPath(new URL("../", import.meta.url));
