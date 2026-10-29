@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1910" viewBox="0 0 1600 1910" role="img" aria-labelledby="title description">
+  <title id="title">App Service Builder blog architecture</title>
+  <desc id="description">Current root-hosted deployment: private GitHub source independently triggers advisory validation and Builder auto-deployment. One West US 2 Builder app serves Astro static pages and a Node API. Readers call the same-origin API for PostgreSQL-backed counts and votes. Only the API uses system-assigned managed identity for passwordless PostgreSQL. GitHub Discussions, Giscus comments and public feature-request feeds are separate integrations. An orange dashed section shows the prepared but inactive Front Door blog-path route and its coordinated cutover settings.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#0078D4"/>
+    </marker>
+    <marker id="green-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#107C10"/>
+    </marker>
+    <marker id="planned-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#F7630C"/>
+    </marker>
+    <style>
+      text { fill: #000000; font-family: Arial, Helvetica, sans-serif; font-size: 18px; }
+      .title { font-size: 32px; font-weight: 700; }
+      .heading { font-size: 23px; font-weight: 700; }
+      .small { font-size: 16px; }
+      .edge-label { font-size: 15px; }
+      .node-title { font-weight: 700; }
+      .blue { fill: #CFE4FA; stroke: #0078D4; }
+      .green { fill: #DFF6DD; stroke: #107C10; }
+      .neutral { fill: #F3F2F1; stroke: #495057; }
+      .planned { fill: #FFF4CE; stroke: #F7630C; stroke-dasharray: 9 6; }
+      .container { fill: none; stroke: #0078D4; stroke-width: 2; }
+      .planned-container { fill: none; stroke: #F7630C; stroke-width: 2; stroke-dasharray: 10 7; }
+      .node { stroke-width: 2; }
+      .flow { fill: none; stroke: #0078D4; stroke-width: 2; marker-end: url(#arrow); }
+      .identity-flow { fill: none; stroke: #107C10; stroke-width: 2; marker-end: url(#green-arrow); }
+      .two-way { marker-start: url(#green-arrow); }
+      .planned-flow { fill: none; stroke: #F7630C; stroke-width: 2; stroke-dasharray: 9 6; marker-end: url(#planned-arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="1910" fill="#FFFFFF"/>
+  <text x="40" y="52" class="title">App Service Builder blog architecture</text>
+  <rect x="40" y="90" width="1520" height="90" rx="12" class="green node"/>
+  <text x="65" y="127" class="node-title">LIVE: root-hosted Builder app; passwordless PostgreSQL; public /blog/ routing is not active.</text>
+  <text x="65" y="157" class="small">Current origin: https://app-service-builder-blog-69b004c7.app.westus2.builderapps.dev</text>
+
+  <rect x="40" y="220" width="320" height="160" rx="12" class="blue node"/>
+  <text x="200" y="267" text-anchor="middle">
+    <tspan x="200" class="node-title">Private GitHub source</tspan>
+    <tspan x="200" dy="30" class="small">embr-devs/app-service-builder-blog</tspan>
+    <tspan x="200" dy="30">Content, API + builder.yaml</tspan>
+  </text>
+  <rect x="500" y="220" width="580" height="160" rx="12" class="blue node"/>
+  <text x="790" y="267" text-anchor="middle">
+    <tspan x="790" class="node-title">Builder source build + auto-deploy</tspan>
+    <tspan x="790" dy="30">main pushes; builder.yaml builds static + web outputs</tspan>
+    <tspan x="790" dy="30" class="small">SITE_URL + BLOG_BASE_PATH are static build inputs</tspan>
+  </text>
+  <path d="M 360 300 L 498 300" class="flow"/>
+  <text x="430" y="278" text-anchor="middle" class="edge-label">main push</text>
+  <rect x="40" y="470" width="320" height="160" rx="12" class="neutral node"/>
+  <text x="200" y="517" text-anchor="middle">
+    <tspan x="200" class="node-title">Blog validation / GitHub Actions</tspan>
+    <tspan x="200" dy="30">Types, content, tests + artifacts</tspan>
+    <tspan x="200" dy="30" class="small">Advisory: main is not protected</tspan>
+  </text>
+  <path d="M 200 380 L 200 468" class="flow"/>
+  <text x="220" y="429" class="edge-label">PR / push</text>
+  <path d="M 790 380 L 790 438" class="flow"/>
+  <text x="815" y="415" class="edge-label">deploy both components</text>
+
+  <rect x="440" y="440" width="700" height="1020" rx="18" class="container"/>
+  <text x="465" y="482" class="heading">App Service Builder | West US 2 | one app</text>
+  <rect x="500" y="520" width="580" height="160" rx="12" class="blue node"/>
+  <text x="790" y="567" text-anchor="middle">
+    <tspan x="790" class="node-title">Astro static site | /</tspan>
+    <tspan x="790" dy="30">HTML, CSS/JS, search index + local assets</tspan>
+    <tspan x="790" dy="30">Articles, roadmap + release notes</tspan>
+  </text>
+  <rect x="500" y="820" width="580" height="200" rx="12" class="blue node"/>
+  <text x="790" y="867" text-anchor="middle">
+    <tspan x="790" class="node-title">Node.js API | /api/*</tspan>
+    <tspan x="790" dy="30">Health, article views + anonymous feature votes</tspan>
+    <tspan x="790" dy="30">Read-only engagement + feature-request feeds</tspan>
+    <tspan x="790" dy="30">pg pool; server-side identity SDK</tspan>
+  </text>
+  <rect x="500" y="1180" width="580" height="180" rx="12" class="green node"/>
+  <text x="790" y="1227" text-anchor="middle">
+    <tspan x="790" class="node-title">System-assigned identity</tspan>
+    <tspan x="790" dy="28">@azure/identity + pg async password callback</tspan>
+    <tspan x="790" dy="28">PG_AUTH_MODE=managed-identity</tspan>
+    <tspan x="790" dy="28">No PGPASSWORD in the active app</tspan>
+  </text>
+  <text x="465" y="1412" class="small">Only the Node API accesses PostgreSQL. No identity SDK or DB secret in browser code.</text>
+
+  <rect x="40" y="820" width="320" height="160" rx="12" class="neutral node"/>
+  <text x="200" y="867" text-anchor="middle">
+    <tspan x="200" class="node-title">Reader browser</tspan>
+    <tspan x="200" dy="30">Static pages + same-origin API</tspan>
+    <tspan x="200" dy="30">Giscus comments iframe</tspan>
+  </text>
+  <path d="M 360 850 L 400 850 L 400 600 L 498 600" class="flow"/>
+  <text x="290" y="719" class="edge-label">
+    <tspan x="290">GET pages</tspan>
+    <tspan x="290" dy="24">+ assets</tspan>
+  </text>
+  <path d="M 360 920 L 498 920" class="flow"/>
+  <text x="430" y="899" text-anchor="middle" class="edge-label">HTTPS /api/*</text>
+
+  <rect x="1260" y="800" width="300" height="200" rx="12" class="green node"/>
+  <text x="1410" y="847" text-anchor="middle">
+    <tspan x="1410" class="node-title">Azure PostgreSQL</tspan>
+    <tspan x="1410" dy="30" class="small">blog_metrics: counts + votes</tspan>
+    <tspan x="1410" dy="30">blog_counter_mi login</tspan>
+    <tspan x="1410" dy="30" class="small">Restricted SQL permissions</tspan>
+  </text>
+  <path d="M 1080 920 L 1258 920" class="identity-flow"/>
+  <text x="1198" y="857" text-anchor="middle" class="edge-label">
+    <tspan x="1198">Verified TLS</tspan>
+    <tspan x="1198" dy="24">+ Entra token</tspan>
+  </text>
+  <path d="M 850 1022 L 850 1178" class="identity-flow two-way"/>
+  <text x="880" y="1062" class="edge-label">
+    <tspan x="880">New physical connections:</tspan>
+    <tspan x="880" dy="24">request / cache / refresh</tspan>
+    <tspan x="880" dy="24">PostgreSQL access token</tspan>
+  </text>
+  <rect x="1260" y="1180" width="300" height="180" rx="12" class="green node"/>
+  <text x="1410" y="1237" text-anchor="middle">
+    <tspan x="1410" class="node-title">Microsoft Entra ID</tspan>
+    <tspan x="1410" dy="30" class="small">Short-lived PostgreSQL tokens</tspan>
+    <tspan x="1410" dy="30" class="small">No stored DB password in app</tspan>
+  </text>
+  <path d="M 1082 1270 L 1258 1270" class="identity-flow two-way"/>
+  <text x="1198" y="1209" text-anchor="middle" class="edge-label">
+    <tspan x="1198">Hosted endpoint</tspan>
+    <tspan x="1198" dy="24">+ Entra issuance</tspan>
+  </text>
+
+  <rect x="40" y="1180" width="320" height="180" rx="12" class="neutral node"/>
+  <text x="200" y="1227" text-anchor="middle" class="small">
+    <tspan x="200" class="node-title">Public GitHub + Giscus</tspan>
+    <tspan x="200" dy="28">Discussions: comments + reactions</tspan>
+    <tspan x="200" dy="28">Builder issues: feature requests</tspan>
+    <tspan x="200" dy="28">No managed identity for GitHub</tspan>
+  </text>
+  <path d="M 200 980 L 200 1178" class="flow"/>
+  <text x="65" y="1065" class="edge-label">
+    <tspan x="65">Comments iframe;</tspan>
+    <tspan x="65" dy="24">GitHub sign-in</tspan>
+    <tspan x="65" dy="24">to participate</tspan>
+  </text>
+  <path d="M 630 1020 L 630 1120 L 400 1120 L 400 1270 L 362 1270" class="flow"/>
+  <text x="450" y="1065" class="edge-label">
+    <tspan x="450">Cached public feeds</tspan>
+    <tspan x="450" dy="24">+ discussion totals</tspan>
+  </text>
+
+  <rect x="40" y="1510" width="1520" height="360" rx="18" class="planned-container"/>
+  <text x="65" y="1552" class="heading">PLANNED / NOT ACTIVE | Public /blog/ address</text>
+  <text x="65" y="1583" class="small">Front Door routing is prepared, not deployed. Solid flows above are live; orange dashed flows below are not.</text>
+  <rect x="70" y="1620" width="400" height="150" rx="12" class="planned node"/>
+  <text x="270" y="1660" text-anchor="middle" class="small">
+    <tspan x="270" class="node-title">Planned public address</tspan>
+    <tspan x="270" dy="28">builder.appservice.azure.com/blog/</tspan>
+    <tspan x="270" dy="28">Browser keeps hostname + /blog/</tspan>
+  </text>
+  <rect x="580" y="1620" width="440" height="150" rx="12" class="planned node"/>
+  <text x="800" y="1660" text-anchor="middle" class="small">
+    <tspan x="800" class="node-title">Portal Azure Front Door</tspan>
+    <tspan x="800" dy="28">Dedicated origin / group / route</tspan>
+    <tspan x="800" dy="28">/blog + /blog/*; originPath "/"</tspan>
+  </text>
+  <rect x="1130" y="1620" width="400" height="150" rx="12" class="planned node"/>
+  <text x="1330" y="1660" text-anchor="middle" class="small">
+    <tspan x="1330" class="node-title">Same Builder origin; root inbound</tspan>
+    <tspan x="1330" dy="28">/blog/posts/x -&gt; /posts/x</tspan>
+    <tspan x="1330" dy="28">/blog/api/* -&gt; /api/*; query kept</tspan>
+  </text>
+  <path d="M 470 1695 L 578 1695" class="planned-flow"/>
+  <path d="M 1020 1695 L 1128 1695" class="planned-flow"/>
+  <text x="1075" y="1671" text-anchor="middle" class="edge-label">strip /blog</text>
+  <text x="65" y="1815" class="small">Cutover: new build with SITE_URL=https://builder.appservice.azure.com and BLOG_BASE_PATH=/blog/; coordinate the Front Door deployment.</text>
+  <text x="65" y="1843" class="small">Keep root upstream routes, existing discussion keys, verified origin Host/TLS, and query strings. No DNS change or external redirect.</text>
+</svg>

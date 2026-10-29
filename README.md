@@ -2,8 +2,30 @@
 
 A Git-authored engineering publication built with Astro, TypeScript, and MDX.
 All branding and original illustrations are stored locally. The site generates
-static HTML, with a small Node API and external PostgreSQL for article view counts.
+static HTML, with a small Node API and external PostgreSQL for article view counts
+and anonymous feature voting.
 No external font service or full visitor-analytics suite is used.
+
+## Architecture
+
+![Blog architecture: current Builder deployment, managed-identity database access, GitHub integrations, and the inactive future Front Door route.](docs/blog-architecture.svg)
+
+[Open the full-size diagram](docs/blog-architecture.svg) or edit
+[the Excalidraw source](docs/blog-architecture.excalidraw) using
+<https://aka.ms/excalidraw>. Keep both files aligned when the architecture changes.
+
+Solid flows show the current root-hosted deployment. Builder builds the static
+site and Node API from `builder.yaml`; GitHub Actions validation is advisory,
+not a deployment gate. Only the API connects to PostgreSQL, using the app's
+system-assigned identity and a restricted database login. Giscus comments and
+public GitHub feeds are separate integrations, not managed-identity flows.
+
+The orange dashed section is prepared but **not active**. The public `/blog/`
+address requires a new build with the intended `SITE_URL` and `BLOG_BASE_PATH`,
+coordinated with enabling the Front Door route. See
+[Optional public base path](#optional-public-base-path) and
+[Passwordless database access](#passwordless-database-access) for the settings
+and operational details.
 
 ## Run locally
 
@@ -617,11 +639,13 @@ enforce the rule for administrators. The workflow file alone does not enforce
 these settings. Editorial approval and the article review skill remain necessary;
 CI cannot judge a post's value or verify every product claim.
 
-## Fill in pending links
+## Resource and footer links
 
 Edit `src/config/site.ts`, the single registry for resource, product, and footer links.
-Pending entries have **no URL** and render with a non-clickable "Coming soon" label.
-Documentation now links to <https://builder.appservice.azure.com/docs/>.
+All current entries are ready. The pending-link mechanism remains available for
+future destinations: pending entries have **no URL** and render with a
+non-clickable "Coming soon" label.
+Documentation links to <https://builder.appservice.azure.com/docs/>.
 “Start building” in the footer and “Open Builder” in desktop/mobile
 navigation link to <https://builder.appservice.azure.com>, using the shared product entry.
 The homepage's primary action is “Browse articles”; it has no portal call to action.
@@ -631,11 +655,14 @@ downloaded unchanged from Microsoft's official website asset
 Footer links use the public Builder GitHub repository, Microsoft Privacy Statement,
 and Microsoft's general website Terms of Use, all confirmed for this footer.
 Roadmap has its own desktop/mobile navigation link, not a duplicate Resources
-entry. Resources links to Documentation and
-[Sample apps](https://builder.appservice.azure.com/docs/samples/); Release notes
-remains pending.
+entry. Resources links to Documentation,
+[Sample apps](https://builder.appservice.azure.com/docs/samples/), and the blog's
+published Release notes section at `/release-notes.html`. Internal resource links
+respect `BLOG_BASE_PATH` and stay in the same tab; external resource links open
+in a new tab.
 
-Once a destination is confirmed, replace `status: "pending"` with:
+For a future pending entry, once its destination is confirmed, replace
+`status: "pending"` with:
 
 ```ts
 status: "ready",
@@ -723,8 +750,9 @@ test-only restriction or provide a production SLA.
 
 | Location | Purpose |
 | --- | --- |
+| `docs/blog-architecture.*` | Rendered diagram and editable architecture source |
 | `src/content/posts/` | Markdown/MDX writing |
-| `src/config/site.ts` | Identity and pending external destinations |
+| `src/config/site.ts` | Site identity and resource, product, and footer destinations |
 | `src/data/` | Author and topic registries |
 | `.github/skills/` | Article drafting and publication-readiness guidance |
 | `.github/workflows/validate.yml` | Automated, currently advisory pull request validation |
