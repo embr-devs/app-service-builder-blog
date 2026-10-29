@@ -99,14 +99,26 @@ strings and the public URL. `/blog/api/*` therefore reaches `/api/*`; the origin
 Host/TLS name remains the service-issued Builder hostname, with health at
 `/api/health`. This is not a DNS-path mapping or external redirect.
 
-Source preparation does not perform cutover. Later, with separate approval,
-deploy the prefix-aware build using the public origin/base, enable the intended
-ring's Front Door blog route, and verify public root, pages, assets, search, APIs,
-queries and canonical URLs. The portal route is disabled by default in both rings.
-Coordinate these steps: changing the blog base alone changes the links on its
-direct Builder URL before the public proxy is active. Rollback must restore the
-root build/settings and disable the blog route together. No database or
-discussion migration is required.
+Source publication does not perform cutover. The agreed routing rollout sets
+`frontDoor.blogRouteEnabled` to `"true"` in both Stage and Prod, enabling each
+ring's blog route on its first Portal Front Door artifact deployment. No
+preliminary disabled deployment is required. The flag remains available as a
+per-ring rollback control; publishing or merging the routing PR does not deploy it.
+
+With separate cutover approval, deploy the prefix-aware blog using the public
+origin/base and coordinate the Portal Front Door deployment. Verify public root,
+pages, assets, search, APIs, queries and canonical URLs. Changing the blog base
+alone changes links on its direct Builder URL before the public proxy is active.
+Rollback must restore the root build/settings and disable the blog route
+together. No database or discussion migration is required.
+
+Both rings use the same blog backend but have different browser-facing origins:
+Stage is `https://builderapps.staging.azure.com`; Prod is
+`https://builder.appservice.azure.com`. With Prod as `SITE_URL`, the current
+strict Origin check rejects API writes from the Stage hostname. Fully
+interactive Stage access requires a separately approved trusted-origin policy
+in the blog API or navigation to the canonical production address. Enabling
+the route in both rings does not itself solve that origin-policy decision.
 
 ## Feature requests
 
