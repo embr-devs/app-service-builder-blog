@@ -7,7 +7,7 @@ test("footer shows Microsoft copyright with the build year without the removed d
   assert.match(footer, /const copyrightYear = new Date\(\)\.getUTCFullYear\(\)/);
   assert.match(footer, /<p>&copy; \{copyrightYear\} Microsoft<\/p>/);
   assert.doesNotMatch(footer, /Original demo content/);
-  assert.match(footer, /src="\/assets\/brand\/microsoft\.png" alt="Microsoft" width="108" height="23"/);
+  assert.match(footer, /src=\{sitePath\("\/assets\/brand\/microsoft\.png"\)\} alt="Microsoft" width="108" height="23"/);
   const logo = await readFile(new URL("../public/assets/brand/microsoft.png", import.meta.url));
   assert.equal(logo.subarray(1, 4).toString(), "PNG");
   assert.ok(!footer.includes("Local preview"));

@@ -1,14 +1,16 @@
 import { matchesPost, type SearchablePost } from "../lib/search";
+import { sitePath, siteRelativePath } from "../lib/urls";
 
 interface SearchEntry extends SearchablePost { url: string; kind: "Article" | "Roadmap" }
 const isEntry = (entry: unknown): entry is SearchEntry => {
   if (!entry || typeof entry !== "object") return false;
   const value = entry as Record<string, unknown>;
+  const path = typeof value.url === "string" ? siteRelativePath(value.url) : undefined;
   return typeof value.title === "string" && typeof value.summary === "string"
     && Array.isArray(value.tags) && value.tags.every((tag) => typeof tag === "string")
-    && typeof value.url === "string" && (
-      (value.kind === "Article" && /^\/posts\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(value.url))
-      || (value.kind === "Roadmap" && /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.test(value.url))
+    && path !== undefined && (
+      (value.kind === "Article" && /^\/posts\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(path))
+      || (value.kind === "Roadmap" && /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.test(path))
     );
 };
 const root = document.querySelector<HTMLElement>("[data-header-search]");
@@ -69,7 +71,7 @@ if (root) {
     status.textContent = "Loading search index...";
     loading = (async () => {
       try {
-        const response = await fetch("/search-index.json", { signal: AbortSignal.timeout(6_000), credentials: "omit" });
+        const response = await fetch(sitePath("/search-index.json"), { signal: AbortSignal.timeout(6_000), credentials: "omit" });
         if (!response.ok) throw new Error(`Search index returned HTTP ${response.status}.`);
         if (!response.body) throw new Error("Search index response is empty.");
         const reader = response.body.getReader();

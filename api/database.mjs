@@ -1,20 +1,43 @@
 import pg from "pg";
 import { createHash } from "node:crypto";
+import { ManagedIdentityCredential } from "@azure/identity";
 
-export function createPool(env = process.env) {
-  for (const name of ["PGHOST", "PGDATABASE", "PGUSER", "PGPASSWORD"]) {
+export function createPool(env = process.env, { credential } = {}) {
+  for (const name of ["PGHOST", "PGDATABASE", "PGUSER"]) {
     if (!env[name]) throw new Error(`Missing database setting: ${name}`);
   }
+  const authMode = env.PG_AUTH_MODE ?? "password";
+  if (!["password", "managed-identity"].includes(authMode)) {
+    throw new Error("PG_AUTH_MODE must be password or managed-identity.");
+  }
+  if (authMode === "password" && !env.PGPASSWORD) throw new Error("Missing database setting: PGPASSWORD");
   const local = ["127.0.0.1", "::1", "localhost"].includes(env.PGHOST);
+  if (authMode === "managed-identity" && local) {
+    throw new Error("Managed identity requires a remote PostgreSQL server with verified TLS.");
+  }
+  let password = env.PGPASSWORD;
+  if (authMode === "managed-identity") {
+    const identity = credential ?? new ManagedIdentityCredential({ retryOptions: { maxRetries: 0 } });
+    password = async () => {
+      const token = await identity.getToken("https://ossrdbms-aad.database.windows.net/.default", {
+        abortSignal: AbortSignal.timeout(5_000),
+      });
+      if (!token?.token || !Number.isFinite(token.expiresOnTimestamp)
+        || token.expiresOnTimestamp <= Date.now() + 60_000) {
+        throw Object.assign(new Error("Managed identity returned no usable PostgreSQL token."), { code: "identity_token_unavailable" });
+      }
+      return token.token;
+    };
+  }
   return new pg.Pool({
     host: env.PGHOST,
     port: Number(env.PGPORT || 5432),
     database: env.PGDATABASE,
     user: env.PGUSER,
-    password: env.PGPASSWORD,
+    password,
     ssl: local ? false : { rejectUnauthorized: true },
     max: 3,
-    connectionTimeoutMillis: 3_000,
+    connectionTimeoutMillis: authMode === "managed-identity" ? 10_000 : 3_000,
     idleTimeoutMillis: 30_000,
     statement_timeout: 3_000,
     query_timeout: 4_000,

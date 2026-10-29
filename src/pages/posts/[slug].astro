@@ -7,7 +7,8 @@ import AuthorByline from "../../components/AuthorByline.astro";
 import ArticleComments from "../../components/ArticleComments.astro";
 import ArticleViews from "../../components/ArticleViews.astro";
 import { getPosts, getAuthor, getTopic, type Post } from "../../lib/posts";
-import { postUrl, topicUrl } from "../../lib/format";
+import { postUrl, postDiscussionKey, topicUrl } from "../../lib/format";
+import { sitePath } from "../../lib/urls";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -34,7 +35,7 @@ const illustrationAlts = {
 ---
 <SiteLayout title={post.data.title} description={post.data.summary} image={image} article demo={post.data.demo}>
   <main id="main" class="page-shell article-page">
-    <a href="/posts.html" class="back-link"><Icon name="arrow-left" size={17} /> All articles</a>
+    <a href={sitePath("/posts.html")} class="back-link"><Icon name="arrow-left" size={17} /> All articles</a>
     <header class="article-header">
       <h1>{post.data.title}</h1>
       <p class="article-deck">{post.data.summary}</p>
@@ -46,10 +47,10 @@ const illustrationAlts = {
     </header>
     <div class="article-layout">
       <article class="article-body">
-        {image && post.data.image && <figure class="article-illustration"><img src={image} alt={illustrationAlts[post.data.image]} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
+        {image && post.data.image && <figure class="article-illustration"><img src={sitePath(image)} alt={illustrationAlts[post.data.image]} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
         <div class="prose"><Content /></div>
-        <div class="article-end"><span aria-hidden="true">&mdash;</span><p>Thanks for reading. Keep building.</p><a class="text-link" href="/posts.html">Find another perspective <Icon name="arrow-right" size={18} /></a></div>
-        {!post.data.draft && <ArticleComments postPath={postUrl(post.id)} />}
+        <div class="article-end"><span aria-hidden="true">&mdash;</span><p>Thanks for reading. Keep building.</p><a class="text-link" href={sitePath("/posts.html")}>Find another perspective <Icon name="arrow-right" size={18} /></a></div>
+        {!post.data.draft && <ArticleComments postPath={postDiscussionKey(post.id)} />}
       </article>
       {toc.length > 0 && <aside class="article-sidebar"><nav aria-label="On this page"><h2>In this article</h2><ol>{toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav><p class="sidebar-note">A little insight.<br />A better build.</p></aside>}
     </div>

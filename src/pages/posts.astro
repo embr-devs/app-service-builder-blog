@@ -4,13 +4,14 @@ import PostCard from "../components/PostCard.astro";
 import Icon from "../components/Icon.astro";
 import { getPosts } from "../lib/posts";
 import { topicEntries } from "../data/topics";
+import { sitePath } from "../lib/urls";
 const posts = await getPosts();
 ---
 <SiteLayout title="All articles" description="Find an engineering note, a practical tutorial, or an idea for your next build." demo={posts.some((post) => post.data.demo)}>
   <main id="main" class="page-shell archive-page">
     <div class="page-intro"><h1>Something to build on.</h1><p>Engineering notes, practical patterns, and ideas worth sharing.</p></div>
     <section aria-label="Article archive" data-archive>
-      <form class="archive-tools" action="/posts.html" method="get">
+      <form class="archive-tools" action={sitePath("/posts.html")} method="get">
         <div class="search-field">
           <Icon name="search" size={20} />
           <label for="post-search" class="sr-only">Search titles, summaries, and topics</label>
@@ -24,7 +25,7 @@ const posts = await getPosts();
         </fieldset>
         <input type="hidden" name="topic" value="" />
       </form>
-      <noscript><p class="preview-note">Search and filters use JavaScript. All articles remain available below, or browse <a href="/topics.html">topics</a>.</p></noscript>
+      <noscript><p class="preview-note">Search and filters use JavaScript. All articles remain available below, or browse <a href={sitePath("/topics.html")}>topics</a>.</p></noscript>
       <div class="archive-count"><p data-result-count role="status" aria-live="polite">{posts.length} articles</p><span>Newest first</span></div>
       <div class="archive-list">{posts.map((post) => <PostCard post={post} variant="row" showViews />)}</div>
       <div class="search-empty" data-search-empty hidden>

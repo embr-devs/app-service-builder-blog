@@ -36,6 +36,56 @@ npm run preview
 The preview command prints its local URL. If a port is already occupied, Astro may
 select another one; use the URL printed in your terminal.
 
+## Optional public base path
+
+The current deployment remains root-hosted. `BLOG_BASE_PATH` is an optional
+**build-time** setting, defaulting to `/`. It prepares the same blog for a public
+path such as `https://builder.appservice.azure.com/blog/`; it does not configure
+Front Door, activate that address, or redirect visitors.
+
+Try the prefixed local site with:
+
+```bash
+BLOG_BASE_PATH=/blog/ npm run dev
+# Open http://localhost:4321/blog/
+```
+
+For an explicitly configured prefixed build:
+
+```bash
+SITE_URL=https://builder.appservice.azure.com BLOG_BASE_PATH=/blog/ npm run build
+BLOG_BASE_PATH=/blog/ npm run verify:output
+BLOG_BASE_PATH=/blog/ npm run preview
+```
+
+Keep the same base when building, verifying, packaging with `build:api`, and
+previewing. `SITE_URL` must be an origin only, never include `/blog/`. Navigation,
+assets, search, canonical/social URLs, and browser API requests use the base.
+Article and roadmap discussion keys deliberately remain their original unprefixed
+paths so existing threads and engagement counts are preserved.
+
+Normal Markdown links/images and literal MDX `href`, `src`, and `poster`
+attributes starting with `/` are prefixed automatically. For dynamic MDX
+expressions, import `sitePath` from `src/lib/urls.ts` (using the appropriate
+relative import) and call it on the unprefixed site path. External URLs,
+protocol-relative URLs, relative paths, and fragments are left alone.
+
+Builder's physical static output and `builder.yaml` routes stay at `/` and `/api`.
+The separate portal Front Door configuration in `coreai/embr` proxies `/blog`
+and `/blog/*` to that root layout using `originPath: "/"`, preserving query
+strings and the public URL. `/blog/api/*` therefore reaches `/api/*`; the origin
+Host/TLS name remains the service-issued Builder hostname, with health at
+`/api/health`. This is not a DNS-path mapping or external redirect.
+
+Source preparation does not perform cutover. Later, with separate approval,
+deploy the prefix-aware build using the public origin/base, enable the intended
+ring's Front Door blog route, and verify public root, pages, assets, search, APIs,
+queries and canonical URLs. The portal route is disabled by default in both rings.
+Coordinate these steps: changing the blog base alone changes the links on its
+direct Builder URL before the public proxy is active. Rollback must restore the
+root build/settings and disable the blog route together. No database or
+discussion migration is required.
+
 ## Feature requests
 
 `/feature-requests.html` displays public issues labeled `enhancement` from
@@ -275,16 +325,55 @@ have bounded body sizes/timeouts/concurrency and a 120-request/minute limit per
 API replica, not a distributed per-visitor firewall. Errors show **Views
 unavailable**, never a fabricated zero, and don't block reading or comments.
 
-The API uses `PGHOST`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` from Builder
-variables, alongside the existing `SITE_URL`. All Builder components receive
-these variables during builds and runtime: there is no runtime-only secret
-toggle. Never read database settings from Astro/client code, log environment
-values, commit credentials, or embed them in output. The build must be inspected
-for secret leakage. Remote database connections verify TLS certificates.
-`api/database.mjs` isolates credentials/pooling for a future identity-token
-implementation; this development/test site currently uses password authentication.
-Managed identity and Key Vault integration are deferred until the required Builder
-support is available.
+The API uses `PGHOST`, `PGDATABASE`, `PGUSER`, and `SITE_URL` from Builder
+variables. `PG_AUTH_MODE` explicitly selects `password` (the backward-compatible
+default) or `managed-identity`. Password mode also requires `PGPASSWORD`.
+Managed-identity mode uses the app's **system-assigned identity**, not a
+developer login, client secret, or `AZURE_CLIENT_ID` selection. It never falls
+back to the stored password if identity authentication fails.
+
+All Builder components receive configured variables during builds and runtime:
+there is no runtime-only secret toggle. Never read database settings from
+Astro/client code, log environment values, commit credentials, or embed them in
+output. Remote database connections verify TLS certificates. The identity SDK
+and database adapter are server-only dependencies; builds do not need a database
+token and never request one.
+
+### Passwordless database access
+
+The existing production-region Builder app can use its system-assigned identity
+for PostgreSQL. This is separate from visitor sign-in and from the optional
+public `/blog/` route. Key Vault is not needed to hold a database password when
+the API uses direct Entra authentication.
+
+Enable the app identity and complete its deployment, enable Entra authentication
+on the existing PostgreSQL server, configure a human/group Entra administrator,
+and map the **app principal object ID** to a non-administrator PostgreSQL role.
+The runtime login inherits only the existing `blog_counter` role's database
+privileges and connection limit. An Azure IAM role alone does not grant SQL
+table access. No database or schema replacement is required.
+
+For rollout, keep PostgreSQL password authentication available, first deploy this
+code in password mode, then set `PG_AUTH_MODE=managed-identity` and `PGUSER` to the
+mapped login and deploy again. Keep `PGHOST`, `PGDATABASE`, and the current
+origin unchanged. Verify database health, counters, voting, least privilege and
+new physical connections before removing `PGPASSWORD` from Builder variables.
+The adapter requests `https://ossrdbms-aad.database.windows.net/.default` through
+`ManagedIdentityCredential`; `pg` calls its async password provider for each new
+physical connection. The SDK refreshes expired cached tokens. Expired, missing,
+or failed token acquisition is an error, never a password fallback.
+
+Keep local isolated PostgreSQL tests in password mode. The managed-identity
+tests use fake credentials and the actual SDK against a loopback identity
+endpoint, including simulated token expiry; they do not contact Azure. The API
+package pins a supported SDK release and a narrow MSAL `uuid` override to avoid
+known dependency advisories; its SDK token-acquisition/refresh test covers that
+combination.
+
+App deletion/recreation produces a new system-assigned principal, so its
+database mapping must be recreated deliberately. Identity does not bypass the
+database firewall or provide private networking. Key Vault integration remains
+separate work.
 
 The PostgreSQL schema is `api/schema.sql`. Deployment setup uses a separate
 administrator; runtime role `blog_counter` can update counters and prune receipts

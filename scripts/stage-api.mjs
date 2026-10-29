@@ -2,6 +2,7 @@ import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { stageBuilderOutput } from "./stage-builder.mjs";
+import { withoutBasePath } from "../src/lib/base-path.mjs";
 
 const output = await stageBuilderOutput();
 const slugs = (await readdir(resolve(output, "posts")))
@@ -18,8 +19,9 @@ await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\
 const searchEntries = JSON.parse(await readFile(resolve(output, "search-index.json"), "utf8"));
 if (!Array.isArray(searchEntries)) throw new Error("Missing published search entries.");
 const roadmapSlugs = searchEntries.filter((entry) => entry.kind === "Roadmap").map((entry) => {
-  const match = typeof entry.url === "string"
-    && /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.exec(entry.url);
+  const path = typeof entry.url === "string" ? withoutBasePath(entry.url, process.env.BLOG_BASE_PATH) : undefined;
+  const match = path !== undefined
+    && /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.exec(path);
   if (!match || match[1] === "completed") throw new Error("Invalid published roadmap panel URL.");
   return match[1];
 }).sort();

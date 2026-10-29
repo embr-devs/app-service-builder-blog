@@ -1,4 +1,5 @@
 import { createFeatureRequestStore, type FeatureRequest, type FeatureRequestFeed } from "../../api/feature-requests.mjs";
+import { sitePath } from "../lib/urls";
 
 const root = document.querySelector<HTMLElement>("[data-feature-requests]");
 if (root) {
@@ -150,7 +151,7 @@ if (root) {
       catch (error) { storageBlocked = true; console.warn("Could not read the saved voting identifier.", error); }
       const numbers = feed.requests.map(request => request.number);
       if (numbers.length) {
-        const response = await fetch(`/api/feature-votes?issues=${numbers.join(",")}`, {
+        const response = await fetch(sitePath(`/api/feature-votes?issues=${numbers.join(",")}`), {
           headers, credentials: "omit", signal: AbortSignal.timeout(5_000),
         });
         if (!response.ok) throw new Error(`Vote totals returned HTTP ${response.status}.`);
@@ -197,7 +198,7 @@ if (root) {
     result.textContent = "Saving your vote...";
     updateButtons();
     try {
-      const response = await fetch(`/api/feature-votes/${number}`, {
+      const response = await fetch(sitePath(`/api/feature-votes/${number}`), {
         method: "POST", headers: { ...headers, "Content-Type": "application/json" },
         credentials: "omit", signal: AbortSignal.timeout(5_000), body: JSON.stringify({ vote }),
       });
@@ -238,7 +239,7 @@ if (root) {
     try {
       if (localStore) feed = await localStore.read();
       else {
-        const response = await fetch("/api/feature-requests", { signal: AbortSignal.timeout(5_000), credentials: "omit" });
+        const response = await fetch(sitePath("/api/feature-requests"), { signal: AbortSignal.timeout(5_000), credentials: "omit" });
         if (!response.ok) throw new Error(`Feature feed returned HTTP ${response.status}.`);
         const data = await response.json();
         if (!Array.isArray(data.requests) || typeof data.truncated !== "boolean" ||

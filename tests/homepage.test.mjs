@@ -7,8 +7,8 @@ test("homepage introduces the blog without duplicate branding and uses consisten
   assert.match(page, /<h1 id="page-heading">The blog<\/h1>/);
   assert.doesNotMatch(page, /journal-identity|\/assets\/brand\/app-service-builder\.svg/);
   assert.ok(!page.includes("Explore Builder docs"));
-  assert.match(page, /href="\/posts\.html">Browse articles/);
-  assert.match(page, /class="text-link journal-browse" href="\/posts\.html"/);
+  assert.match(page, /href=\{sitePath\("\/posts\.html"\)\}>Browse articles/);
+  assert.match(page, /class="text-link journal-browse" href=\{sitePath\("\/posts\.html"\)\}/);
   assert.ok(page.indexOf("Browse articles") > page.indexOf('class="journal-latest-heading"'));
   assert.ok(page.indexOf("Browse articles") < page.indexOf('class="journal-list"'));
   assert.ok(!page.includes("Start building"));

@@ -1,4 +1,5 @@
 import { mountComments } from "./comments";
+import { sitePath } from "../lib/urls";
 
 const dialog = document.querySelector<HTMLDialogElement>("[data-roadmap-panel]");
 const board = document.querySelector<HTMLElement>("[data-roadmap]");
@@ -52,7 +53,7 @@ if (dialog && board && typeof dialog.showModal === "function") {
     if (!link || link.target || link.hasAttribute("download")) return;
     const url = new URL(link.href);
     const id = url.searchParams.get("item");
-    if (!id || url.pathname !== "/roadmap.html" || url.origin !== location.origin || !templates.has(id)) return;
+    if (!id || url.pathname !== sitePath("/roadmap.html") || url.origin !== location.origin || !templates.has(id)) return;
     event.preventDefault();
     restoreFocus = link.closest("[data-search-results]") ? document.querySelector<HTMLInputElement>("#site-search-input") : link;
     if (!open(id, url.hash === "#comments-heading")) return;

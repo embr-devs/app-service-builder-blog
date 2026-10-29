@@ -105,7 +105,7 @@ test("published articles use the public comments repo; drafts never render the w
   assert.match(comments.repositoryId, /^R_/);
   assert.match(comments.categoryId, /^DIC_/);
   const article = await readFile(new URL("../src/pages/posts/[slug].astro", import.meta.url), "utf8");
-  assert.match(article, /!post\.data\.draft && <ArticleComments postPath=\{postUrl\(post\.id\)\}/);
+  assert.match(article, /!post\.data\.draft && <ArticleComments postPath=\{postDiscussionKey\(post\.id\)\}/);
   const component = await readFile(new URL("../src/components/ArticleComments.astro", import.meta.url), "utf8");
   assert.match(component, /View discussions on GitHub/);
   assert.match(component, /Anyone can read the comments/);

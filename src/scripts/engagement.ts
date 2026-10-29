@@ -1,3 +1,5 @@
+import { sitePath } from "../lib/urls";
+
 const pending: Array<() => Promise<void>> = [];
 for (const counter of document.querySelectorAll<HTMLElement>("[data-article-engagement]")) {
   if (counter.dataset.enabled !== "true"
@@ -9,7 +11,7 @@ for (const counter of document.querySelectorAll<HTMLElement>("[data-article-enga
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !comments || !reactions || !status) continue;
   const load = async () => {
     const endpoint = counter.dataset.kind === "roadmap" ? "roadmap-engagement" : "engagement";
-    const response = await fetch(`/api/${endpoint}/${slug}`, {
+    const response = await fetch(sitePath(`/api/${endpoint}/${slug}`), {
       signal: AbortSignal.timeout(6_000), credentials: "omit", cache: "no-store",
     });
     if (!response.ok) throw new Error(`Discussion count API returned HTTP ${response.status}.`);

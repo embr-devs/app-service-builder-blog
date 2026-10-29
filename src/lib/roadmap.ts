@@ -1,10 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { sitePath } from "./urls";
 
 export type RoadmapItem = CollectionEntry<"roadmap">;
 export const workflows = ["Backlog", "In progress", "Done"] as const;
 export const availabilities = ["Not yet available", "Private preview", "Public preview", "GA"] as const;
 export const availabilityKey = (value: string) => value.toLowerCase().replaceAll(" ", "-");
-export const roadmapUrl = (id: string) => `/roadmap.html?item=${id}#feature-${id}`;
+export const roadmapUrl = (id: string) => sitePath(`/roadmap.html?item=${id}#feature-${id}`);
 export const roadmapDiscussionKey = (id: string) => `/roadmap/${id}.html`;
 export async function getRoadmap() {
   const items = await getCollection("roadmap");

@@ -1,13 +1,14 @@
 ---
 import type { Author } from "../data/authors";
 import Icon from "./Icon.astro";
+import { sitePath } from "../lib/urls";
 interface Props { author: Author; variant?: "compact" | "full" }
 const { author, variant = "compact" } = Astro.props;
 const size = variant === "full" ? 56 : 34;
 ---
 <div class:list={["author-byline", `author-byline-${variant}`]}>
   {author.photo
-    ? <img class="author-avatar author-photo" src={author.photo} width={size} height={size} alt="" />
+    ? <img class="author-avatar author-photo" src={sitePath(author.photo)} width={size} height={size} alt="" />
     : <span class="author-avatar" aria-hidden="true">{author.initials}</span>}
   <div class="author-details">
     <span class="author-name">{author.name}</span>

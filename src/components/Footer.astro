@@ -1,22 +1,23 @@
 ---
 import { site, footerLinks, productLink } from "../config/site";
+import { sitePath } from "../lib/urls";
 const copyrightYear = new Date().getUTCFullYear();
 ---
 <footer class="site-footer">
   <div class="footer-main">
-    <a class="footer-brand" href="/">
-      <img src="/assets/brand/app-service-builder.svg" alt="" width="25" height="25" />
+    <a class="footer-brand" href={sitePath("/")}>
+      <img src={sitePath("/assets/brand/app-service-builder.svg")} alt="" width="25" height="25" />
       <span>{site.name}</span>
     </a>
     <p>Good ideas are better when they're shared.</p>
     <div class="footer-actions">
       {productLink.status === "ready" && <a class="footer-archive footer-product" href={productLink.href}>Start building<span aria-hidden="true">&nearr;</span></a>}
-      <a class="footer-archive" href="/posts.html">Read the articles <span aria-hidden="true">&rarr;</span></a>
+      <a class="footer-archive" href={sitePath("/posts.html")}>Read the articles <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
   <div class="footer-bottom">
     <div class="footer-microsoft">
-      <img src="/assets/brand/microsoft.png" alt="Microsoft" width="108" height="23" />
+      <img src={sitePath("/assets/brand/microsoft.png")} alt="Microsoft" width="108" height="23" />
       <div>
         <p>&copy; {copyrightYear} Microsoft</p>
       </div>

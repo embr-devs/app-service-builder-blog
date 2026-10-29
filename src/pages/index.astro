@@ -8,6 +8,7 @@ import ArticleViews from "../components/ArticleViews.astro";
 import ArticleEngagement from "../components/ArticleEngagement.astro";
 import { getPosts, getAuthor, getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
+import { sitePath } from "../lib/urls";
 import "../styles/home.css";
 
 const posts = await getPosts();
@@ -27,7 +28,7 @@ const demo = posts.some((post) => post.data.demo);
       <section class:list={["journal-feature", { "journal-feature-text": !featured.data.image }]} aria-labelledby="featured-heading">
         {featured.data.image && (
           <a class="journal-feature-art" href={postUrl(featured.id)} tabindex="-1" aria-hidden="true">
-            <img src={`/assets/illustrations/${featured.data.image}.svg`} alt="" width="960" height="680" fetchpriority="high" />
+            <img src={sitePath(`/assets/illustrations/${featured.data.image}.svg`)} alt="" width="960" height="680" fetchpriority="high" />
           </a>
         )}
         <div class="journal-feature-content">
@@ -48,7 +49,7 @@ const demo = posts.some((post) => post.data.demo);
     <section class="journal-latest" aria-labelledby="latest-heading">
       <div class="journal-latest-heading">
         <h2 id="latest-heading">Latest articles</h2>
-        <a class="text-link journal-browse" href="/posts.html">Browse articles <Icon name="arrow-right" size={18} /></a>
+        <a class="text-link journal-browse" href={sitePath("/posts.html")}>Browse articles <Icon name="arrow-right" size={18} /></a>
       </div>
       {recent.length > 0
         ? <div class="journal-list">{recent.slice(0, 4).map((post) => <PostCard post={post} variant="row" showViews />)}</div>

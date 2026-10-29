@@ -1,8 +1,9 @@
 ---
+import { sitePath } from "../lib/urls";
 interface Props { view: "all" | "completed" }
 const { view } = Astro.props;
 ---
 <nav class="roadmap-views" aria-label="Roadmap views">
-  <a href="/roadmap.html" aria-current={view === "all" ? "page" : undefined}>All items</a>
-  <a href="/roadmap/completed.html" aria-current={view === "completed" ? "page" : undefined}>Completed work</a>
+  <a href={sitePath("/roadmap.html")} aria-current={view === "all" ? "page" : undefined}>All items</a>
+  <a href={sitePath("/roadmap/completed.html")} aria-current={view === "completed" ? "page" : undefined}>Completed work</a>
 </nav>

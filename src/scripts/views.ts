@@ -1,3 +1,5 @@
+import { sitePath } from "../lib/urls";
+
 for (const counter of document.querySelectorAll<HTMLElement>("[data-article-views]")) {
   if (counter.dataset.enabled !== "true"
     || ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname)) continue;
@@ -23,7 +25,7 @@ for (const counter of document.querySelectorAll<HTMLElement>("[data-article-view
           session = null;
         }
       }
-      const url = `/api/views/${slug}`;
+      const url = sitePath(`/api/views/${slug}`);
       const response = await fetch(url, {
         method: session ? "POST" : "GET",
         headers: session ? { "Content-Type": "application/json" } : {},

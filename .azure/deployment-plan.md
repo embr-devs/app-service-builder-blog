@@ -1,5 +1,236 @@
 # Builder deployment plan
 
+## October 28 system-assigned identity migration
+
+Status: Validated; approved live migration pending execution.
+
+The user approved proceeding with managed identity after the production rollout
+confirmation in coreai/embr#1505. Prepare a system-assigned identity migration for
+the existing Builder blog and retained PostgreSQL server. Preserve the current
+data, narrow database privileges, verified TLS, resource locks, firewall settings,
+and pending optional `/blog/` source changes. Do not treat the stale customer
+guide as a rollout blocker.
+
+### Scope and execution gates
+
+- Inspect the current Builder identity, PostgreSQL authentication, supported
+  runtime credential endpoint, and deployment workflow using read-only checks.
+- Finalize the authentication change and safe validation/cutover sequence before
+  making live identity, database permission, or runtime changes.
+- Keep Key Vault, networking changes, public-path activation, and unrelated
+  infrastructure out of scope. The user explicitly approved the full live
+  migration, including commit, push and deployment of the pending blog-path
+  preparation with root defaults retained.
+
+### Proposed migration
+
+- Reuse subscription Private Test Sub APP SERVICE BUILDER (JORDANSELIG),
+  `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`, tenant
+  `72f988bf-86f1-41af-91ab-2d7cd011db47`, resource group
+  `rg-azure-app-service-builder-blog`, and both existing West US 2 resources:
+  Builder app `app-service-builder-blog` and PostgreSQL
+  `asb-blog-pg-3e993fae`. Use explicit subscription arguments; the shared CLI
+  currently defaults to a different subscription.
+- Read-only inspection confirmed Builder identity `None`, PostgreSQL Entra
+  authentication `Disabled`, password authentication `Enabled`, and both
+  resources healthy. Do not replace either resource or alter network/locks.
+- Add explicit database authentication modes. Preserve the current password
+  mode for local tests and staged rollout; managed-identity mode uses only a
+  system-assigned `ManagedIdentityCredential`, requests the PostgreSQL scope,
+  and obtains a valid token for each new physical database connection. Preserve
+  bounded timeouts, verified TLS, and all existing SQL/data operations. Identity
+  failures must not fall back to passwords or developer credentials.
+- Add authentication/renewal/failure tests, native package checks, and update
+  the blog documentation. The pending `/blog/` work stays default-root; do not
+  activate the Front Door route or change the public origin.
+- For an approved live rollout, enable system-assigned identity using the native
+  Builder ARM identity operation and reconcile its retained-artifact redeploy.
+  Enable PostgreSQL Entra authentication alongside existing password auth,
+  configure the signed-in user as this server's Entra administrator (explicitly
+  approved by the user), and map the app principal to
+  a restricted database login with the current runtime privileges. No app
+  administrator role and no subscription-wide app grants.
+- Publish source only if commit/push is explicitly authorized, including the
+  already pending backward-compatible blog-path work. Keep auto-deployment
+  controlled during configuration changes. Deploy the new code initially in
+  password mode, then switch to managed identity and verify actual database
+  health/read/write permissions and renewed physical connections.
+- Remove the Builder database password only after successful live acceptance;
+  retain a clearly bounded rollback path until then. Do not disable server-wide
+  password authentication or revoke unrelated access as an implicit cleanup.
+- Before any deployment, run azure-validate and record exact proof; deployment
+  execution goes through azure-deploy. Source-only preparation stops before all
+  Azure, commit, push, and deployment mutations.
+
+### All validation checks pass
+
+- [x] Azure CLI authentication and explicit target subscription/resource checks.
+- [x] Existing `builder.yaml` build, API staging and root/prefix output checks.
+- [x] Authentication failure/refresh tests and existing regression suites.
+- [x] Static privilege review: app maps to the existing restricted SQL role;
+  no Azure IAM data-plane assignment is required for PostgreSQL.
+- [x] Scoped ARM permissions include the required update actions; inherited
+  policy assignment enumeration returned no assignments at the target scope.
+- [x] Baseline counts, public vote totals, active version, variable names,
+  authentication modes, firewall rules and locks captured without secrets.
+- [x] Bicep/template what-if, Docker build and new-resource quota checks are
+  not applicable: native Builder deployment modifies only existing resources.
+
+### Section 7: Validation proof
+
+Source checks performed October 29, 2026 UTC:
+
+- `npm run check`: zero errors, warnings or hints.
+- `npm test`: 74 passing; `npm --prefix api test`: 16 passing, two isolated
+  PostgreSQL integration tests skipped because no local database was supplied.
+- The identity tests cover explicit modes, no credential fallback, malformed
+  and near-expiry tokens, and actual SDK system-identity selection and expired
+  token refresh against an isolated loopback identity endpoint.
+- `npm --prefix api audit --omit=dev`: zero vulnerabilities. The API pins
+  `@azure/identity@4.13.0` and overrides only MSAL's `uuid` to `11.1.1`;
+  actual SDK token acquisition/refresh is covered by the identity test.
+- Root and `/blog/` builds and `verify:output` each passed: 16 pages and 667
+  local references. Root remains the deployment configuration.
+- A fresh native API package includes the SDK and loads its identity adapter
+  without requesting a real token or connecting to a database. It contains
+  five published articles and 27 roadmap IDs.
+- `git diff --check`: passed.
+- No new compute/database resources or quota allocations are needed. No IaC,
+  provider registration, network, lock or Front Door changes are proposed.
+- Live preflight still confirms system identity `None`, the original active
+  version and source, and the original root-hosted URL. Live permissions and
+  identity deployment must be reconciled before database/runtime cutover.
+- Read-only ARM effective permissions returned `actions: ["*"]` with no
+  exclusions at the resource group. `az policy assignment list` with inherited
+  scope matching returned no assignments. The baseline uses verified TLS;
+  the migration helper uses system `curl` trust because the standalone Python
+  installation lacks its local CA bundle, without disabling verification.
+
+### Live setup before source publication
+
+- Auto-deployment is temporarily held off for the controlled rollout.
+- Builder reports system-assigned identity enabled in the expected tenant.
+  The deployed region committed this identity save synchronously, with no
+  linked redeployment returned or observed. Verify runtime identity through
+  the upcoming source deployment rather than claiming the old runtime changed.
+- PostgreSQL Entra authentication is enabled alongside passwords, and the
+  explicitly approved signed-in user is configured as this server's Entra
+  administrator. Both server operations completed successfully.
+- `blog_counter_mi` maps to the app principal and inherits `blog_counter`.
+  Live SQL verification confirms LOGIN, connection limit 12, no superuser,
+  database-create, role-create, replication or `azure_pg_admin` membership.
+- No firewall or resource-lock changes were needed. Public database health
+  still succeeds in the original password configuration.
+- Remote main advanced with release notes while preparation was in progress.
+  The user explicitly approved integrating that commit, extending path
+  compatibility to the new pages, and continuing this migration.
+
+## October 28 optional blog-path preparation
+
+Status: Validated (source preparation only; not deployed).
+
+The user approved backward-compatible source changes on October 28. The recipe
+is the existing native Builder static/API package, not azd, Bicep, Terraform, or a
+new infrastructure deployment. Keep the existing `builder.yaml` unchanged.
+
+Prepare configurable hosting under `/blog/` without changing the currently
+deployed root configuration. Coordinate the separate coreai/embr Front Door
+changes in a child session. No deployment, runtime variable changes, Git commits,
+or pushes are included in this preparation request. Preserve discussion keys,
+database behavior, and existing root-hosted navigation.
+
+### Approved implementation
+
+- Add optional `BLOG_BASE_PATH`, default `/`, shared by Astro configuration,
+  internal URL helpers, packaging verification, and frontend asset/API requests.
+  Keep `SITE_URL` an origin so API Origin validation stays compatible.
+- Use Astro's base for built bundles and explicitly prefix public-file assets,
+  navigation, content links, search results, and browser fetches.
+- Keep original unprefixed article/roadmap discussion keys independent of public
+  URLs so existing GitHub threads and engagement counts survive cutover.
+- Keep Builder's manifest mounts and backend endpoints at `/` and `/api`.
+  Front Door will strip `/blog` upstream; the browser retains the public prefix.
+  Preserve the provider's root health check. Do not trust forwarded headers for
+  browser Origin authorization.
+- Ensure staging/verification understands public prefixes while the physical
+  artifact retains its existing root layout.
+- Document root defaults and the future coordinated path/origin switch without
+  changing current Azure variables or the live deployment.
+
+### All validation checks pass
+
+Run URL/config tests, existing frontend/API regressions, Astro checks, and builds
+at both root and `/blog/`. Verify generated HTML, search, bundle/assets, packaging,
+canonical/social URLs, and stable discussion identities. Exercise a local
+path-stripping proxy with isolated backend behavior to check prefixed API paths
+and origin handling without production writes. No Azure resource changes,
+provisioning, or deployment occur during this preparation.
+
+- [x] Validate base-path normalization, public URL shapes and stable discussion
+  keys, Markdown/MDX transformations, search containment and prefixed fetches.
+- [x] Run Astro type checks and frontend/API regressions without live databases.
+- [x] Build and verify both root and `/blog/` output, including metadata/forms.
+- [x] Stage both native Builder packages; compare published article/roadmap IDs.
+- [x] Exercise the real API through a local path-stripping proxy with fake
+  stores; verify queries, methods, bodies, Origin rejection and root health.
+- [x] Exercise the prefixed site in installed Edge with an isolated in-memory
+  API, including search, article counts, roadmap dialogs and voting.
+- [x] Exercise the real Astro development voting proxy under `/blog/`.
+- [x] Static role verification: not applicable. This source preparation creates
+  no identities, role assignments, Azure resources, or database changes.
+- [x] Azure CLI authentication, template validation/what-if and Azure Policy
+  checks: not applicable to this source-only package change. Live preflight and
+  edge verification remain required for a separately authorized cutover.
+
+### Section 7: Validation proof
+
+Source validation performed October 29, 2026 UTC (October 28 local):
+
+- `npm run check`: no errors, warnings, or hints. Astro emits a non-fatal
+  deprecation notice for its supported `markdown.rehypePlugins` configuration;
+  no dependency upgrade was introduced for this path-only preparation.
+- `npm test`: 74 passing frontend/content/configuration tests.
+- `npm --prefix api test`: 12 passing, two isolated PostgreSQL integration tests
+  skipped because no local test database was configured. No hosted database
+  credentials or writes were used.
+- `SITE_URL=https://builder.appservice.azure.com BLOG_BASE_PATH=/blog/ npm run
+  build` and `BLOG_BASE_PATH=/blog/ npm run verify:output`: 16 pages, 667 local
+  references, correct public metadata/search URLs, no drafts.
+- Default-root build with the current Builder HTTPS origin and no
+  `BLOG_BASE_PATH`, followed by `npm run verify:output`: the same 16 pages and
+  667 local references; existing root behavior remains the default.
+- `node scripts/stage-api.mjs` with separate fresh `DESTINATION_DIR` values and
+  the matching base: root/prefixed packages retain the same physical layout,
+  five published article IDs and 27 roadmap IDs. Both manifests are identical.
+- Temporary Markdown and MDX probes were built through Astro, proving rendered
+  Markdown links/images and literal JSX URLs use `/blog/`. Probes were removed
+  and the standard root output rebuilt afterward.
+- `api/tests/base-path.test.mjs` runs a real loopback proxy and the actual API
+  with in-memory stores. It verifies query preservation, read/write semantics,
+  strict public Origin checks (including rejection despite spoofed forwarded
+  headers), and the unchanged `/api/health` endpoint.
+- Installed Microsoft Edge through an isolated loopback path-stripping fixture:
+  exact `/blog` returned 200 without redirect; search opened a prefixed article,
+  canonical and stable comment term were correct, counts loaded, active and
+  completed roadmap dialogs opened, prefixed feature votes saved/restored, and
+  an out-of-base search entry was rejected with visible retry. No local asset or
+  API response failures or page exceptions in the normal flow. Giscus network
+  loads were blocked to avoid contacting real discussions; discussion identities
+  were inspected in the generated DOM.
+- The actual Astro dev server forwarded `/blog/api/feature-votes?issues=4,5` to
+  `/api/feature-votes?issues=4,5` on an isolated loopback fixture. Astro removes
+  its base before Vite proxy matching, so the existing unprefixed proxy key is
+  deliberately retained. All owned fixture/dev servers were stopped.
+- `git diff --check`: passed.
+
+The coordinated `coreai/embr` session completed its source changes separately:
+dedicated Front Door blog origin/group/route, `originPath: "/"`, exact `/blog`
+and `/blog/*`, verified backend TLS/Host, `/api/health` probe, no blog caching,
+and explicit disabled route/origin in both rings. That session reported Bicep
+compilation and 30 artifact tests passing. Full gomplate rendering and live
+Front Door execution were not performed. No commits, pushes, deployments,
+runtime settings, DNS, permissions, or live portal routes changed.
+
 ## October 28 production-environment migration
 
 Status: Deployed and verified.

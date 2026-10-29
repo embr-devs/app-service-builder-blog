@@ -120,7 +120,7 @@ test("completion sorting depends on completion dates and stable IDs, not edits o
   const source = (await read("src/lib/roadmap.ts")).replace("import.meta", "({env:{}})");
   const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const exports = {};
-  runInNewContext(compiled, { exports, require: () => ({ getCollection: async () => [] }) });
+  runInNewContext(compiled, { exports, require: () => ({ getCollection: async () => [], sitePath: path => path }) });
   assert.equal(exports.roadmapUrl("custom-domains"), "/roadmap.html?item=custom-domains#feature-custom-domains");
   assert.equal(exports.roadmapDiscussionKey("custom-domains"), "/roadmap/custom-domains.html");
   const make = (id, completedDate, workflow = "Done") => ({ id, data: { completedDate, workflow, availability: "Private preview" } });
@@ -209,8 +209,8 @@ test("completed work has a dedicated list with filter and feature-panel contract
 test("roadmap and completed work have explicit two-way view navigation", async () => {
   const views = await read("src/components/RoadmapViews.astro");
   assert.match(views, /<nav class="roadmap-views" aria-label="Roadmap views"/);
-  assert.match(views, /href="\/roadmap\.html" aria-current=\{view === "all" \? "page" : undefined\}>All items/);
-  assert.match(views, /href="\/roadmap\/completed\.html" aria-current=\{view === "completed" \? "page" : undefined\}>Completed work/);
+  assert.match(views, /href=\{sitePath\("\/roadmap\.html"\)\} aria-current=\{view === "all" \? "page" : undefined\}>All items/);
+  assert.match(views, /href=\{sitePath\("\/roadmap\/completed\.html"\)\} aria-current=\{view === "completed" \? "page" : undefined\}>Completed work/);
   const board = await read("src/pages/roadmap.astro");
   const history = await read("src/pages/roadmap/completed.astro");
   assert.match(board, /<RoadmapViews view="all"/);

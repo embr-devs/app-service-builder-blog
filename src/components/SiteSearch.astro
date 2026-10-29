@@ -1,8 +1,9 @@
 ---
 import Icon from "./Icon.astro";
+import { sitePath } from "../lib/urls";
 ---
 <div class="header-search" data-header-search>
-  <form action="/posts.html" method="get" role="search" aria-label="Search articles and roadmap" data-search-form>
+  <form action={sitePath("/posts.html")} method="get" role="search" aria-label="Search articles and roadmap" data-search-form>
     <label class="search-trigger" for="site-search-input">
       <Icon name="search" size={18} />
       <span class="sr-only">Search articles and roadmap items</span>

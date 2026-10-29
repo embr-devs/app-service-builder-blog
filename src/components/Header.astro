@@ -3,7 +3,8 @@ import { site, productLink } from "../config/site";
 import ResourceMenu from "./ResourceMenu.astro";
 import Icon from "./Icon.astro";
 import SiteSearch from "./SiteSearch.astro";
-const path = Astro.url.pathname;
+import { sitePath, siteRelativePath } from "../lib/urls";
+const path = siteRelativePath(Astro.url.pathname) ?? Astro.url.pathname;
 const articleActive = path === "/posts.html" || path.startsWith("/posts/");
 const topicActive = path === "/topics.html" || path.startsWith("/topics/");
 const roadmapActive = path === "/roadmap.html" || path.startsWith("/roadmap/");
@@ -12,15 +13,15 @@ const requestsActive = path === "/feature-requests.html";
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a href="/" class="brand" aria-label={`${site.title} home`}>
-      <img src="/assets/brand/app-service-builder.svg" width="32" height="32" alt="" />
+    <a href={sitePath("/")} class="brand" aria-label={`${site.title} home`}>
+      <img src={sitePath("/assets/brand/app-service-builder.svg")} width="32" height="32" alt="" />
       <span class="brand-name">App Service Builder<span class="brand-section">Blog</span></span>
     </a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="/posts.html" class:list={[{ active: articleActive }]} aria-current={articleActive ? "page" : undefined}>Articles</a>
-      <a href="/topics.html" class:list={[{ active: topicActive }]} aria-current={topicActive ? "page" : undefined}>Topics</a>
-      <a href="/roadmap.html" class:list={[{ active: roadmapActive }]} aria-current={roadmapActive ? "page" : undefined}>Roadmap</a>
-      <a href="/feature-requests.html" class:list={[{ active: requestsActive }]} aria-current={requestsActive ? "page" : undefined}>Requests</a>
+      <a href={sitePath("/posts.html")} class:list={[{ active: articleActive }]} aria-current={articleActive ? "page" : undefined}>Articles</a>
+      <a href={sitePath("/topics.html")} class:list={[{ active: topicActive }]} aria-current={topicActive ? "page" : undefined}>Topics</a>
+      <a href={sitePath("/roadmap.html")} class:list={[{ active: roadmapActive }]} aria-current={roadmapActive ? "page" : undefined}>Roadmap</a>
+      <a href={sitePath("/feature-requests.html")} class:list={[{ active: requestsActive }]} aria-current={requestsActive ? "page" : undefined}>Requests</a>
       <ResourceMenu />
     </nav>
     <div class="header-product">
@@ -39,10 +40,10 @@ const requestsActive = path === "/feature-requests.html";
       <details class="mobile-navigation" data-menu>
       <summary aria-label="Open navigation"><Icon name="menu" size={23} /></summary>
       <nav class="mobile-panel" aria-label="Mobile navigation">
-        <a href="/posts.html" aria-current={articleActive ? "page" : undefined}>Articles<Icon name="arrow-right" size={18} /></a>
-        <a href="/topics.html" aria-current={topicActive ? "page" : undefined}>Topics<Icon name="arrow-right" size={18} /></a>
-        <a href="/roadmap.html" aria-current={roadmapActive ? "page" : undefined}>Roadmap<Icon name="arrow-right" size={18} /></a>
-        <a href="/feature-requests.html" aria-current={requestsActive ? "page" : undefined}>Feature requests<Icon name="arrow-right" size={18} /></a>
+        <a href={sitePath("/posts.html")} aria-current={articleActive ? "page" : undefined}>Articles<Icon name="arrow-right" size={18} /></a>
+        <a href={sitePath("/topics.html")} aria-current={topicActive ? "page" : undefined}>Topics<Icon name="arrow-right" size={18} /></a>
+        <a href={sitePath("/roadmap.html")} aria-current={roadmapActive ? "page" : undefined}>Roadmap<Icon name="arrow-right" size={18} /></a>
+        <a href={sitePath("/feature-requests.html")} aria-current={requestsActive ? "page" : undefined}>Feature requests<Icon name="arrow-right" size={18} /></a>
         <ResourceMenu />
         {productLink.status === "ready"
           ? <a class="mobile-product" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={18} /></a>

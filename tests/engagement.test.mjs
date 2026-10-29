@@ -3,13 +3,14 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { withBasePath } from "../src/lib/base-path.mjs";
 
 const source = await readFile(new URL("../src/scripts/engagement.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
 }).outputText;
 
-async function run({ hostname = "blog.example", enabled = true, ok = true, kind = "article", response = { comments: 1, reactions: 3 } } = {}) {
+async function run({ hostname = "blog.example", enabled = true, ok = true, kind = "article", response = { comments: 1, reactions: 3 }, base = "/" } = {}) {
   const calls = [];
   const warnings = [];
   const counters = ["first", "second", "third"].map(slug => {
@@ -20,6 +21,7 @@ async function run({ hostname = "blog.example", enabled = true, ok = true, kind 
   let active = 0;
   let maxActive = 0;
   runInNewContext(compiled, {
+    exports: {}, require: () => ({ sitePath: path => withBasePath(path, base) }),
     document: { querySelectorAll: () => counters }, location: { hostname }, AbortSignal,
     fetch: async (...args) => {
       calls.push(args);
@@ -33,6 +35,14 @@ async function run({ hostname = "blog.example", enabled = true, ok = true, kind 
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
   return { calls, warnings, counters, maxActive };
 }
+
+test("prefixed article and roadmap engagement remain read-only", async () => {
+  for (const kind of ["article", "roadmap"]) {
+    const fixture = await run({ base: "/blog/", kind });
+    const endpoint = kind === "roadmap" ? "roadmap-engagement" : "engagement";
+    assert.ok(fixture.calls.every(call => call[0].startsWith(`/blog/api/${endpoint}/`) && call[1].body === undefined));
+  }
+});
 
 test("roadmap counts use their own read-only endpoint and the same bounded queue", async () => {
   const fixture = await run({ kind: "roadmap" });

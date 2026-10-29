@@ -1,3 +1,5 @@
+import { sitePath } from "./urls.ts";
+
 const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validateSlug(slug: string): string {
@@ -7,11 +9,13 @@ export function validateSlug(slug: string): string {
   return slug;
 }
 
-export const postUrl = (slug: string): string =>
+export const postDiscussionKey = (slug: string): string =>
   `/posts/${validateSlug(slug)}.html`;
 
+export const postUrl = (slug: string): string => sitePath(postDiscussionKey(slug));
+
 export const topicUrl = (slug: string): string =>
-  `/topics/${validateSlug(slug)}.html`;
+  sitePath(`/topics/${validateSlug(slug)}.html`);
 
 export function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en", {
