@@ -124,6 +124,10 @@ Source checks performed October 29, 2026 UTC:
 - Remote main advanced with release notes while preparation was in progress.
   The user explicitly approved integrating that commit, extending path
   compatibility to the new pages, and continuing this migration.
+- Integrated release-note routes, internal Resources navigation and output
+  verification with the shared base-path helpers. Post-integration
+  `npm run check` and all 78 frontend tests pass. Root and `/blog/` output
+  verification each now covers 18 pages and 747 local references.
 
 ## October 28 optional blog-path preparation
 

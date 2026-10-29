@@ -12,7 +12,7 @@ type ResourceLink =
       label: string;
       description: string;
       status: "ready";
-      href: `https://${string}`;
+      href: `https://${string}` | `/${string}`;
     };
 
 export const resources: readonly ResourceLink[] = [
@@ -34,7 +34,8 @@ export const resources: readonly ResourceLink[] = [
     id: "release-notes",
     label: "Release notes",
     description: "What's new and what's changed.",
-    status: "pending",
+    status: "ready",
+    href: "/release-notes.html",
   },
 ];
 

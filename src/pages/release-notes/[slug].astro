@@ -1,0 +1,26 @@
+---
+import { render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getReleaseNotes, type ReleaseNote } from "../../lib/release-notes";
+import { formatDate } from "../../lib/format";
+import { sitePath } from "../../lib/urls";
+import "../../styles/release-notes.css";
+
+export async function getStaticPaths() {
+  return (await getReleaseNotes()).map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+interface Props { note: ReleaseNote }
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+<SiteLayout title={note.data.title} description={note.data.summary} demo={false}>
+  <main id="main" class="page-shell release-notes-page">
+    <a class="back-link" href={sitePath("/release-notes.html")}>All release notes</a>
+    <header class="release-notes-heading">
+      <h1>{note.data.title}</h1>
+      <p>{note.data.summary}</p>
+      <p class="release-notes-meta">Coverage: <time datetime={note.data.periodStart}>{formatDate(new Date(note.data.periodStart))}</time> to <time datetime={note.data.date}>{formatDate(new Date(note.data.date))}</time><span>{note.data.availability}</span></p>
+    </header>
+    <article class="prose"><Content /></article>
+  </main>
+</SiteLayout>

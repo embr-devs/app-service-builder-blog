@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve, relative, sep, isAbsolute } from "node:path";
-import { normalizeBasePath, withoutBasePath } from "../src/lib/base-path.mjs";
+import { normalizeBasePath, withBasePath, withoutBasePath } from "../src/lib/base-path.mjs";
 
 const root = resolve(process.argv[2] ?? "dist");
 const base = normalizeBasePath(process.env.BLOG_BASE_PATH);
@@ -21,6 +21,38 @@ const htmlFiles = files.filter((file) => file.endsWith(".html"));
 assert.ok(htmlFiles.length > 0, "The output must contain generated HTML pages.");
 assert.ok(files.includes(resolve(root, "index.html")), "The homepage is missing.");
 assert.ok(!files.includes(resolve(root, "posts/unpublished-example.html")), "A draft article was published.");
+
+const releaseIndex = await readFile(resolve(root, "release-notes.html"), "utf8");
+const releaseSlug = "2026-10-28-zip-deployment-and-portal-updates";
+const releasePath = `/release-notes/${releaseSlug}.html`;
+assert.ok(releaseIndex.includes(`href="${withBasePath(releasePath, base)}"`), "Release index must link to this week's release note.");
+const releaseHtml = await readFile(resolve(root, `.${releasePath}`), "utf8");
+for (const html of [releaseIndex, releaseHtml]) {
+  assert.doesNotMatch(html, /noindex|msft\.ghe\.com|coreai\/embr|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b/,
+    "Release output must not contain demo metadata or private deployment evidence.");
+  assert.match(html, /Private preview|Private Preview/, "Release output must retain actual availability.");
+  const releaseLink = `href="${withBasePath("/release-notes.html", base)}"`;
+  assert.ok(html.includes(releaseLink), "Resources must expose the release section.");
+  for (const [anchor] of html.matchAll(/<a\b[^>]*>/g)) {
+    if (anchor.includes(releaseLink)) assert.doesNotMatch(anchor, /target="_blank"/,
+      "Internal resource navigation must stay in the same tab.");
+  }
+  const visibleText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(visibleText, /\bdraft\b|awaiting approval|not published|unpublished|pull request/i,
+    "Public release notes must not show editorial process banners.");
+}
+assert.match(releaseHtml, /development and test/);
+assert.match(releaseHtml, /not an announcement of/);
+assert.match(releaseHtml, /ZIP source deployment is not available through the Portal/);
+assert.match(releaseHtml, /compatible Builder CLI/);
+assert.match(releaseHtml, /Danger zone/);
+assert.match(releaseHtml, /pending until cleanup succeeds/);
+assert.doesNotMatch(releaseHtml, /scale.to.zero|HTTP autoscal|deploy-zip-source/);
+for (const path of ["index.html", "posts.html", "topics.html", "search-index.json"]) {
+  assert.ok(!(await readFile(resolve(root, path), "utf8")).includes(releaseSlug),
+    `Release notes leaked into article discovery: ${path}`);
+}
 
 let references = 0;
 for (const file of htmlFiles) {

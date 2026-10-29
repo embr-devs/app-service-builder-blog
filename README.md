@@ -165,6 +165,33 @@ schema access at startup/health; missing migrations do not silently create a
 table or fake working votes. No hosted database migration is performed by a
 static build or packaging command.
 
+## Release notes
+
+Customer-facing updates live separately from blog articles at `/release-notes.html`.
+The Resources menu links to this section; notes do not enter the article feed,
+topics, article search, counters, comments, or published-article API manifest.
+
+Add Markdown files under `src/content/release-notes/` using lowercase,
+hyphen-separated filenames. Each entry generates `/release-notes/<filename>.html`.
+Required frontmatter is `title`, `summary`, `periodStart`, `date` (the coverage
+end date), and `availability` (`Private preview`, `Public preview`, or `GA`).
+Dates must be quoted `YYYY-MM-DD` strings and the coverage end cannot precede
+its start. Entries sort newest coverage end first. `draft` defaults to `true`;
+draft notes have no public route and never appear in the index, including when
+`BLOG_PREVIEW_DRAFTS` is enabled. Set `draft: false` in a reviewed publication PR
+to include the note when that PR is approved and merged, not to schedule it.
+
+Include only verified, customer-relevant changes deployed to the Production
+service ring. Verify actual deployment and enabled configuration separately from
+managed validation/bake completion; an in-progress release pipeline does not by
+itself establish whether code is serving. Production is a service ring, not GA; state actual availability and
+workload restrictions in each note. Do not infer new runtime support, automatic
+updates to existing apps, or required customer actions from image maintenance.
+Keep private source links, consumed artifact/build identifiers, baseline SHAs,
+and deployment evidence in the PR body only, never in content or frontmatter:
+generated public files are not private even if this repository is private.
+Use a PR for team approval; do not directly deploy or publish notes.
+
 ## Write a post
 
 Add a `.md` or `.mdx` file under `src/content/posts/`. Its filename becomes the
