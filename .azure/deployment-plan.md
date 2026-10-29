@@ -2,7 +2,7 @@
 
 ## October 28 system-assigned identity migration
 
-Status: Validated; approved live migration pending execution.
+Status: Deployed and verified.
 
 The user approved proceeding with managed identity after the production rollout
 confirmation in coreai/embr#1505. Prepare a system-assigned identity migration for
@@ -128,6 +128,45 @@ Source checks performed October 29, 2026 UTC:
   verification with the shared base-path helpers. Post-integration
   `npm run check` and all 78 frontend tests pass. Root and `/blog/` output
   verification each now covers 18 pages and 747 local references.
+
+### Completed deployment and live acceptance
+
+Source revision `b0e975408c4286ebad50ebacd268fdc597b9299c` includes the
+identity adapter, optional path support and integrated release notes.
+Native Builder operations were polled to terminal success:
+
+- Password-mode compatibility deployment:
+  `ver_20261029_c97c02f5052d`.
+- Managed-identity deployment, with the old password temporarily retained but
+  unused by the adapter: `ver_20261029_0f2e2fcd711c`.
+- Final deployment with no `PGPASSWORD` in desired or active runtime variables:
+  `ver_20261029_7b2a8473ec39`, deployment
+  `dep_20261029_7b2a8473ec39`.
+
+The final runtime uses `PG_AUTH_MODE=managed-identity` and
+`PGUSER=blog_counter_mi`. Database health and reads succeed without a password.
+Live PostgreSQL activity confirms this login created fresh physical connections
+across both identity deployments. Expired-token refresh was verified with the
+real SDK under a simulated clock, not claimed as a wall-clock production test.
+
+Acceptance preserved all five article totals and exercised actual vote insert,
+idempotent repeat, switch and delete through the public API with a unique
+temporary voter. Cleanup restored the original totals. All 18 public HTML pages
+remain at the existing root-hosted origin with correct metadata. The 30 local
+static HTML/JS/JSON outputs contain no database configuration or identity SDK.
+
+Live SQL checks confirm the intended per-table read/write privileges, no
+unexpected delete/update access, no schema creation or temporary-table
+privileges, and no administrator membership. Azure IAM enumeration at the
+database scope, including inherited assignments, returns none for the app.
+One final read-only SQL inspection required a retry; the retry succeeded and
+the public identity-backed health/acceptance checks succeeded.
+
+Firewall rules, both CanNotDelete locks, PostgreSQL data and server password
+authentication remain unchanged. No Key Vault, networking, quota, or public
+Front Door changes were introduced. The optional `/blog/` route remains inactive.
+Auto-deployment is held only through this documentation-only publication; the
+normal policy is restored to its original `true` setting afterward.
 
 ## October 28 optional blog-path preparation
 

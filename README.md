@@ -373,12 +373,18 @@ for PostgreSQL. This is separate from visitor sign-in and from the optional
 public `/blog/` route. Key Vault is not needed to hold a database password when
 the API uses direct Entra authentication.
 
+The deployed blog now uses `PG_AUTH_MODE=managed-identity` with the restricted
+`blog_counter_mi` login. `PGPASSWORD` is absent from both its desired variables
+and active runtime configuration. PostgreSQL password authentication and the
+existing password login remain available for other authorized access; the API
+does not use them.
+
 Enable the app identity and complete its deployment, enable Entra authentication
 on the existing PostgreSQL server, configure a human/group Entra administrator,
 and map the **app principal object ID** to a non-administrator PostgreSQL role.
 The runtime login inherits only the existing `blog_counter` role's database
-privileges and connection limit. An Azure IAM role alone does not grant SQL
-table access. No database or schema replacement is required.
+privileges and has its own connection limit of 12. An Azure IAM role alone does
+not grant SQL table access. No database or schema replacement is required.
 
 For rollout, keep PostgreSQL password authentication available, first deploy this
 code in password mode, then set `PG_AUTH_MODE=managed-identity` and `PGUSER` to the
@@ -396,6 +402,13 @@ endpoint, including simulated token expiry; they do not contact Azure. The API
 package pins a supported SDK release and a narrow MSAL `uuid` override to avoid
 known dependency advisories; its SDK token-acquisition/refresh test covers that
 combination.
+
+During transition, an explicit rollback sets `PG_AUTH_MODE=password` and
+`PGUSER=blog_counter` with a valid `PGPASSWORD` through authorized Builder
+configuration, then deploys a new version. After password cleanup, changing the
+mode alone is not a rollback: a valid credential must deliberately be restored.
+Retained versions have frozen configuration and may still contain previous
+secret settings; review a version before selecting it for rollback.
 
 App deletion/recreation produces a new system-assigned principal, so its
 database mapping must be recreated deliberately. Identity does not bypass the
