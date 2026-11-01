@@ -572,12 +572,14 @@ route, search index, and API manifest), `provisional` (defaults to true),
 availability before marking an item nonprovisional. Never put private source links,
 customer details, or secrets in this file. The October 31, 2026 refresh preserves
 the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
-All 35 items are nonprovisional: sixteen Done, thirteen In progress, and six
-Backlog. Twenty-one are available in Private preview; fourteen are Not yet
+The November 1, 2026 planning update preserves all 35 existing records and adds
+five confirmed planning items numbered 36-40. All 40 items are nonprovisional:
+sixteen Done, fourteen In progress, and ten Backlog.
+Twenty-one are available in Private preview; nineteen are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
-unchanged items retain their October 12 confirmation.
+unchanged items retain their October 12 or October 31 confirmation.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 
@@ -594,6 +596,17 @@ ZIP source deployment does not complete first-class GitHub Actions integration,
 and inline Portal template forks do not complete no-YAML onboarding. Positive-minimum
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
+
+Azure Policy, Microsoft Defender for Cloud, Application Insights integration,
+and native persistent application storage are Backlog / Not yet available;
+work has not started and their supported scope and design remain to be defined.
+Existing ARM access controls, runtime log export, app-owned external stores,
+replica snapshots, and blob-backed static hosting do not deliver those features.
+Billing is In progress / Not yet available because a billing-model study is
+underway, not because charging has started. Billing model, meters, pricing,
+and transition remain undecided; the existing preview offer is unchanged.
+These five additions have no completion dates, public ETAs, pricing commitments,
+or promised future free or paid terms.
 
 The new Azure CLI, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.
