@@ -112,14 +112,17 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
   }
 }
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${id === "billing" ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
   assert.ok(card.includes('data-availability="Not yet available"'), `Planned integration must remain unavailable: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
+assert.match(board, /Generic required-tag enforcement has been validated for a Builder App scenario; broader service-specific policy coverage remains under qualification/);
+assert.match(board, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
+assert.match(board, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
 assert.match(board, /the existing preview offer remains unchanged/);
 assert.match(board, /not live charging or a completed billing implementation/);
 assert.doesNotMatch(JSON.stringify(searchEntries), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,

@@ -20,7 +20,7 @@ const permanentIds = [
   "http-autoscaling", "runtime-log-export", "portal-templates", "azure-cli-integration",
   "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs",
   "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
-  "native-persistent-storage", "billing",
+  "native-persistent-storage", "billing", "azure-policy-built-ins",
 ];
 const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -33,12 +33,12 @@ const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/guides/source-control/#create-from-a-portal-template",
 ]);
 
-test("all 40 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 40);
-  assert.equal(new Set(items.map(item => item.id)).size, 40);
-  assert.equal(new Set(items.map(item => item.number)).size, 40);
+test("all 41 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 41);
+  assert.equal(new Set(items.map(item => item.id)).size, 41);
+  assert.equal(new Set(items.map(item => item.number)).size, 41);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 40 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 41 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -63,12 +63,12 @@ test("all 40 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.match(item.rationale, /not (?:its |the )?original release date/);
       assert.match(item.rationale, /development and test workloads, not production/);
       assert.ok(item.publicLink);
-    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive", "billing"].includes(item.id)) {
+    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive", "billing", "azure-policy-support"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage"].includes(item.id)) {
+    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
@@ -81,8 +81,8 @@ test("all 40 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [10, 14, 16]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [19, 21, 0, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [10, 15, 16]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [20, 21, 0, 0]);
 });
 
 test("GitHub Actions has confirmed scope, in-progress status, and not-yet-available access", () => {
@@ -196,12 +196,12 @@ test("new planned integrations remain unavailable without public ETAs or investi
 test("governance, diagnostics, storage, and billing additions have confirmed planning states without completion dates", () => {
   const ids = [
     "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
-    "native-persistent-storage", "billing",
+    "native-persistent-storage", "billing", "azure-policy-built-ins",
   ];
   for (const [index, id] of ids.entries()) {
     const item = items.find(item => item.id === id);
     assert.equal(item.number, 36 + index);
-    assert.equal(item.workflow, id === "billing" ? "In progress" : "Backlog");
+    assert.equal(item.workflow, ["azure-policy-support", "billing"].includes(id) ? "In progress" : "Backlog");
     assert.equal(item.availability, "Not yet available");
     assert.equal(item.provisional, false);
     assert.equal(item.completedDate, undefined);
@@ -210,7 +210,7 @@ test("governance, diagnostics, storage, and billing additions have confirmed pla
     assert.match(item.rationale, /confirmed[\s\S]*November 1, 2026/);
     assert.match(item.rationale, /no public delivery date/i);
     assert.match(item.rationale, /release commitment/);
-    if (id !== "billing") assert.match(item.rationale, /Work has not started/);
+    if (!["azure-policy-support", "billing"].includes(id)) assert.match(item.rationale, /Work has not started/);
   }
 });
 
@@ -218,8 +218,16 @@ test("planned integrations retain undecided scope and do not imply existing capa
   const byId = new Map(items.map(item => [item.id, item]));
   const policy = byId.get("azure-policy-support");
   assert.match(policy.description, /Azure Policy[\s\S]*Builder app resources/);
-  assert.match(policy.description, /Supported policies, resource aliases, and policy effects have not been selected/);
-  assert.match(policy.description, /Azure Resource Manager[\s\S]*do not establish Azure Policy support/);
+  assert.match(policy.description, /Generic required-tag enforcement has been validated for a Builder App scenario; broader service-specific policy coverage remains under qualification/);
+  assert.match(policy.description, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
+  assert.match(policy.description, /Supported service-specific policies, resource aliases, policy effects, and configuration still need definition and qualification/);
+  assert.match(policy.description, /built-in policy inventory is tracked separately/);
+  assert.match(policy.rationale, /testing of a narrow generic required-tag scenario, not delivery of broader policy integration or a Builder-specific policy catalog/);
+  const builtIns = byId.get("azure-policy-built-ins");
+  assert.match(builtIns.description, /inventory and catalog of built-in Azure Policy definitions for Builder apps/);
+  assert.match(builtIns.description, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
+  assert.match(builtIns.description, /Validation of an existing generic required-tag policy[\s\S]*does not deliver this catalog/);
+  assert.match(builtIns.description, /separate from broader Azure Policy integration/);
   const defender = byId.get("defender-for-cloud-support");
   assert.match(defender.description, /security posture and protection[\s\S]*Microsoft Defender for Cloud/);
   assert.match(defender.description, /recommendations, assessments, protection capabilities, configuration, and licensing surface have not been decided/);

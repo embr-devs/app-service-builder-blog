@@ -573,9 +573,9 @@ availability before marking an item nonprovisional. Never put private source lin
 customer details, or secrets in this file. The October 31, 2026 refresh preserves
 the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
 The November 1, 2026 planning update preserves all 35 existing records and adds
-five confirmed planning items numbered 36-40. All 40 items are nonprovisional:
-sixteen Done, fourteen In progress, and ten Backlog.
-Twenty-one are available in Private preview; nineteen are Not yet
+six confirmed planning items numbered 36-41. All 41 items are nonprovisional:
+sixteen Done, fifteen In progress, and ten Backlog.
+Twenty-one are available in Private preview; twenty are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -597,15 +597,21 @@ and inline Portal template forks do not complete no-YAML onboarding. Positive-mi
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
 
-Azure Policy, Microsoft Defender for Cloud, Application Insights integration,
-and native persistent application storage are Backlog / Not yet available;
+Azure Policy integration is In progress / Not yet available. Generic required-tag
+enforcement has been validated for a Builder App scenario; broader service-specific
+policy coverage remains under qualification. This is not broad compliance assurance
+or a shipped Builder-specific policy pack. The separate built-in Azure Policy
+inventory/catalog is Backlog / Not yet available; definitions, scenarios, effects,
+aliases, assignability, and documentation still need delivery and qualification.
+Microsoft Defender for Cloud, Application Insights integration, and native
+persistent application storage are also Backlog / Not yet available;
 work has not started and their supported scope and design remain to be defined.
 Existing ARM access controls, runtime log export, app-owned external stores,
 replica snapshots, and blob-backed static hosting do not deliver those features.
 Billing is In progress / Not yet available because a billing-model study is
 underway, not because charging has started. Billing model, meters, pricing,
 and transition remain undecided; the existing preview offer is unchanged.
-These five additions have no completion dates, public ETAs, pricing commitments,
+These six additions have no completion dates, public ETAs, pricing commitments,
 or promised future free or paid terms.
 
 The new Azure CLI, Azure PowerShell, PostgreSQL database-primitive, and Azure
