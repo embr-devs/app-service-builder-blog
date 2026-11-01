@@ -573,9 +573,11 @@ availability before marking an item nonprovisional. Never put private source lin
 customer details, or secrets in this file. The October 31, 2026 refresh preserves
 the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
 The November 1, 2026 planning update preserves all 35 existing records and adds
-six confirmed planning items numbered 36-41. All 41 items are nonprovisional:
-sixteen Done, fifteen In progress, and ten Backlog.
-Twenty-one are available in Private preview; twenty are Not yet
+six confirmed planning items numbered 36-41. The subsequent Azure CLI split
+preserves all existing IDs and numbers and adds native commands as item #42.
+All 42 items are nonprovisional:
+sixteen Done, fifteen In progress, and eleven Backlog.
+Twenty-one are available in Private preview; twenty-one are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -614,7 +616,13 @@ and transition remain undecided; the existing preview offer is unchanged.
 These six additions have no completion dates, public ETAs, pricing commitments,
 or promised future free or paid terms.
 
-The new Azure CLI, Azure PowerShell, PostgreSQL database-primitive, and Azure
+The initial Azure CLI extension retains item #32 (`azure-cli-integration`);
+later native built-in Azure CLI commands have item #42
+(`azure-cli-native-commands`). Both remain Backlog / Not yet available, without
+completion dates or public ETAs. Extension delivery does not complete the native
+commands, and neither item changes the dedicated Builder CLI or PowerShell scope.
+
+The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.
 Generic ARM requests and customer-owned database connections do not establish
 delivery of those integrations; an Activity Logs investigation alone is not

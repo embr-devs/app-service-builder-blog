@@ -20,7 +20,7 @@ const permanentIds = [
   "http-autoscaling", "runtime-log-export", "portal-templates", "azure-cli-integration",
   "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs",
   "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
-  "native-persistent-storage", "billing", "azure-policy-built-ins",
+  "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-native-commands",
 ];
 const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -33,12 +33,12 @@ const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/guides/source-control/#create-from-a-portal-template",
 ]);
 
-test("all 41 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 41);
-  assert.equal(new Set(items.map(item => item.id)).size, 41);
-  assert.equal(new Set(items.map(item => item.number)).size, 41);
+test("all 42 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 42);
+  assert.equal(new Set(items.map(item => item.id)).size, 42);
+  assert.equal(new Set(items.map(item => item.number)).size, 42);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 41 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 42 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -68,7 +68,7 @@ test("all 41 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins"].includes(item.id)) {
+    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
@@ -81,8 +81,8 @@ test("all 41 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [10, 15, 16]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [20, 21, 0, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [11, 15, 16]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [21, 21, 0, 0]);
 });
 
 test("GitHub Actions has confirmed scope, in-progress status, and not-yet-available access", () => {
@@ -177,7 +177,7 @@ test("ZIP delivery and template forking do not promote unfinished workflow or ma
 });
 
 test("new planned integrations remain unavailable without public ETAs or investigation-only completion", () => {
-  for (const id of ["azure-cli-integration", "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs"]) {
+  for (const id of ["azure-cli-integration", "azure-cli-native-commands", "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs"]) {
     const item = items.find(item => item.id === id);
     assert.equal(item.availability, "Not yet available");
     assert.equal(item.completedDate, undefined);
@@ -193,24 +193,46 @@ test("new planned integrations remain unavailable without public ETAs or investi
   assert.match(activity.description, /Investigation is a prerequisite[\s\S]*completion requires working Activity Log support/);
 });
 
-test("Azure CLI integration plans extension-first delivery followed by native commands without changing readiness", () => {
-  const item = items.find(item => item.id === "azure-cli-integration");
-  assert.equal(item.number, 32);
-  assert.equal(item.title, "Manage Builder apps with Azure CLI");
-  assert.match(item.summary, /first as an Azure CLI extension[\s\S]*then migrate to native built-in Azure CLI commands/);
-  assert.match(item.description, /Initial delivery is planned as an Azure CLI extension[\s\S]*followed later by migration into native built-in Azure CLI commands/);
-  assert.match(item.description, /Extension packaging, the command set, authentication experience, supported operations, and native migration details still need definition and qualification/);
-  assert.match(item.description, /integration is not available today/);
-  assert.equal(item.workflow, "Backlog");
-  assert.equal(item.availability, "Not yet available");
-  assert.equal(item.provisional, false);
-  assert.equal(item.completedDate, undefined);
-  assert.equal(item.draft, undefined);
-  assert.equal(item.publicLink, undefined);
-  assert.match(item.rationale, /clarified on November 1, 2026/);
-  assert.match(item.rationale, /planned implementation approach, not an engineering start/);
-  assert.match(item.rationale, /Work has not started/);
-  assert.match(item.rationale, /no public delivery date or release commitment is approved/);
+test("Azure CLI extension and later native commands are tracked separately without changing readiness", () => {
+  const extension = items.find(item => item.id === "azure-cli-integration");
+  const native = items.find(item => item.id === "azure-cli-native-commands");
+  assert.equal(extension.number, 32);
+  assert.equal(extension.title, "Use an Azure CLI extension to manage Builder apps");
+  assert.match(extension.summary, /Azure CLI extension as the initial Azure CLI delivery/);
+  assert.match(extension.description, /Initial delivery is planned as an Azure CLI extension/);
+  assert.match(extension.description, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);
+  assert.match(extension.description, /Extension packaging, the command set, authentication experience, and supported operations still need definition and qualification/);
+  assert.match(extension.description, /Azure CLI extension is not available today/);
+  assert.match(extension.rationale, /clarified and separated[\s\S]*November 1, 2026/);
+  assert.match(extension.rationale, /planned implementation approach, not an engineering start/);
+  assert.equal(native.number, 42);
+  assert.equal(native.title, "Manage Builder apps with native built-in Azure CLI commands");
+  assert.match(native.summary, /native built-in Azure CLI commands as a later step after the initial extension/);
+  assert.match(native.description, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
+  assert.match(native.description, /Command names, supported operations, authentication, and the migration experience still need definition and qualification/);
+  assert.match(native.description, /Native built-in Builder commands are not available today/);
+  assert.match(native.rationale, /confirmed[\s\S]*November 1, 2026/);
+  for (const item of [extension, native]) {
+    assert.equal(item.workflow, "Backlog");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.provisional, false);
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.draft, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.rationale, /not an engineering start/);
+    assert.match(item.rationale, /Work has not started/);
+    assert.match(item.rationale, /no public delivery date or release commitment is approved/);
+  }
+});
+
+test("roadmap documentation reflects separate CLI records and the updated counts", async () => {
+  const readme = await read("README.md");
+  assert.match(readme, /All 42 items are nonprovisional/);
+  assert.match(readme, /sixteen Done, fifteen In progress, and eleven Backlog/);
+  assert.match(readme, /Twenty-one are available in Private preview; twenty-one are Not yet/);
+  assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
+  assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
+  assert.match(readme, /Both remain Backlog \/ Not yet available/);
 });
 
 test("governance, diagnostics, storage, and billing additions have confirmed planning states without completion dates", () => {
@@ -286,7 +308,7 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 10);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 11);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
