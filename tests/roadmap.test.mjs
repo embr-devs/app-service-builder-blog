@@ -193,6 +193,26 @@ test("new planned integrations remain unavailable without public ETAs or investi
   assert.match(activity.description, /Investigation is a prerequisite[\s\S]*completion requires working Activity Log support/);
 });
 
+test("Azure CLI integration plans extension-first delivery followed by native commands without changing readiness", () => {
+  const item = items.find(item => item.id === "azure-cli-integration");
+  assert.equal(item.number, 32);
+  assert.equal(item.title, "Manage Builder apps with Azure CLI");
+  assert.match(item.summary, /first as an Azure CLI extension[\s\S]*then migrate to native built-in Azure CLI commands/);
+  assert.match(item.description, /Initial delivery is planned as an Azure CLI extension[\s\S]*followed later by migration into native built-in Azure CLI commands/);
+  assert.match(item.description, /Extension packaging, the command set, authentication experience, supported operations, and native migration details still need definition and qualification/);
+  assert.match(item.description, /integration is not available today/);
+  assert.equal(item.workflow, "Backlog");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.provisional, false);
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.draft, undefined);
+  assert.equal(item.publicLink, undefined);
+  assert.match(item.rationale, /clarified on November 1, 2026/);
+  assert.match(item.rationale, /planned implementation approach, not an engineering start/);
+  assert.match(item.rationale, /Work has not started/);
+  assert.match(item.rationale, /no public delivery date or release commitment is approved/);
+});
+
 test("governance, diagnostics, storage, and billing additions have confirmed planning states without completion dates", () => {
   const ids = [
     "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
