@@ -10,10 +10,33 @@ const items = JSON.parse(await read("src/content/roadmap.json"));
 const search = ts.transpileModule(await read("src/lib/search.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 const compiled = ts.transpileModule(await read("src/scripts/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 
-test("all 27 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 27);
-  assert.equal(new Set(items.map(item => item.id)).size, 27);
-  assert.equal(new Set(items.map(item => item.number)).size, 27);
+const permanentIds = [
+  "static-site-deployment", "web-app-deployment", "api-deployment", "full-stack-deployment",
+  "github-repositories", "github-actions", "guided-setup", "builder-portal", "command-line",
+  "github-copilot", "azure-resources", "deployment-history", "rollback-recovery", "build-logs",
+  "runtime-logs", "application-metrics", "github-sign-in", "entra-sign-in", "cpu-memory-autoscaling",
+  "scale-to-zero", "custom-domains", "service-connections", "application-secrets", "managed-identity",
+  "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "zip-source-deployment",
+  "http-autoscaling", "runtime-log-export", "portal-templates", "azure-cli-integration",
+  "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs",
+];
+const publicGuides = new Set([
+  "https://builder.appservice.azure.com/docs/resources/feature-status/",
+  "https://builder.appservice.azure.com/docs/guides/managed-identity/",
+  "https://builder.appservice.azure.com/docs/guides/authentication/",
+  "https://builder.appservice.azure.com/docs/guides/scaling/#scale-to-zero",
+  "https://builder.appservice.azure.com/docs/guides/scaling/#http-autoscaling-without-sleeping",
+  "https://builder.appservice.azure.com/docs/guides/runtime-logs-log-analytics/",
+  "https://builder.appservice.azure.com/docs/guides/deploy-zip-source/",
+  "https://builder.appservice.azure.com/docs/guides/source-control/#create-from-a-portal-template",
+]);
+
+test("all 35 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 35);
+  assert.equal(new Set(items.map(item => item.id)).size, 35);
+  assert.equal(new Set(items.map(item => item.number)).size, 35);
+  assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 35 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -30,19 +53,34 @@ test("all 27 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["github-actions", "guided-setup", "runtime-logs", "github-sign-in", "entra-sign-in", "service-connections", "managed-identity", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets"].includes(item.id)) {
+    } else if (["github-sign-in", "entra-sign-in", "managed-identity", "zip-source-deployment", "http-autoscaling", "runtime-log-export", "portal-templates"].includes(item.id)) {
+      assert.equal(item.availability, "Private preview");
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, "2026-10-31");
+      assert.match(item.rationale, /confirmation|confirmed/);
+      assert.match(item.rationale, /not (?:its |the )?original release date/);
+      assert.match(item.rationale, /development and test workloads, not production/);
+      assert.ok(item.publicLink);
+    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
-    } else if (["application-metrics", "custom-domains", "application-secrets"].includes(item.id)) {
+      assert.equal(item.completedDate, undefined);
+    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
+      assert.equal(item.completedDate, undefined);
     } else {
       assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
     }
-    assert.doesNotMatch(JSON.stringify(item), /https?:\/\/|coreai-microsoft|dev\.azure\.com/);
+    const { publicLink, ...copy } = item;
+    if (publicLink) assert.ok(publicGuides.has(publicLink), `Unreviewed public guide: ${publicLink}`);
+    assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
+    assert.doesNotMatch(`${item.description} ${item.rationale}`, /\b(?:December|January|Dec|Jan)\s+\d|\b2026-12-\d{2}\b|\b2027-01-\d{2}\b/);
   }
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [6, 13, 16]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [14, 21, 0, 0]);
 });
 
 test("GitHub Actions has confirmed scope, in-progress status, and not-yet-available access", () => {
@@ -51,6 +89,8 @@ test("GitHub Actions has confirmed scope, in-progress status, and not-yet-availa
   assert.equal(item.availability, "Not yet available");
   assert.equal(item.provisional, false);
   assert.equal(item.completedDate, undefined);
+  assert.match(item.description, /ZIP source deployment[\s\S]*does not complete this GitHub Actions integration/);
+  assert.match(item.description, /Coming soon/);
 });
 
 test("review notices depend on provisional items, not availability or work status", async () => {
@@ -60,17 +100,22 @@ test("review notices depend on provisional items, not availability or work statu
   assert.match(details, /item\.data\.provisional && <aside class="roadmap-review"/);
 });
 
-test("source-aligned scope distinguishes investigations, supported surfaces, and shared authentication work", () => {
+test("source-aligned scope distinguishes unqualified onboarding, supported surfaces, and shared authentication", () => {
   const byId = new Map(items.map(item => [item.id, item]));
   assert.match(byId.get("guided-setup").title, /builder\.yaml/);
-  assert.match(byId.get("guided-setup").description, /investigates/);
+  assert.match(byId.get("guided-setup").description, /under qualification and is not ready for use/);
+  assert.match(byId.get("guided-setup").description, /Current templates and quickstarts still include builder\.yaml/);
   assert.match(byId.get("github-copilot").title, /app canvas/);
   assert.match(byId.get("azure-resources").title, /Azure Resource Manager/);
   assert.match(byId.get("application-secrets").description, /inline\/read-only/);
   for (const id of ["github-sign-in", "entra-sign-in"]) {
-    assert.equal(byId.get(id).workflow, "In progress");
-    assert.equal(byId.get(id).availability, "Not yet available");
+    assert.equal(byId.get(id).workflow, "Done");
+    assert.equal(byId.get(id).availability, "Private preview");
     assert.match(byId.get(id).rationale, /shared built-in application authentication/);
+    assert.match(byId.get(id).description, /managed[\s\S]*your own/i);
+    assert.match(byId.get(id).description, /optional or required/i);
+    assert.match(byId.get(id).description, /visitors[\s\S]*Portal[\s\S]*source authorization/);
+    assert.match(byId.get(id).description, /not (?:qualify )?every/);
   }
   const evaluation = byId.get("key-vault-secrets");
   assert.match(evaluation.title, /^Evaluate /);
@@ -79,6 +124,71 @@ test("source-aligned scope distinguishes investigations, supported surfaces, and
   assert.equal(evaluation.availability, "Not yet available");
   assert.equal(evaluation.provisional, false);
   assert.notEqual(byId.get("enterprise-managed-users").draft, true);
+});
+
+test("app managed identity and runtime log export retain different identity requirements", () => {
+  const identity = items.find(item => item.id === "managed-identity");
+  assert.match(identity.description, /system-assigned identity, user-assigned identities, or both/);
+  assert.match(identity.description, /User-assigned-only app identity is supported; a system-assigned companion is not required/);
+  assert.match(identity.description, /Portal Save and deploy[\s\S]*redeploys[\s\S]*deployment succeeds/);
+  assert.match(identity.description, /AZURE_CLIENT_ID[\s\S]*only when you select it/);
+  assert.match(identity.description, /roles or data permissions[\s\S]*firewall/);
+  const logs = items.find(item => item.id === "runtime-log-export");
+  assert.match(logs.description, /environment enables runtime log export/);
+  assert.match(logs.description, /stdout\/stderr[\s\S]*Log Analytics[\s\S]*Data Collection Endpoint \(DCE\)[\s\S]*Data Collection Rule \(DCR\)/);
+  assert.match(logs.description, /Customers provision[\s\S]*Monitoring Metrics Publisher[\s\S]*on the DCR[\s\S]*verify/);
+  assert.match(logs.description, /requires a system-assigned app identity to remain enabled, even when selecting an attached user-assigned identity/);
+  assert.match(logs.description, /ARM-only, with no Portal form or Builder CLI command/);
+  assert.match(logs.description, /not live Portal log streaming[\s\S]*automatic provisioning/);
+  const live = items.find(item => item.id === "runtime-logs");
+  assert.match(live.description, /live viewing and streaming[\s\S]*not ready for use/);
+  assert.match(live.description, /separate available roadmap item/);
+});
+
+test("HTTP-demand scaling and explicit sleeping keep their independent limits and risks", () => {
+  const http = items.find(item => item.id === "http-autoscaling");
+  assert.match(http.description, /positive minimum[\s\S]*maximum greater/);
+  assert.match(http.description, /independently of CPU and memory targets[\s\S]*does not require scale-to-zero or sleeping/);
+  assert.match(http.description, /service manages[\s\S]*100 requests\/sec[\s\S]*no customer request-rate setting/);
+  assert.match(http.description, /not a traffic quota or capacity guarantee/);
+  const sleep = items.find(item => item.id === "scale-to-zero");
+  assert.match(sleep.description, /image-backed[\s\S]*minimum replica count to zero/);
+  assert.match(sleep.description, /automatically enables the required HTTP activity rule/);
+  assert.match(sleep.description, /five to six minutes[\s\S]*next request waits/);
+  assert.match(sleep.description, /provider-owned and not configurable/);
+  assert.match(sleep.description, /Active requests, streams, and background work can be interrupted/);
+  assert.match(sleep.description, /no in-memory state preservation or shared-storage or persistence guarantee/);
+  assert.match(sleep.description, /Existing defaults remain warm unless you opt in/);
+});
+
+test("ZIP delivery and template forking do not promote unfinished workflow or manifest generation", () => {
+  const zip = items.find(item => item.id === "zip-source-deployment");
+  assert.match(zip.description, /compatible Builder CLI or the API[\s\S]*builder\.yaml at the archive root/);
+  assert.match(zip.description, /Portal ZIP deployment is not available/);
+  assert.match(zip.description, /does not deliver a first-class GitHub Actions integration/);
+  const template = items.find(item => item.id === "portal-templates");
+  assert.match(template.description, /Fork and continue[\s\S]*GitHub fork/);
+  assert.match(template.description, /Templates include builder\.yaml[\s\S]*not no-YAML manifest generation/);
+  for (const id of ["guided-setup", "github-actions"]) {
+    assert.equal(items.find(item => item.id === id).availability, "Not yet available");
+  }
+});
+
+test("new planned integrations remain unavailable without public ETAs or investigation-only completion", () => {
+  for (const id of ["azure-cli-integration", "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs"]) {
+    const item = items.find(item => item.id === id);
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.completedDate, undefined);
+    assert.match(item.rationale, /no public delivery date/i);
+    assert.match(item.rationale, /release commitment/);
+  }
+  assert.match(items.find(item => item.id === "azure-cli-integration").description, /distinct from the dedicated Builder CLI[\s\S]*generic ARM requests/);
+  assert.match(items.find(item => item.id === "azure-powershell-integration").description, /distinct from running Builder CLI commands[\s\S]*generic ARM requests/);
+  assert.match(items.find(item => item.id === "postgres-db-primitive").description, /distinct from app code connecting to a customer-owned PostgreSQL database[\s\S]*does not currently provide a shipped managed-database capability/);
+  const activity = items.find(item => item.id === "azure-activity-logs");
+  assert.equal(activity.workflow, "Backlog");
+  assert.match(activity.description, /control-plane changes[\s\S]*separate from application stdout\/stderr/);
+  assert.match(activity.description, /Investigation is a prerequisite[\s\S]*completion requires working Activity Log support/);
 });
 
 test("roadmap schema reserves history routes, validates dates and requires completion evidence", async () => {
@@ -99,7 +209,7 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 3);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 6);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

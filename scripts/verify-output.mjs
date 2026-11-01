@@ -95,6 +95,27 @@ for (const file of htmlFiles) {
 }
 const searchEntries = JSON.parse(await readFile(resolve(root, "search-index.json"), "utf8"));
 assert.ok(Array.isArray(searchEntries) && searchEntries.length > 0, "Missing published search entries.");
+const roadmap = JSON.parse(await readFile(resolve("src/content/roadmap.json"), "utf8")).filter(item => !item.draft);
+const board = await readFile(resolve(root, "roadmap.html"), "utf8");
+const history = await readFile(resolve(root, "roadmap/completed.html"), "utf8");
+const done = roadmap.filter(item => item.workflow === "Done");
+for (const [html, items] of [[board, roadmap], [history, done]]) {
+  assert.equal([...html.matchAll(/\bdata-roadmap-card(?:\s|>)/g)].length, items.length, "Generated roadmap item count changed.");
+  assert.doesNotMatch(html, /msft\.ghe\.com|coreai-microsoft|dev\.azure\.com|teams\.microsoft|loop\.cloud|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b/,
+    "Public roadmap output must not contain private deployment evidence.");
+  for (const item of items) {
+    assert.ok(html.includes(`data-id="${item.id}"`), `Missing roadmap card: ${item.id}`);
+    assert.ok(html.includes(`data-roadmap-template="${item.id}"`), `Missing roadmap panel: ${item.id}`);
+    assert.ok(html.includes(`id="feature-${item.id}"`), `Missing no-JavaScript feature detail: ${item.id}`);
+    assert.ok(html.includes(`data-term="/roadmap/${item.id}.html"`), `Roadmap discussion identity changed: ${item.id}`);
+    assert.ok(html.includes(`aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
+    if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
+  }
+}
+assert.deepEqual(searchEntries.filter(entry => entry.kind === "Roadmap").map(entry => {
+  const path = withoutBasePath(entry.url, base);
+  return /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.exec(path ?? "")?.[1];
+}).sort(), roadmap.map(item => item.id).sort(), "Search must include every published roadmap ID exactly once.");
 for (const entry of searchEntries) {
   const path = withoutBasePath(entry.url, base);
   assert.ok(path && (entry.kind === "Article"
@@ -103,4 +124,4 @@ for (const entry of searchEntries) {
   `Invalid public search URL: ${entry.url}`);
   assert.ok((await stat(resolve(root, `.${path.split(/[?#]/)[0]}`))).isFile(), `Missing search target: ${entry.url}`);
 }
-console.log(`Verified ${htmlFiles.length} HTML pages, ${references} local references, and draft exclusion in ${root}.`);
+console.log(`Verified ${htmlFiles.length} HTML pages, ${references} local references, ${roadmap.length} roadmap items (${done.length} completed), and draft exclusion in ${root}.`);
