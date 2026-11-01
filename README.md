@@ -570,23 +570,43 @@ and public-safe `rationale`. Optional fields are `draft` (excluded from every pu
 route, search index, and API manifest), `provisional` (defaults to true),
 `completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
 availability before marking an item nonprovisional. Never put private source links,
-customer details, or secrets in this file. All 27 items had their scope, work
-status, and availability reviewed and confirmed on October 12, 2026. They are
-nonprovisional: nine Done, fifteen In progress, and three Backlog. Fourteen are
-available in Private preview; thirteen are Not yet available. Availability does
-not imply completion. The content file is authoritative for each item's state.
+customer details, or secrets in this file. The October 31, 2026 refresh preserves
+the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
+All 35 items are nonprovisional: sixteen Done, thirteen In progress, and six
+Backlog. Twenty-one are available in Private preview; fourteen are Not yet
+available. Private preview is for development and test workloads, not production
+workloads or general availability. Availability does not imply completion.
+The content file is authoritative for each item's state and review date;
+unchanged items retain their October 12 confirmation.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 
-Roadmap copy was checked against the preview priorities, preview requirements,
-and feature-list sources on October 12, 2026. Preserve the source's scope:
-configuration-file onboarding is an investigation, Copilot support refers to the
-app canvas, and Azure resource management refers to ARM rather than Azure portal
-integration. GitHub and Microsoft Entra sign-in describe providers of the same
-in-progress application authentication work. Secret-handling design completion
-is not feature delivery. Key Vault remains an active evaluation, not a promised
-integration; both it and Enterprise Managed Users support were confirmed
-In progress / Not yet available.
+The refreshed scope is aligned with the public
+[feature-status page](https://builder.appservice.azure.com/docs/resources/feature-status/)
+and its linked guides. GitHub and Microsoft Entra visitor sign-in and managed
+identity record the initial supported implementation as Done / Private preview,
+not qualification of every provider, tenant, or destination-service combination.
+User-assigned-only identity works for app code; runtime log export still requires
+a system-assigned app identity, even when an attached user-assigned identity sends
+the logs. Export is environment-enabled, ARM-only, and uses customer-provisioned
+Log Analytics/DCE/DCR resources; live Portal streaming remains unavailable.
+ZIP source deployment does not complete first-class GitHub Actions integration,
+and inline Portal template forks do not complete no-YAML onboarding. Positive-minimum
+HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
+window is provider-owned and whose sleeping can interrupt active work.
+
+The new Azure CLI, Azure PowerShell, PostgreSQL database-primitive, and Azure
+Activity Logs cards describe planned customer features without public ETAs.
+Generic ARM requests and customer-owned database connections do not establish
+delivery of those integrations; an Activity Logs investigation alone is not
+working audit support. Configuration-file onboarding remains under qualification
+and not ready for use. Copilot support still refers to the app canvas, and Azure
+resource management to ARM rather than Azure portal integration.
+Customer runtime metrics, custom domains, first-class service connections,
+managed secrets, pull-request previews, Enterprise Managed Users, and Key Vault
+remain unpromoted. Secret-handling design completion is not feature delivery;
+Key Vault remains an evaluation, not a promised integration. Replica snapshots
+are not announced as delivered while shared-preview qualification is unverified.
 Keep internal source URLs and implementation details out of generated pages.
 Do not add an item merely because its name appears in planning notes when its
 customer-facing scope is undefined.
