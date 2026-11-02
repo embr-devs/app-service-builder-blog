@@ -577,9 +577,11 @@ six confirmed planning items numbered 36-41. The subsequent Azure CLI split
 preserves all existing IDs and numbers and adds native commands as item #42.
 The November 2, 2026 update adds Static Web Apps migration tooling and hosted
 functions as items #43 and #44 without changing existing records.
-All 44 items are nonprovisional:
-sixteen Done, fifteen In progress, and thirteen Backlog.
-Twenty-one are available in Private preview; twenty-three are Not yet
+The environment clarification reuses ephemeral previews as item #25 and adds
+persistent-environment grouping as item #45.
+All 45 items are nonprovisional:
+sixteen Done, fifteen In progress, and fourteen Backlog.
+Twenty-one are available in Private preview; twenty-four are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -636,6 +638,18 @@ experience, not existing HTTP server hosting or manually provisioned external
 Azure Functions. Runtime, hosting/resource model, languages, triggers, bindings,
 routing, scaling, limits, costs, and lifecycle remain unselected. Neither item
 promises feature parity or automatic Functions migration.
+
+Ephemeral pull-request previews retain item #25 (`pull-request-previews`) and
+In progress / Not yet available. They target temporary preview subresources for
+PRs against an existing app's tracked branch, covering create/update/cleanup with
+an intended stable per-preview URL; the broader contract remains under definition
+and qualification. They are prioritized ahead of persistent grouping, without a
+public delivery date. Grouping separate, isolated persistent staging/production
+Builder apps is item #45 (`persistent-environment-grouping`), Backlog / Not yet
+available. Its UI and resource model are undecided; a repository view may suffice
+without a new ARM abstraction. Grouping does not promise deployment slots, managed
+traffic splitting, automatic promotion, A/B routing, or shared state. Environment
+labels do not qualify production workloads. Neither item has a completion date.
 
 The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.

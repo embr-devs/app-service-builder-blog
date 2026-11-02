@@ -21,7 +21,7 @@ const permanentIds = [
   "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs",
   "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
   "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-native-commands",
-  "static-web-apps-migration", "hosted-functions",
+  "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping",
 ];
 const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -34,12 +34,12 @@ const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/guides/source-control/#create-from-a-portal-template",
 ]);
 
-test("all 44 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 44);
-  assert.equal(new Set(items.map(item => item.id)).size, 44);
-  assert.equal(new Set(items.map(item => item.number)).size, 44);
+test("all 45 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 45);
+  assert.equal(new Set(items.map(item => item.id)).size, 45);
+  assert.equal(new Set(items.map(item => item.number)).size, 45);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 44 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 45 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -69,7 +69,7 @@ test("all 44 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions"].includes(item.id)) {
+    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
@@ -82,8 +82,8 @@ test("all 44 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [13, 15, 16]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [23, 21, 0, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [14, 15, 16]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [24, 21, 0, 0]);
 });
 
 test("GitHub Actions has confirmed scope, in-progress status, and not-yet-available access", () => {
@@ -228,14 +228,56 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 44 items are nonprovisional/);
-  assert.match(readme, /sixteen Done, fifteen In progress, and thirteen Backlog/);
-  assert.match(readme, /Twenty-one are available in Private preview; twenty-three are Not yet/);
+  assert.match(readme, /All 45 items are nonprovisional/);
+  assert.match(readme, /sixteen Done, fifteen In progress, and fourteen Backlog/);
+  assert.match(readme, /Twenty-one are available in Private preview; twenty-four are Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /Both remain Backlog \/ Not yet available/);
   assert.match(readme, /Static Web Apps migration tooling is item #43 \(`static-web-apps-migration`\)/);
   assert.match(readme, /hosted functions are item #44 \(`hosted-functions`\)/);
+  assert.match(readme, /Ephemeral pull-request previews retain item #25 \(`pull-request-previews`\)/);
+  assert.match(readme, /item #45[\s\S]*`persistent-environment-grouping`/);
+});
+
+test("ephemeral PR previews reuse the existing in-progress record with lifecycle and intended stable URLs", () => {
+  const item = items.find(item => item.id === "pull-request-previews");
+  assert.equal(item.number, 25);
+  assert.equal(item.title, "Ephemeral pull-request preview environments");
+  assert.equal(item.workflow, "In progress");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.completedDate, undefined);
+  assert.match(item.description, /temporary preview subresources[\s\S]*pull requests targeting an existing Builder app's tracked branch[\s\S]*without replacing the main app deployment/);
+  assert.match(item.description, /creating, updating, and cleaning up previews with the pull-request lifecycle, with an intended stable URL for each preview/);
+  assert.match(item.description, /broader creation, access, configuration, and cleanup contract remains under definition and qualification/);
+  assert.match(item.description, /does not include arbitrary branch environments or persistent staging\/production grouping/);
+  assert.match(item.description, /Ephemeral previews are not available today/);
+  assert.match(item.rationale, /October 12, 2026/);
+  assert.match(item.rationale, /priority ahead of persistent-environment grouping clarified on November 2, 2026/);
+  assert.match(item.rationale, /No preview release date is committed/);
+  assert.doesNotMatch(JSON.stringify(item), /Ignite|\bdemo\b/i);
+});
+
+test("persistent environment grouping is a separate backlog goal without deployment-slot or resource-model commitments", () => {
+  const item = items.find(item => item.id === "persistent-environment-grouping");
+  assert.equal(item.number, 45);
+  assert.equal(item.workflow, "Backlog");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.provisional, false);
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.draft, undefined);
+  assert.equal(item.publicLink, undefined);
+  assert.match(item.description, /separate, isolated persistent Builder apps[\s\S]*common app or repository view[\s\S]*staging and production[\s\S]*configuration and purpose/);
+  assert.match(item.description, /separate from temporary pull-request previews/);
+  assert.match(item.description, /exact UI and resource model remain undecided; a repository view may be sufficient, and no new Azure Resource Manager resource abstraction is committed/);
+  assert.match(item.description, /does not promise deployment slots, platform-managed traffic splitting, automatic promotion, A\/B routing, or shared state between apps/);
+  assert.match(item.description, /Environment labels do not establish production-workload qualification/);
+  assert.match(item.description, /Persistent-environment grouping is not available today/);
+  assert.match(item.rationale, /confirmed[\s\S]*November 2, 2026/);
+  assert.match(item.rationale, /Work has not started/);
+  assert.match(item.rationale, /Ephemeral pull-request previews are prioritized first/);
+  assert.match(item.rationale, /No public delivery date or release commitment is approved/);
+  assert.doesNotMatch(JSON.stringify(item), /Ignite|\bdemo\b/i);
 });
 
 test("migration tooling and hosted functions have separate confirmed backlog records without delivery claims", () => {
@@ -346,7 +388,7 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 13);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 14);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
