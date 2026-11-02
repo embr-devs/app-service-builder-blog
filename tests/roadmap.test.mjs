@@ -21,6 +21,7 @@ const permanentIds = [
   "azure-powershell-integration", "postgres-db-primitive", "azure-activity-logs",
   "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
   "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-native-commands",
+  "static-web-apps-migration", "hosted-functions",
 ];
 const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -33,12 +34,12 @@ const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/guides/source-control/#create-from-a-portal-template",
 ]);
 
-test("all 42 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 42);
-  assert.equal(new Set(items.map(item => item.id)).size, 42);
-  assert.equal(new Set(items.map(item => item.number)).size, 42);
+test("all 44 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 44);
+  assert.equal(new Set(items.map(item => item.id)).size, 44);
+  assert.equal(new Set(items.map(item => item.number)).size, 44);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 42 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 44 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -68,7 +69,7 @@ test("all 42 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands"].includes(item.id)) {
+    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
@@ -81,8 +82,8 @@ test("all 42 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [11, 15, 16]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [21, 21, 0, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [13, 15, 16]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [23, 21, 0, 0]);
 });
 
 test("GitHub Actions has confirmed scope, in-progress status, and not-yet-available access", () => {
@@ -225,14 +226,51 @@ test("Azure CLI extension and later native commands are tracked separately witho
   }
 });
 
-test("roadmap documentation reflects separate CLI records and the updated counts", async () => {
+test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 42 items are nonprovisional/);
-  assert.match(readme, /sixteen Done, fifteen In progress, and eleven Backlog/);
-  assert.match(readme, /Twenty-one are available in Private preview; twenty-one are Not yet/);
+  assert.match(readme, /All 44 items are nonprovisional/);
+  assert.match(readme, /sixteen Done, fifteen In progress, and thirteen Backlog/);
+  assert.match(readme, /Twenty-one are available in Private preview; twenty-three are Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /Both remain Backlog \/ Not yet available/);
+  assert.match(readme, /Static Web Apps migration tooling is item #43 \(`static-web-apps-migration`\)/);
+  assert.match(readme, /hosted functions are item #44 \(`hosted-functions`\)/);
+});
+
+test("migration tooling and hosted functions have separate confirmed backlog records without delivery claims", () => {
+  for (const [index, id] of ["static-web-apps-migration", "hosted-functions"].entries()) {
+    const item = items.find(item => item.id === id);
+    assert.equal(item.number, 43 + index);
+    assert.equal(item.workflow, "Backlog");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.provisional, false);
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.draft, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.rationale, /confirmed[\s\S]*November 2, 2026/);
+    assert.match(item.rationale, /Work has not started/);
+    assert.match(item.rationale, /No public delivery date or release commitment is approved/);
+  }
+});
+
+test("Static Web Apps migration tooling keeps assessment and validation goals without promising transfer coverage", () => {
+  const item = items.find(item => item.id === "static-web-apps-migration");
+  assert.match(item.title, /Azure Static Web Apps to Builder/);
+  assert.match(item.description, /assess an existing Azure Static Web Apps app[\s\S]*move supported app code and configuration to Builder[\s\S]*compatibility gaps and manual steps[\s\S]*validate the destination app/);
+  assert.match(item.description, /tool surface, supported app shapes, transfer scope, cutover, and rollback behavior remain undecided/);
+  assert.match(item.description, /does not promise full feature parity, automatic transfer of authentication, custom domains, DNS, databases, or Functions, zero downtime, or destructive changes to the source app/);
+  assert.match(item.description, /Coming soon does not establish available migration tooling or a shipped canvas migration path/);
+  assert.match(item.description, /Migration tooling is not available today/);
+});
+
+test("hosted functions remain distinct from HTTP servers and manual Azure Functions resources", () => {
+  const item = items.find(item => item.id === "hosted-functions");
+  assert.match(item.description, /hosted functions associated with a Builder app[\s\S]*Azure Static Web Apps managed functions/);
+  assert.match(item.description, /distinct from deploying backend APIs or full-stack HTTP server components and from manually provisioning external Azure Functions resources/);
+  assert.match(item.description, /runtime, hosting and resource model, supported languages, triggers, bindings, routing, scaling, limits, costs, and lifecycle remain unselected/);
+  assert.match(item.description, /does not promise exact Static Web Apps parity, automatic migration of Static Web Apps functions, support for background triggers, or a shipped Azure Functions integration/);
+  assert.match(item.description, /Hosted functions are not available today/);
 });
 
 test("governance, diagnostics, storage, and billing additions have confirmed planning states without completion dates", () => {
@@ -308,7 +346,7 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 11);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 13);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

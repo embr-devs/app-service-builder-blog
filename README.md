@@ -575,9 +575,11 @@ the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
 The November 1, 2026 planning update preserves all 35 existing records and adds
 six confirmed planning items numbered 36-41. The subsequent Azure CLI split
 preserves all existing IDs and numbers and adds native commands as item #42.
-All 42 items are nonprovisional:
-sixteen Done, fifteen In progress, and eleven Backlog.
-Twenty-one are available in Private preview; twenty-one are Not yet
+The November 2, 2026 update adds Static Web Apps migration tooling and hosted
+functions as items #43 and #44 without changing existing records.
+All 44 items are nonprovisional:
+sixteen Done, fifteen In progress, and thirteen Backlog.
+Twenty-one are available in Private preview; twenty-three are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -621,6 +623,19 @@ later native built-in Azure CLI commands have item #42
 (`azure-cli-native-commands`). Both remain Backlog / Not yet available, without
 completion dates or public ETAs. Extension delivery does not complete the native
 commands, and neither item changes the dedicated Builder CLI or PowerShell scope.
+
+Static Web Apps migration tooling is item #43 (`static-web-apps-migration`);
+hosted functions are item #44 (`hosted-functions`). Both are Backlog / Not yet
+available, without completion dates or public ETAs. Migration tooling aims to
+assess an existing app, help move supported code/configuration, identify gaps and
+manual steps, and validate the destination; the tool surface and transfer,
+cutover, and rollback scope remain undecided. A Coming soon intake does not mean
+tooling or a canvas migration path has shipped. Hosted functions are a separate
+planned app-associated capability inspired by the Static Web Apps managed-functions
+experience, not existing HTTP server hosting or manually provisioned external
+Azure Functions. Runtime, hosting/resource model, languages, triggers, bindings,
+routing, scaling, limits, costs, and lifecycle remain unselected. Neither item
+promises feature parity or automatic Functions migration.
 
 The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.

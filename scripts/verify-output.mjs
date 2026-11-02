@@ -112,7 +112,7 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
   }
 }
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
   assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
@@ -123,13 +123,17 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
 assert.match(board, /Initial delivery is planned as an Azure CLI extension/);
 assert.match(board, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);
 assert.match(board, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
-for (const id of ["azure-cli-integration", "azure-cli-native-commands"]) {
+for (const id of ["azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions"]) {
   const item = roadmap.find(item => item.id === id);
   const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url.includes(`?item=${id}#`));
-  assert.ok(item && entry, `Missing separate CLI search item: ${id}`);
-  assert.equal(entry.title, `#${item.number} ${item.title}`, `Incorrect CLI search title: ${id}`);
-  assert.equal(entry.summary, item.summary, `Incorrect CLI search scope: ${id}`);
+  assert.ok(item && entry, `Missing separate planned search item: ${id}`);
+  assert.equal(entry.title, `#${item.number} ${item.title}`, `Incorrect planned search title: ${id}`);
+  assert.equal(entry.summary, item.summary, `Incorrect planned search scope: ${id}`);
 }
+assert.match(board, /Migration tooling is not available today/);
+assert.match(board, /Coming soon does not establish available migration tooling or a shipped canvas migration path/);
+assert.match(board, /Hosted functions are not available today/);
+assert.match(board, /does not promise exact Static Web Apps parity, automatic migration of Static Web Apps functions, support for background triggers, or a shipped Azure Functions integration/);
 assert.match(board, /Generic required-tag enforcement has been validated for a Builder App scenario; broader service-specific policy coverage remains under qualification/);
 assert.match(board, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
 assert.match(board, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
