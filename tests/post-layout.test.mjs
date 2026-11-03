@@ -96,3 +96,24 @@ test("API allowlists use stable slugs for root and prefixed builds, including an
     "https://example.com/posts/article.html", "//example.com/posts/article.html",
   ]) assert.throws(() => publishedPostSlugs([{ kind: "Article", url }]), /Invalid/);
 });
+
+test("CI accepts empty article allowlists while retaining array and draft guards", async () => {
+  const workflow = await read(".github/workflows/validate.yml");
+  const command = workflow.match(/node -e '([^']+)' "\$api_destination\/api\/published-posts\.json"/)?.[1];
+  assert.ok(command, "The packaged article allowlist must be checked in CI.");
+  const validate = (slugs) => runInNewContext(command, {
+    require: (name) => {
+      assert.equal(name, "node:fs");
+      return { readFileSync: () => JSON.stringify(slugs) };
+    },
+    process: {
+      argv: ["node", "published-posts.json"],
+      exit: (code) => { throw new Error(`CI rejected the article allowlist: ${code}`); },
+    },
+  });
+  validate([]);
+  validate(["published-article"]);
+  for (const slugs of [null, {}, "not-an-array", ["unpublished-example"]]) {
+    assert.throws(() => validate(slugs), /CI rejected the article allowlist: 1/);
+  }
+});

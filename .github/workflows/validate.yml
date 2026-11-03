@@ -68,5 +68,5 @@ jobs:
           DESTINATION_DIR="$api_destination" npm run build:api
           test -f "$api_destination/api/server.mjs"
           test -f "$api_destination/api/node_modules/pg/package.json"
-          node -e 'const fs=require("node:fs"); const slugs=JSON.parse(fs.readFileSync(process.argv[1])); if (!slugs.length || slugs.includes("unpublished-example")) process.exit(1)' "$api_destination/api/published-posts.json"
+          node -e 'const fs=require("node:fs"); const slugs=JSON.parse(fs.readFileSync(process.argv[1])); if (!Array.isArray(slugs) || slugs.includes("unpublished-example")) process.exit(1)' "$api_destination/api/published-posts.json"
           node -e 'const fs=require("node:fs"); const slugs=JSON.parse(fs.readFileSync(process.argv[1])); if (!slugs.length || slugs.includes("completed")) process.exit(1)' "$api_destination/api/published-roadmap.json"
