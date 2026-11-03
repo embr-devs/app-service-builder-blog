@@ -583,23 +583,99 @@ and public-safe `rationale`. Optional fields are `draft` (excluded from every pu
 route, search index, and API manifest), `provisional` (defaults to true),
 `completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
 availability before marking an item nonprovisional. Never put private source links,
-customer details, or secrets in this file. All 27 items had their scope, work
-status, and availability reviewed and confirmed on October 12, 2026. They are
-nonprovisional: nine Done, fifteen In progress, and three Backlog. Fourteen are
-available in Private preview; thirteen are Not yet available. Availability does
-not imply completion. The content file is authoritative for each item's state.
+customer details, or secrets in this file. The October 31, 2026 refresh preserves
+the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
+The November 1, 2026 planning update preserves all 35 existing records and adds
+six confirmed planning items numbered 36-41. The subsequent Azure CLI split
+preserves all existing IDs and numbers and adds native commands as item #42.
+The November 2, 2026 update adds Static Web Apps migration tooling and hosted
+functions as items #43 and #44 without changing existing records.
+The environment clarification reuses ephemeral previews as item #25 and adds
+persistent-environment grouping as item #45.
+All 45 items are nonprovisional:
+sixteen Done, fifteen In progress, and fourteen Backlog.
+Twenty-one are available in Private preview; twenty-four are Not yet
+available. Private preview is for development and test workloads, not production
+workloads or general availability. Availability does not imply completion.
+The content file is authoritative for each item's state and review date;
+unchanged items retain their October 12 or October 31 confirmation.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 
-Roadmap copy was checked against the preview priorities, preview requirements,
-and feature-list sources on October 12, 2026. Preserve the source's scope:
-configuration-file onboarding is an investigation, Copilot support refers to the
-app canvas, and Azure resource management refers to ARM rather than Azure portal
-integration. GitHub and Microsoft Entra sign-in describe providers of the same
-in-progress application authentication work. Secret-handling design completion
-is not feature delivery. Key Vault remains an active evaluation, not a promised
-integration; both it and Enterprise Managed Users support were confirmed
-In progress / Not yet available.
+The refreshed scope is aligned with the public
+[feature-status page](https://builder.appservice.azure.com/docs/resources/feature-status/)
+and its linked guides. GitHub and Microsoft Entra visitor sign-in and managed
+identity record the initial supported implementation as Done / Private preview,
+not qualification of every provider, tenant, or destination-service combination.
+User-assigned-only identity works for app code; runtime log export still requires
+a system-assigned app identity, even when an attached user-assigned identity sends
+the logs. Export is environment-enabled, ARM-only, and uses customer-provisioned
+Log Analytics/DCE/DCR resources; live Portal streaming remains unavailable.
+ZIP source deployment does not complete first-class GitHub Actions integration,
+and inline Portal template forks do not complete no-YAML onboarding. Positive-minimum
+HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
+window is provider-owned and whose sleeping can interrupt active work.
+
+Azure Policy integration is In progress / Not yet available. Generic required-tag
+enforcement has been validated for a Builder App scenario; broader service-specific
+policy coverage remains under qualification. This is not broad compliance assurance
+or a shipped Builder-specific policy pack. The separate built-in Azure Policy
+inventory/catalog is Backlog / Not yet available; definitions, scenarios, effects,
+aliases, assignability, and documentation still need delivery and qualification.
+Microsoft Defender for Cloud, Application Insights integration, and native
+persistent application storage are also Backlog / Not yet available;
+work has not started and their supported scope and design remain to be defined.
+Existing ARM access controls, runtime log export, app-owned external stores,
+replica snapshots, and blob-backed static hosting do not deliver those features.
+Billing is In progress / Not yet available because a billing-model study is
+underway, not because charging has started. Billing model, meters, pricing,
+and transition remain undecided; the existing preview offer is unchanged.
+These six additions have no completion dates, public ETAs, pricing commitments,
+or promised future free or paid terms.
+
+The initial Azure CLI extension retains item #32 (`azure-cli-integration`);
+later native built-in Azure CLI commands have item #42
+(`azure-cli-native-commands`). Both remain Backlog / Not yet available, without
+completion dates or public ETAs. Extension delivery does not complete the native
+commands, and neither item changes the dedicated Builder CLI or PowerShell scope.
+
+Static Web Apps migration tooling is item #43 (`static-web-apps-migration`);
+hosted functions are item #44 (`hosted-functions`). Both are Backlog / Not yet
+available, without completion dates or public ETAs. Migration tooling aims to
+assess an existing app, help move supported code/configuration, identify gaps and
+manual steps, and validate the destination; the tool surface and transfer,
+cutover, and rollback scope remain undecided. A Coming soon intake does not mean
+tooling or a canvas migration path has shipped. Hosted functions are a separate
+planned app-associated capability inspired by the Static Web Apps managed-functions
+experience, not existing HTTP server hosting or manually provisioned external
+Azure Functions. Runtime, hosting/resource model, languages, triggers, bindings,
+routing, scaling, limits, costs, and lifecycle remain unselected. Neither item
+promises feature parity or automatic Functions migration.
+
+Ephemeral pull-request previews retain item #25 (`pull-request-previews`) and
+In progress / Not yet available. They target temporary preview subresources for
+PRs against an existing app's tracked branch, covering create/update/cleanup with
+an intended stable per-preview URL; the broader contract remains under definition
+and qualification. They are prioritized ahead of persistent grouping, without a
+public delivery date. Grouping separate, isolated persistent staging/production
+Builder apps is item #45 (`persistent-environment-grouping`), Backlog / Not yet
+available. Its UI and resource model are undecided; a repository view may suffice
+without a new ARM abstraction. Grouping does not promise deployment slots, managed
+traffic splitting, automatic promotion, A/B routing, or shared state. Environment
+labels do not qualify production workloads. Neither item has a completion date.
+
+The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
+Activity Logs cards describe planned customer features without public ETAs.
+Generic ARM requests and customer-owned database connections do not establish
+delivery of those integrations; an Activity Logs investigation alone is not
+working audit support. Configuration-file onboarding remains under qualification
+and not ready for use. Copilot support still refers to the app canvas, and Azure
+resource management to ARM rather than Azure portal integration.
+Customer runtime metrics, custom domains, first-class service connections,
+managed secrets, pull-request previews, Enterprise Managed Users, and Key Vault
+remain unpromoted. Secret-handling design completion is not feature delivery;
+Key Vault remains an evaluation, not a promised integration. Replica snapshots
+are not announced as delivered while shared-preview qualification is unverified.
 Keep internal source URLs and implementation details out of generated pages.
 Do not add an item merely because its name appears in planning notes when its
 customer-facing scope is undefined.

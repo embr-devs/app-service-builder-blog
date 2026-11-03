@@ -102,6 +102,64 @@ for (const file of htmlFiles) {
 }
 const searchEntries = JSON.parse(await readFile(resolve(root, "search-index.json"), "utf8"));
 assert.ok(Array.isArray(searchEntries) && searchEntries.length > 0, "Missing published search entries.");
+const roadmap = JSON.parse(await readFile(resolve("src/content/roadmap.json"), "utf8")).filter(item => !item.draft);
+const board = await readFile(resolve(root, "roadmap.html"), "utf8");
+const history = await readFile(resolve(root, "roadmap/completed.html"), "utf8");
+const done = roadmap.filter(item => item.workflow === "Done");
+for (const [html, items] of [[board, roadmap], [history, done]]) {
+  assert.equal([...html.matchAll(/\bdata-roadmap-card(?:\s|>)/g)].length, items.length, "Generated roadmap item count changed.");
+  assert.doesNotMatch(html, /msft\.ghe\.com|coreai-microsoft|coreai\/embr|dev\.azure\.com|teams\.microsoft|loop\.cloud|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i,
+    "Public roadmap output must not contain private deployment evidence, billing targets, or prices.");
+  for (const item of items) {
+    assert.ok(html.includes(`data-id="${item.id}"`), `Missing roadmap card: ${item.id}`);
+    assert.ok(html.includes(`data-roadmap-template="${item.id}"`), `Missing roadmap panel: ${item.id}`);
+    assert.ok(html.includes(`id="feature-${item.id}"`), `Missing no-JavaScript feature detail: ${item.id}`);
+    assert.ok(html.includes(`data-term="/roadmap/${item.id}.html"`), `Roadmap discussion identity changed: ${item.id}`);
+    assert.ok(html.includes(`aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
+    if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
+  }
+}
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping"]) {
+  const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
+  assert.ok(card, `Missing planned roadmap card: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing", "pull-request-previews"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes('data-availability="Not yet available"'), `Planned integration must remain unavailable: ${id}`);
+  assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
+  assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
+}
+assert.match(board, /Initial delivery is planned as an Azure CLI extension/);
+assert.match(board, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);
+assert.match(board, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
+for (const id of ["azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping"]) {
+  const item = roadmap.find(item => item.id === id);
+  const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url.includes(`?item=${id}#`));
+  assert.ok(item && entry, `Missing separate planned search item: ${id}`);
+  assert.equal(entry.title, `#${item.number} ${item.title}`, `Incorrect planned search title: ${id}`);
+  assert.equal(entry.summary, item.summary, `Incorrect planned search scope: ${id}`);
+}
+assert.match(board, /Migration tooling is not available today/);
+assert.match(board, /Coming soon does not establish available migration tooling or a shipped canvas migration path/);
+assert.match(board, /Hosted functions are not available today/);
+assert.match(board, /does not promise exact Static Web Apps parity, automatic migration of Static Web Apps functions, support for background triggers, or a shipped Azure Functions integration/);
+assert.match(board, /creating, updating, and cleaning up previews with the pull-request lifecycle, with an intended stable URL for each preview/);
+assert.match(board, /Ephemeral previews are not available today/);
+assert.match(board, /Persistent-environment grouping is not available today/);
+assert.match(board, /does not promise deployment slots, platform-managed traffic splitting, automatic promotion, A\/B routing, or shared state between apps/);
+for (const id of ["pull-request-previews", "persistent-environment-grouping"]) {
+  assert.doesNotMatch(JSON.stringify(roadmap.find(item => item.id === id)), /Ignite|\bdemo\b/i,
+    `Environment roadmap must not expose internal demo targets: ${id}`);
+}
+assert.match(board, /Generic required-tag enforcement has been validated for a Builder App scenario; broader service-specific policy coverage remains under qualification/);
+assert.match(board, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
+assert.match(board, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
+assert.match(board, /the existing preview offer remains unchanged/);
+assert.match(board, /not live charging or a completed billing implementation/);
+assert.doesNotMatch(JSON.stringify(searchEntries), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,
+  "Public search output must not expose billing targets or prices.");
+assert.deepEqual(searchEntries.filter(entry => entry.kind === "Roadmap").map(entry => {
+  const path = withoutBasePath(entry.url, base);
+  return /^\/roadmap\.html\?item=([a-z0-9]+(?:-[a-z0-9]+)*)#feature-\1$/.exec(path ?? "")?.[1];
+}).sort(), roadmap.map(item => item.id).sort(), "Search must include every published roadmap ID exactly once.");
 for (const entry of searchEntries) {
   const path = withoutBasePath(entry.url, base);
   assert.ok(path && (entry.kind === "Article"
@@ -110,4 +168,4 @@ for (const entry of searchEntries) {
   `Invalid public search URL: ${entry.url}`);
   assert.ok((await stat(resolve(root, `.${path.split(/[?#]/)[0]}`))).isFile(), `Missing search target: ${entry.url}`);
 }
-console.log(`Verified ${htmlFiles.length} HTML pages, ${references} local references, and draft exclusion in ${root}.`);
+console.log(`Verified ${htmlFiles.length} HTML pages, ${references} local references, ${roadmap.length} roadmap items (${done.length} completed), and draft exclusion in ${root}.`);
