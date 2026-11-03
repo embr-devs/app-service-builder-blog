@@ -9,19 +9,21 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   article?: boolean;
   demo?: boolean;
 }
 const {
   title,
   description = site.description,
-  image = "/assets/illustrations/manifest.svg",
+  image = "/assets/brand/app-service-builder-social.png",
+  imageAlt = "App Service Builder logo.",
   article = false,
   demo = true,
 } = Astro.props;
 const pageTitle = title ? `${title} | ${site.title}` : site.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const socialImage = Astro.site ? new URL(sitePath(image), Astro.site).href : undefined;
+const socialImage = Astro.site ? new URL(sitePath(`${image}.social.png`), Astro.site).href : undefined;
 const previewDrafts = import.meta.env.DEV && process.env.BLOG_PREVIEW_DRAFTS === "1";
 ---
 <!doctype html>
@@ -59,7 +61,16 @@ const previewDrafts = import.meta.env.DEV && process.env.BLOG_PREVIEW_DRAFTS ===
     <meta property="og:type" content={article ? "article" : "website"} />
     <meta property="og:site_name" content={site.title} />
     {canonical && <meta property="og:url" content={canonical} />}
-    {socialImage && <meta property="og:image" content={socialImage} />}
+    {socialImage && <>
+      <meta property="og:image" content={socialImage} />
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={imageAlt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={socialImage} />
+      <meta name="twitter:image:alt" content={imageAlt} />
+    </>}
   </head>
   <body>
     <!-- THESIS: An engineering publication, not a product-launch template. OWN-WORLD: Ink, pale violet technical drawings, open surfaces, and direct reading typography. STORY: Meet Builder, find an idea, understand it, explore its topic. FIRST VIEWPORT: A compact product header, a product-first editorial masthead, and one dominant illustrated story. FORM: User-approved modern engineering publication with asymmetric story emphasis and explicit static-file routes. -->

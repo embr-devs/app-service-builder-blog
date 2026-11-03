@@ -71,6 +71,13 @@ explicit editorial decision, not a prompt that silently overrides the standard.
 Screenshots and explanatory diagrams in the article body are separate evidence,
 not subject to cover styling that would obscure their meaning.
 
+Social cards use build-generated, opaque 1200 x 630 PNG derivatives of the same
+cover, center-cropped for wide previews. Keep the SVG source and on-page artwork
+unchanged. Open Graph metadata includes the public PNG URL, type, dimensions
+and description; it must not rely on a sharing service supporting SVG.
+The default site card uses the supplied Builder PNG logo, contained on white
+with padding rather than cropped. This does not change the header/footer logos.
+
 ## Surfaces
 
 The homepage uses a compact engineering-journal layout: shared navigation carries

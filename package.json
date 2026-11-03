@@ -10,7 +10,7 @@
     "dev": "astro dev --host 127.0.0.1",
     "dev:voting": "BLOG_LOCAL_API=1 PORT=4324 SITE_URL=http://localhost:4321 node api/server.mjs",
     "check": "astro check",
-    "build": "astro build",
+    "build": "astro build && node scripts/generate-social-images.mjs",
     "preview": "astro preview --host 127.0.0.1",
     "build:builder": "npm run build && node scripts/stage-builder.mjs",
     "build:api": "npm run build && node scripts/stage-api.mjs",
@@ -24,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.10",
     "@types/node": "^22.19.0",
+    "sharp": "0.35.5",
     "typescript": "~5.9.3"
   }
 }

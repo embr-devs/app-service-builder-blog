@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1910" viewBox="0 0 1600 1910" role="img" aria-labelledby="title description">
   <title id="title">App Service Builder blog architecture</title>
-  <desc id="description">Current root-hosted deployment: private GitHub source independently triggers advisory validation and Builder auto-deployment. One West US 2 Builder app serves Astro static pages and a Node API. Readers call the same-origin API for PostgreSQL-backed counts and votes. Only the API uses system-assigned managed identity for passwordless PostgreSQL. GitHub Discussions, Giscus comments and public feature-request feeds are separate integrations. An orange dashed section shows the prepared but inactive Front Door blog-path route and its coordinated cutover settings.</desc>
+  <desc id="description">Current public blog deployment: private GitHub source independently triggers advisory validation and Builder auto-deployment. One West US 2 Builder app serves Astro static pages and a Node API. Readers call the same-origin API for PostgreSQL-backed counts and votes. Only the API uses system-assigned managed identity for passwordless PostgreSQL. GitHub Discussions, Giscus comments and public feature-request feeds are separate integrations. The orange dashed section details the active Front Door blog-path route and its deployed public URL settings.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
       <path d="M 0 0 L 10 5 L 0 10 Z" fill="#0078D4"/>
@@ -34,8 +34,8 @@
   <rect width="1600" height="1910" fill="#FFFFFF"/>
   <text x="40" y="52" class="title">App Service Builder blog architecture</text>
   <rect x="40" y="90" width="1520" height="90" rx="12" class="green node"/>
-  <text x="65" y="127" class="node-title">LIVE: root-hosted Builder app; passwordless PostgreSQL; public /blog/ routing is not active.</text>
-  <text x="65" y="157" class="small">Current origin: https://app-service-builder-blog-69b004c7.app.westus2.builderapps.dev</text>
+  <text x="65" y="127" class="node-title">LIVE: public /blog/ routing through Front Door; Builder backend; passwordless PostgreSQL.</text>
+  <text x="65" y="157" class="small">Public address: https://builder.appservice.azure.com/blog/</text>
 
   <rect x="40" y="220" width="320" height="160" rx="12" class="blue node"/>
   <text x="200" y="267" text-anchor="middle">
@@ -150,11 +150,11 @@
   </text>
 
   <rect x="40" y="1510" width="1520" height="360" rx="18" class="planned-container"/>
-  <text x="65" y="1552" class="heading">PLANNED / NOT ACTIVE | Public /blog/ address</text>
-  <text x="65" y="1583" class="small">Front Door routing is prepared, not deployed. Solid flows above are live; orange dashed flows below are not.</text>
+  <text x="65" y="1552" class="heading">ACTIVE | Public /blog/ address</text>
+  <text x="65" y="1583" class="small">Front Door and the prefix-aware blog are deployed. Orange dashed flows detail the active public ingress.</text>
   <rect x="70" y="1620" width="400" height="150" rx="12" class="planned node"/>
   <text x="270" y="1660" text-anchor="middle" class="small">
-    <tspan x="270" class="node-title">Planned public address</tspan>
+    <tspan x="270" class="node-title">Public address</tspan>
     <tspan x="270" dy="28">builder.appservice.azure.com/blog/</tspan>
     <tspan x="270" dy="28">Browser keeps hostname + /blog/</tspan>
   </text>
@@ -173,6 +173,6 @@
   <path d="M 470 1695 L 578 1695" class="planned-flow"/>
   <path d="M 1020 1695 L 1128 1695" class="planned-flow"/>
   <text x="1075" y="1671" text-anchor="middle" class="edge-label">strip /blog</text>
-  <text x="65" y="1815" class="small">Cutover: new build with SITE_URL=https://builder.appservice.azure.com and BLOG_BASE_PATH=/blog/; coordinate the Front Door deployment.</text>
+  <text x="65" y="1815" class="small">Deployed: SITE_URL=https://builder.appservice.azure.com and BLOG_BASE_PATH=/blog/. Stage browsing works; Stage writes are rejected.</text>
   <text x="65" y="1843" class="small">Keep root upstream routes, existing discussion keys, verified origin Host/TLS, and query strings. No DNS change or external redirect.</text>
 </svg>

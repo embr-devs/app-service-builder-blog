@@ -6,23 +6,32 @@ static HTML, with a small Node API and external PostgreSQL for article view coun
 and anonymous feature voting.
 No external font service or full visitor-analytics suite is used.
 
+Social sharing uses local 1200 x 630 PNG images.
+`npm run build` generates these files in the static output and publishes their
+absolute URLs, dimensions and descriptions in Open Graph and Twitter metadata.
+Article pages keep their own cover; other pages use the supplied Builder logo
+on a white background with padding, without cropping the mark.
+The source SVG artwork and on-page images remain unchanged. Sharing services,
+including Teams, may cache an older link card after deployment.
+
 ## Architecture
 
-![Blog architecture: current Builder deployment, managed-identity database access, GitHub integrations, and the inactive future Front Door route.](docs/blog-architecture.svg)
+![Blog architecture: Builder deployment, managed-identity database access, GitHub integrations, and the active Front Door blog route.](docs/blog-architecture.svg)
 
 [Open the full-size diagram](docs/blog-architecture.svg) or edit
 [the Excalidraw source](docs/blog-architecture.excalidraw) using
 <https://aka.ms/excalidraw>. Keep both files aligned when the architecture changes.
 
-Solid flows show the current root-hosted deployment. Builder builds the static
+Solid flows show the underlying Builder deployment. Builder builds the static
 site and Node API from `builder.yaml`; GitHub Actions validation is advisory,
 not a deployment gate. Only the API connects to PostgreSQL, using the app's
 system-assigned identity and a restricted database login. Giscus comments and
 public GitHub feeds are separate integrations, not managed-identity flows.
 
-The orange dashed section is prepared but **not active**. The public `/blog/`
-address requires a new build with the intended `SITE_URL` and `BLOG_BASE_PATH`,
-coordinated with enabling the Front Door route. See
+The orange dashed section shows the **active public ingress** at
+<https://builder.appservice.azure.com/blog/>. The November 3 cutover rebuilt the
+blog with the public `SITE_URL` and `BLOG_BASE_PATH=/blog/`, after the Front Door
+route was deployed. See
 [Optional public base path](#optional-public-base-path) and
 [Passwordless database access](#passwordless-database-access) for the settings
 and operational details.
@@ -60,10 +69,11 @@ select another one; use the URL printed in your terminal.
 
 ## Optional public base path
 
-The current deployment remains root-hosted. `BLOG_BASE_PATH` is an optional
-**build-time** setting, defaulting to `/`. It prepares the same blog for a public
-path such as `https://builder.appservice.azure.com/blog/`; it does not configure
-Front Door, activate that address, or redirect visitors.
+The production blog is hosted at <https://builder.appservice.azure.com/blog/>.
+Its deployed settings are `SITE_URL=https://builder.appservice.azure.com` and
+`BLOG_BASE_PATH=/blog/`. `BLOG_BASE_PATH` is an optional **build-time** setting,
+defaulting to `/` for local/root builds. It controls generated URLs, not Front
+Door configuration or redirects.
 
 Try the prefixed local site with:
 
@@ -105,12 +115,15 @@ ring's blog route on its first Portal Front Door artifact deployment. No
 preliminary disabled deployment is required. The flag remains available as a
 per-ring rollback control; publishing or merging the routing PR does not deploy it.
 
-With separate cutover approval, deploy the prefix-aware blog using the public
-origin/base and coordinate the Portal Front Door deployment. Verify public root,
-pages, assets, search, APIs, queries and canonical URLs. Changing the blog base
-alone changes links on its direct Builder URL before the public proxy is active.
-Rollback must restore the root build/settings and disable the blog route
-together. No database or discussion migration is required.
+The November 3 cutover is complete: the public homepage, all 18 HTML pages,
+styles/images/scripts, search, canonical URLs, API health and reversible voting
+were verified. Managed identity remains enabled without a database password, and
+normal auto-deployment is restored. The original Builder hostname still serves
+the backend but is not a supported browsing address: generated links require the
+public proxy, and writes require the configured public Origin. It does not
+automatically redirect. A full rollback to root hosting must coordinate the
+root build/settings and the separate Front Door route. No database or discussion
+migration is required.
 
 Both rings use the same blog backend but have different browser-facing origins:
 Stage is `https://builderapps.staging.azure.com`; Prod is

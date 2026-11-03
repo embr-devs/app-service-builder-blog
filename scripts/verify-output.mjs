@@ -68,6 +68,13 @@ for (const file of htmlFiles) {
     const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
     assert.ok(image && new URL(image).origin === url.origin && new URL(image).pathname.startsWith(`${base}assets/`),
       `Incorrect social image in ${relative(root, file)}`);
+    const imagePath = withoutBasePath(new URL(image).pathname, base);
+    const png = await readFile(resolve(root, `.${imagePath}`));
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "Social previews must be real PNG images.");
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    assert.match(html, /<meta property="og:image:type" content="image\/png"/);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
   }
   for (const [, encoded] of html.matchAll(/(?:href|src|action)="([^"]+)"/g)) {
     const href = encoded.replaceAll("&amp;", "&");
