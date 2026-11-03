@@ -1,6 +1,6 @@
 ---
 title: "Introducing Azure App Service Builder: From code to a running app"
-summary: "A first look at App Service Builder's code-to-app workflow, how it fits alongside existing App Service experiences, and what to expect from the planned public preview."
+summary: "Announcing the public preview of App Service Builder: a code-to-app workflow, how it fits alongside existing App Service experiences, and what to expect."
 date: 2026-11-17
 author: jordan-selig
 tags: [getting-started, developer-experience]

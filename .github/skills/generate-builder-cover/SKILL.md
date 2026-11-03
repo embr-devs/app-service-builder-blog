@@ -67,8 +67,9 @@ just because it has been renamed to .svg.
    Do not weaken validation to allow remote, public-directory, or traversal paths.
 4. Preserve the existing rendering contract: cards and featured art use the
    same local SVG and decorative empty alt text; the article uses informative
-   alt text; social metadata uses the same emitted image URL. Astro already
-   includes the deployment base in generated asset URLs; never prefix it twice.
+   alt text; social metadata uses a build-generated 1200 x 630 PNG derivative
+   of that same emitted SVG (`<emitted-url>.social.png`). Astro already includes
+   the deployment base in generated asset URLs; never prefix it twice.
    Never invent new
    frontmatter properties or leave an unwired asset/prompt as "complete."
 5. Reuse an existing cover only if the author explicitly chooses reuse; keep an

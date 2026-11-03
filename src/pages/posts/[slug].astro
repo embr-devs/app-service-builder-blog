@@ -29,7 +29,7 @@ const author = getAuthor(post.data.author);
 const toc = headings.filter((heading) => heading.depth === 2);
 const image = post.data.image;
 ---
-<SiteLayout title={post.data.title} description={post.data.summary} image={image?.src} article demo={post.data.demo}>
+<SiteLayout title={post.data.title} description={post.data.summary} image={image?.src} imageAlt={image?.alt} article demo={post.data.demo}>
   <main id="main" class="page-shell article-page">
     <a href={sitePath("/posts.html")} class="back-link"><Icon name="arrow-left" size={17} /> All articles</a>
     <header class="article-header">

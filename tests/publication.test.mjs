@@ -20,6 +20,8 @@ test("the article collection contains the real launch draft, not seeded demo con
 
 test("the launch article retains approved metadata and unfinished editorial slots privately", async () => {
   const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
+  assert.match(source, /^summary: "Announcing the public preview of App Service Builder:/m);
+  assert.doesNotMatch(source, /planned public preview/i);
   for (const field of [
     "date: 2026-11-17", "author: jordan-selig", "draft: true", "demo: false",
     "featured: true", "src: ./media/announcement-cover.svg",

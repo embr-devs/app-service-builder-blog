@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile, stat } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ import { publishedPostSlugs } from "../api/published-posts.mjs";
 import { stageBuilderOutput } from "../scripts/stage-builder.mjs";
 
 test("real Markdown/MDX builds emit colocated media with stable URLs at root and under a base path", { timeout: 120_000 }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "builder-post-assets-"));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "builder-post-assets-")));
   t.after(() => rm(root, { recursive: true, force: true }));
   const repository = new URL("../", import.meta.url);
   for (const name of ["src", "public", "scripts", "api", "astro.config.mjs", "tsconfig.json", "package.json"]) {
@@ -19,7 +19,13 @@ test("real Markdown/MDX builds emit colocated media with stable URLs at root and
       filter: source => !source.split(/[\\/]/).includes("node_modules"),
     });
   }
-  await symlink(fileURLToPath(new URL("node_modules", repository)), join(root, "node_modules"), "dir");
+  await mkdir(join(root, "node_modules"));
+  // Share installed packages, but keep Astro/Vite's mutable caches isolated.
+  for (const entry of await readdir(new URL("node_modules", repository), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+    await symlink(fileURLToPath(new URL(`node_modules/${entry.name}`, repository)),
+      join(root, "node_modules", entry.name), "dir");
+  }
   const cover = await readFile(new URL("src/content/posts/2026/11/introducing-app-service-builder/media/announcement-cover.svg", repository), "utf8");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
   for (const extension of ["md", "mdx"]) {
@@ -59,6 +65,8 @@ ${jsx}`);
     const env = { BLOG_BASE_PATH: base, SITE_URL: "https://blog.example", BLOG_PREVIEW_DRAFTS: "1" };
     const build = run([cli, "build"], env);
     assert.equal(build.status, 0, build.stdout + build.stderr);
+    const social = run([join(root, "scripts/generate-social-images.mjs")], env);
+    assert.equal(social.status, 0, social.stdout + social.stderr);
     const output = join(root, "dist");
     const search = JSON.parse(await readFile(join(output, "search-index.json"), "utf8"));
     assert.deepEqual(publishedPostSlugs(search), ["layout-md", "layout-mdx"]);
@@ -72,7 +80,15 @@ ${jsx}`);
       const socialImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
       assert.ok(socialImage?.startsWith(`https://blog.example${base}_astro/`));
       const coverTag = html.match(/<figure class="article-illustration">\s*(<img\b[^>]*>)/)?.[1];
-      assert.ok(coverTag?.includes(`src="${new URL(socialImage).pathname}"`), `Cover and social image differ: ${coverTag} / ${socialImage}`);
+      const socialPath = new URL(socialImage).pathname;
+      assert.ok(socialPath.endsWith(".svg.social.png"));
+      assert.ok(coverTag?.includes(`src="${socialPath.slice(0, -".social.png".length)}"`),
+        `Social image must derive from the visible cover: ${coverTag} / ${socialImage}`);
+      const socialPng = await readFile(join(output, withoutBasePath(socialPath, base)));
+      assert.equal(socialPng.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+      assert.equal(socialPng.readUInt32BE(16), 1200);
+      assert.equal(socialPng.readUInt32BE(20), 630);
+      assert.ok(html.includes('property="og:image:alt" content="Source becomes a running app."'));
       const body = html.split('<article class="article-body">')[1].split("</article>")[0];
       const images = [...body.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
       assert.ok(images.some(tag => tag.includes('alt="Body example"')));

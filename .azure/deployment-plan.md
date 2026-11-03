@@ -1,5 +1,80 @@
 # Builder deployment plan
 
+## November 3 public blog path cutover
+
+Status: Deployed and verified.
+
+The user explicitly approved cutting over the existing production blog in West
+US 2, subscription `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`, resource group
+`rg-azure-app-service-builder-blog`. Front Door has been deployed separately:
+`/blog/assets/brand/app-service-builder.svg` returns SVG and `/blog/api/health`
+returns healthy. No Portal infrastructure changes are included here.
+
+Recipe: existing native Builder static/API deployment. Redeploy the exact active
+source revision `0343aea31a820b9f24ab23b746d716d1d5c423d8`, not unpublished article
+reorganization work. Set only `SITE_URL=https://builder.appservice.azure.com` and
+`BLOG_BASE_PATH=/blog/`; preserve all database settings and system identity.
+Temporarily hold the existing auto-deploy policy, then restore its original true
+value after acceptance. No new resources, RBAC, network, DNS or database changes.
+
+### Section 7: Validation proof
+
+Checks completed November 3, 2026, approximately 16:39–16:42 UTC:
+
+- Confirmed existing production resource, system principal, active deployment,
+  source revision and root configuration with scoped Builder/ARM reads.
+- Explicit target subscription and region confirmed by the user. The shared CLI
+  default remains unchanged. Resource-group effective permissions include `*`
+  with no exclusions.
+- Exported the exact deployed revision into isolated session artifacts, without
+  changing the user's main branch or including another session's pending work.
+- `npm test`: 91 passing. `npm --prefix api test`: 16 passing, two isolated
+  database tests skipped; path-stripping, queries and Origin checks pass.
+- `SITE_URL=https://builder.appservice.azure.com BLOG_BASE_PATH=/blog/ npm run check`:
+  no errors, warnings or hints.
+- Same settings with `npm run build`, then `BLOG_BASE_PATH=/blog/ npm run verify:output`:
+  18 pages, 847 local references, 45 roadmap items, preserved discussion keys.
+- Native `build:api` staging succeeds with five published article IDs and
+  production dependencies; its dependency audit reports zero vulnerabilities.
+- Database configuration remains managed identity, `blog_counter_mi`, no
+  `PGPASSWORD`. Baseline version is `ver_20261102_3d17660159c9`.
+- Portal root and `/config.js` both return HTTP 200 before cutover. Public API
+  feed works. No quota, template or role-assignment changes are applicable.
+
+### Execution and rollback
+
+Save only the approved URL settings and deploy the validated full commit using
+the native Builder CLI. Verify public pages, assets, search, canonical URLs,
+database health, reads and a reversible vote. Confirm Stage writes remain
+rejected and non-blog Portal endpoints remain healthy. Restore auto-deployment.
+Record nonsecret receipts in the session artifacts.
+
+If acceptance fails, restore the previous root URL settings and activate retained
+version `ver_20261102_3d17660159c9`; this restores direct-root browsing but leaves
+the public prefix incomplete until a corrected cutover. Do not silently change
+Front Door configuration or trust additional origins.
+
+### Completed deployment and live acceptance
+
+Native Builder operation completed successfully at 16:44 UTC November 3.
+Active version: `ver_20261103_4668411699e8`; deployment:
+`dep_20261103_4668411699e8`. Source revision is unchanged.
+
+All 18 public HTML pages, 18 stylesheet/script/image resources, homepage variants
+`/blog` and `/blog/`, and 50 search entries passed public checks. Canonical URLs
+use the public origin and prefix; article discussion keys are preserved. API
+health and view reads succeed. A unique temporary voter exercised insert,
+idempotent repeat, switch and removal; removal restored the baseline totals.
+Stage pages and health work, while Stage-Origin writes remain rejected. Portal
+root and `/config.js` remain HTTP 200.
+
+Installed Edge rendered the styled public homepage successfully using an
+isolated temporary profile. The system principal and managed-identity database
+settings are unchanged; no desired or active runtime `PGPASSWORD` is present.
+The original auto-deploy policy is restored to true. Nonsecret acceptance and
+configuration receipts are retained in the session artifacts. No source commit,
+push, database migration or Portal infrastructure mutation was performed.
+
 ## October 28 system-assigned identity migration
 
 Status: Deployed and verified.
