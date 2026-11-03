@@ -28,6 +28,13 @@ The authoring assistant draws the SVG using the
 Use the three existing illustrations as visual references, not templates to
 copy indiscriminately. Existing artwork is retained unchanged.
 
+Each article owns its cover and supporting images in
+`src/content/posts/YYYY/MM/<slug>/media/`, alongside `index.md` or `index.mdx`.
+Cover source and informative alt text live in that article's `image` frontmatter.
+Astro emits imported media with prefix-aware asset URLs; shared branding and
+author photos remain in their public asset directories. Storage organization
+does not change `/posts/<slug>.html` URLs or discussion/engagement identities.
+
 ### Fixed visual language
 
 - Canvas: `960 x 680`, with `viewBox="0 0 960 680"` and an opaque background.
@@ -71,6 +78,12 @@ explicit editorial decision, not a prompt that silently overrides the standard.
 Screenshots and explanatory diagrams in the article body are separate evidence,
 not subject to cover styling that would obscure their meaning.
 
+For the inaugural service announcement, the author approved a logo-led cover
+with "Introducing" and the service name. Embed the unchanged supplied Builder SVG
+as a self-contained vector; only that logo retains its original colors and local
+gradient/clip references. Surrounding artwork still uses the approved palette,
+crop-safe region, and safety rules. This is not a general exception for other covers.
+
 Social cards use build-generated, opaque 1200 x 630 PNG derivatives of the same
 cover, center-cropped for wide previews. Keep the SVG source and on-page artwork
 unchanged. Open Graph metadata includes the public PNG URL, type, dimensions
@@ -82,8 +95,9 @@ with padding rather than cropped. This does not change the header/footer logos.
 
 The homepage uses a compact engineering-journal layout: shared navigation carries
 the Builder branding, without a second visible logo or product-name masthead.
-A visible "The blog" heading and quiet publication description introduce the
-stories, while "Browse articles" sits beside "Latest articles". The featured
+A screen-reader-only page heading preserves orientation without a visible intro
+block; the featured story leads directly below navigation with comfortable spacing.
+"Browse articles" sits beside "Latest articles". The featured
 story pairs a larger landscape illustration on the left with its title, summary,
 author, and metadata on the right. Narrow screens stack the image before the
 story details in the same DOM order; stories without artwork use a single text

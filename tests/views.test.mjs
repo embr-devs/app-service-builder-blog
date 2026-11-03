@@ -82,11 +82,13 @@ test("drafts omit view tracking and API manifest comes only from built public ro
   const article = await readFile(new URL("../src/pages/posts/[slug].astro", import.meta.url), "utf8");
   assert.match(article, /!post\.data\.draft && <ArticleViews/);
   const card = await readFile(new URL("../src/components/PostCard.astro", import.meta.url), "utf8");
-  assert.match(card, /showViews && !post\.data\.draft && <ArticleViews slug=\{post\.id\} readOnly/);
+  assert.match(card, /showViews && !post\.data\.draft && <ArticleViews slug=\{post\.slug\} readOnly/);
   const archive = await readFile(new URL("../src/pages/posts.astro", import.meta.url), "utf8");
   assert.match(archive, /<PostCard post=\{post\} variant="row" showViews/);
   const staging = await readFile(new URL("../scripts/stage-api.mjs", import.meta.url), "utf8");
-  assert.match(staging, /readdir\(resolve\(output, "posts"\)\)/);
+  assert.match(staging, /readFile\(resolve\(output, "search-index\.json"\)/);
+  assert.match(staging, /publishedPostSlugs\(searchEntries\)/);
+  assert.match(staging, /stat\(resolve\(output, "posts", `\$\{slug\}\.html`\)\)/);
   const manifest = await readFile(new URL("../builder.yaml", import.meta.url), "utf8");
   const web = manifest.split("  - name: api")[1];
   assert.ok(web);

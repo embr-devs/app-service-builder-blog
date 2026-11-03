@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-test("homepage introduces the blog without duplicate branding and uses consistent article rows", async () => {
+test("homepage leads with the featured story and uses consistent article rows", async () => {
   const page = await readFile(new URL("../src/pages/index.astro", import.meta.url), "utf8");
-  assert.match(page, /<h1 id="page-heading">The blog<\/h1>/);
+  assert.match(page, /<h1 class="sr-only">App Service Builder Blog<\/h1>/);
+  assert.doesNotMatch(page, /journal-intro|Engineering notes, practical guides/);
   assert.doesNotMatch(page, /journal-identity|\/assets\/brand\/app-service-builder\.svg/);
   assert.ok(!page.includes("Explore Builder docs"));
   assert.match(page, /href=\{sitePath\("\/posts\.html"\)\}>Browse articles/);
@@ -12,7 +13,7 @@ test("homepage introduces the blog without duplicate branding and uses consisten
   assert.ok(page.indexOf("Browse articles") > page.indexOf('class="journal-latest-heading"'));
   assert.ok(page.indexOf("Browse articles") < page.indexOf('class="journal-list"'));
   assert.ok(!page.includes("Start building"));
-  assert.ok(page.indexOf('class="journal-intro"') < page.indexOf('class:list={["journal-feature"'));
+  assert.ok(page.indexOf('<h1 class="sr-only">') < page.indexOf('class:list={["journal-feature"'));
   assert.ok(page.indexOf('class="journal-feature-art"') < page.indexOf('class="journal-feature-content"'));
   assert.match(page, /recent\.slice\(0, 4\)\.map\(\(post\) => <PostCard post=\{post\} variant="row" showViews/);
   assert.doesNotMatch(page, /story-grid|compact-stories|masthead-purpose|art-caption/);
@@ -30,6 +31,7 @@ test("homepage styling is isolated and keeps the established theme tokens", asyn
   assert.ok(selectors.length > 0);
   assert.ok(selectors.every(line => line.trimStart().startsWith(".home-journal ")));
   assert.doesNotMatch(styles, /#[0-9a-f]{3,8}\b/i);
+  assert.doesNotMatch(styles, /journal-intro/);
   assert.match(styles, /@media \(max-width: 600px\)/);
   assert.match(styles, /@media \(max-width: 760px\)/);
   assert.match(styles, /\.journal-feature-text \{ grid-template-columns: minmax\(0, 1fr\)/);

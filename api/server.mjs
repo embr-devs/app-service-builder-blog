@@ -1,4 +1,5 @@
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
+import { publishedPostSlugs } from "./published-posts.mjs";
 import { createPool, createViewStore } from "./database.mjs";
 import { createApp } from "./app.mjs";
 import { createEngagementStore } from "./engagement.mjs";
@@ -14,8 +15,7 @@ const pool = createPool();
 pool.on("error", (error) => console.error("Idle database connection failed.", { code: error.code || "database_error" }));
 const store = createViewStore(pool);
 await store.health();
-const slugs = local ? (await readdir(new URL("../dist/posts/", import.meta.url)))
-  .filter(name => name.endsWith(".html")).map(name => name.slice(0, -5)) :
+const slugs = local ? publishedPostSlugs(JSON.parse(await readFile(new URL("../dist/search-index.json", import.meta.url), "utf8"))) :
   JSON.parse(await readFile(new URL("./published-posts.json", import.meta.url), "utf8"));
 const origin = new URL(process.env.SITE_URL).origin;
 const config = JSON.parse(await readFile(new URL(local ? "../src/config/comments.json" : "./comments-config.json", import.meta.url), "utf8"));

@@ -1,7 +1,4 @@
 .home-journal { max-width: 1120px; }
-.home-journal .journal-intro { padding-top: 32px; }
-.home-journal .journal-intro h1 { font-size: clamp(36px, 4vw, 48px); letter-spacing: -0.035em; line-height: 1.15; }
-.home-journal .journal-intro p { margin-top: 8px; max-width: 65ch; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .home-journal .journal-browse { min-height: 44px; font-size: 14px; color: var(--violet); }
 .home-journal .journal-feature { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 40px; padding-block: 28px 32px; border-bottom: 1px solid var(--line); }
 .home-journal .journal-feature-text { grid-template-columns: minmax(0, 1fr); }
@@ -40,7 +37,6 @@
 }
 
 @media (max-width: 600px) {
-  .home-journal .journal-intro { padding-top: 28px; }
   .home-journal .journal-feature { padding-block: 24px; }
   .home-journal .journal-feature-text { grid-template-columns: minmax(0, 1fr); }
   .home-journal .journal-feature h2 { font-size: 29px; }

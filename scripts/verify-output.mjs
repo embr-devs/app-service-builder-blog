@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
-import { resolve, relative, sep, isAbsolute } from "node:path";
+import { resolve, relative, sep, isAbsolute, basename, dirname } from "node:path";
 import { normalizeBasePath, withBasePath, withoutBasePath } from "../src/lib/base-path.mjs";
 
 const root = resolve(process.argv[2] ?? "dist");
@@ -20,7 +20,22 @@ assert.ok(!files.some((file) => relative(root, file).split(sep).includes(".githu
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
 assert.ok(htmlFiles.length > 0, "The output must contain generated HTML pages.");
 assert.ok(files.includes(resolve(root, "index.html")), "The homepage is missing.");
-assert.ok(!files.includes(resolve(root, "posts/unpublished-example.html")), "A draft article was published.");
+const removedDemoSlugs = [
+  "a-small-manifest", "a-better-local-loop", "build-is-not-deploy",
+  "static-does-not-mean-simple", "links-that-are-not-ready", "unpublished-example",
+];
+const draftSlugs = [];
+for (const path of await walk(resolve("src/content/posts"))) {
+  if (!/\.mdx?$/.test(path)) continue;
+  const source = await readFile(path, "utf8");
+  const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+  assert.ok(frontmatter, `Missing article frontmatter: ${path}`);
+  if (/^draft:\s*true\s*$/m.test(frontmatter)) draftSlugs.push(basename(dirname(path)));
+}
+const excludedSlugs = [...removedDemoSlugs, ...draftSlugs];
+for (const slug of excludedSlugs) {
+  assert.ok(!files.includes(resolve(root, `posts/${slug}.html`)), `An excluded article was published: ${slug}`);
+}
 
 const releaseIndex = await readFile(resolve(root, "release-notes.html"), "utf8");
 const releaseSlug = "2026-10-28-zip-deployment-and-portal-updates";
@@ -59,6 +74,12 @@ for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   assert.ok(!html.includes('class="draft-preview-notice"'), `Draft preview mode leaked into ${file}`);
   assert.ok(!html.includes("This draft must never appear"), `Draft content leaked into ${file}`);
+  assert.doesNotMatch(html, /article-demo-notice|class="demo-label"|original demo articles|Demo editorial team/i,
+    `Demo content leaked into ${file}`);
+  for (const slug of excludedSlugs) {
+    assert.ok(!html.includes(withBasePath(`/posts/${slug}.html`, base)),
+      `An excluded article leaked into navigation: ${slug} in ${file}`);
+  }
   assert.match(html, /<h1[\s>]/, `A page is missing its main heading: ${file}`);
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   if (canonical) {
@@ -66,7 +87,8 @@ for (const file of htmlFiles) {
     assert.equal(url.pathname, `${base}${relative(root, file).split(sep).join("/")}`,
       `Incorrect canonical path in ${relative(root, file)}`);
     const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
-    assert.ok(image && new URL(image).origin === url.origin && new URL(image).pathname.startsWith(`${base}assets/`),
+    assert.ok(image && new URL(image).origin === url.origin
+      && ["assets/", "_astro/"].some(directory => new URL(image).pathname.startsWith(`${base}${directory}`)),
       `Incorrect social image in ${relative(root, file)}`);
     const imagePath = withoutBasePath(new URL(image).pathname, base);
     const png = await readFile(resolve(root, `.${imagePath}`));
@@ -102,6 +124,10 @@ for (const file of htmlFiles) {
 }
 const searchEntries = JSON.parse(await readFile(resolve(root, "search-index.json"), "utf8"));
 assert.ok(Array.isArray(searchEntries) && searchEntries.length > 0, "Missing published search entries.");
+for (const slug of excludedSlugs) {
+  assert.ok(!searchEntries.some(entry => entry.url === withBasePath(`/posts/${slug}.html`, base)),
+    `An excluded article leaked into search: ${slug}`);
+}
 const roadmap = JSON.parse(await readFile(resolve("src/content/roadmap.json"), "utf8")).filter(item => !item.draft);
 const board = await readFile(resolve(root, "roadmap.html"), "utf8");
 const history = await readFile(resolve(root, "roadmap/completed.html"), "utf8");
