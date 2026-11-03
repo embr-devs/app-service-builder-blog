@@ -228,45 +228,82 @@ Use a PR for team approval; do not directly deploy or publish notes.
 
 ## Write a post
 
-Add a `.md` or `.mdx` file under `src/content/posts/`. Its filename becomes the
-article slug; use lowercase words separated by single hyphens, without nested folders.
+Give each article a folder under `src/content/posts/YYYY/MM/<slug>/`, using its
+publication year/month and a globally unique lowercase-hyphenated slug:
+
+```text
+src/content/posts/2026/11/introducing-app-service-builder/
+  index.md
+  media/
+    cover.svg
+    deployment-progress.png
+```
+
+Use exactly one `index.md` or `index.mdx` per post. The folder's year/month must
+match the frontmatter date in UTC. The public route stays `/posts/<slug>.html`;
+dates and `/index` never enter reader URLs, search, discussion keys, or API
+identities. Moving a post to another month does not change its URL. Reusing a slug
+anywhere in the collection, including drafts, fails validation.
 
 ```yaml
 ---
 title: "Your article title"
 summary: "A useful, short description of what the reader will learn."
-date: 2026-10-09
-author: demo-editor
+date: 2026-11-17
+author: jordan-selig
 tags: [engineering, tutorials]
 featured: false
 draft: true
-demo: true
-image: workflow
+demo: false
+image:
+  src: ./media/cover.svg
+  alt: "Source code flows through a build step into a running application."
 ---
 ```
 
-This frontmatter is an example, not a real author/date assignment. For real writing,
-add the author to `src/data/authors.ts`, use the actual publication date, and set
-`demo: false`. Set `draft: false` when the post should be included in the build.
+This frontmatter illustrates the first article's draft metadata. For another post,
+add or reuse its approved author in `src/data/authors.ts`, confirm the publication
+date, and keep `demo: false` for real writing. Set `draft: false` only after
+editorial and publication approval; a future date does not schedule publication.
 
 - A draft has **no public article route** and is excluded from homepage, archive,
-  topics, and search. `unpublished-example.md` is a draft regression fixture.
+  topics, and search. Output verification checks every draft's exclusion.
 - At most one published post may have `featured: true`. Without a featured post,
   the homepage uses the newest published article.
 - Topics are defined in `src/data/topics.ts`. Unknown authors, unknown/duplicate
   tags, invalid dates, and malformed route slugs fail validation.
-- `image` is optional. Current original illustrations are `manifest`, `workflow`,
-  and `layers`, in `public/assets/illustrations/`. To introduce another illustration,
-  use the cover skill below; it creates the local SVG and extends the content
-  schema's image enum and article alt-text mapping.
+- `image` is optional. Its `src` must be a colocated `./media/<cover-name>.svg`
+  with a lowercase-hyphenated name; `alt` must be meaningful, nonempty text.
+  Astro validates and emits the asset. Cards, the featured story, article, and
+  social metadata use the same cover, without a shared image-ID registry.
+- Keep post-specific screenshots and diagrams in that post's `media/` folder.
+  Markdown image syntax such as `![Deployment progress](./media/deployment-progress.png)`
+  works in both Markdown and MDX. For JSX, import the image and use Astro's
+  `Image` component; a literal `<img src="./media/...">` is a browser-relative URL,
+  not an asset import. Astro emits local images under `_astro/` and supplies the
+  configured `BLOG_BASE_PATH`; do not prefix generated asset URLs again.
+- Shared branding and author photos remain in `public/assets/brand/` and
+  `public/assets/authors/`. Treat media as publishable: draft visibility is not an
+  access-control mechanism for assets imported during a build.
 - Markdown headings generate article navigation. Fenced code blocks are
   syntax-highlighted and get accessible copy controls when JavaScript and secure
   clipboard access are available.
-- MDX supports richer article markup; see `a-small-manifest.mdx` for a callout.
+- MDX supports richer article markup, including semantic callouts.
 
-Demo articles are labeled in listings and reading pages. Pages containing demo
-content are marked `noindex, nofollow`. Replace the sample content rather than
-presenting it as a real announcement.
+The seeded demo articles and demo author have been removed. The first real post,
+`src/content/posts/2026/11/introducing-app-service-builder/index.md`, is an unpublished draft
+credited to Jordan Selig with a planned launch date of **November 17, 2026**.
+It preserves the author's Word draft, with the existing roadmap and request-board
+links resolved. Visuals, approved quotes, availability details, and final launch
+destinations remain clearly marked for completion. An editorial checklist at the
+top records launch claims requiring confirmation; importing the draft does not
+verify or announce public-preview availability.
+
+Until a real article is approved, production shows an empty article collection.
+Reviewed roadmap entries and release notes remain available independently.
+Legacy illustrations stay available as reusable concept artwork. Demo labeling
+and noindex support remain for explicitly synthetic content, but output
+verification rejects demo articles in a publication build.
 
 ### Review an unpublished draft
 
@@ -795,7 +832,7 @@ The staging script rejects missing, relative, unsafe, overlapping, or previously
 populated output destinations. No source tree, dependency directory, environment
 file, or runtime process is published.
 
-Pages intentionally use file paths such as `/posts/a-small-manifest.html` and
+Pages intentionally use file paths such as `/posts/introducing-app-service-builder.html` and
 `/topics/engineering.html`. The checked-in Builder static router serves exact files
 and directory prefixes; do not remove `.html` based on an assumed directory-index
 rewrite. Its extensionless SPA fallback is not a general custom-404 contract.
@@ -829,8 +866,8 @@ restored immediately afterward; the database's independent delete lock remained
 in place throughout. Both site and API are deployed, and pushes to `main` now
 target the production-environment app.
 
-This is a development/test preview with labeled demo articles and placeholder
-destinations, not a production workload or public launch. Using Builder's
+This remains a development/test preview, not a production workload or public
+launch. The first article is excluded until editorial approval. Using Builder's
 production service environment does not change its Private Preview development/
 test-only restriction or provide a production SLA.
 
@@ -839,7 +876,7 @@ test-only restriction or provide a production SLA.
 | Location | Purpose |
 | --- | --- |
 | `docs/blog-architecture.*` | Rendered diagram and editable architecture source |
-| `src/content/posts/` | Markdown/MDX writing |
+| `src/content/posts/` | Year/month/post folders with Markdown/MDX and colocated media |
 | `src/config/site.ts` | Site identity and resource, product, and footer destinations |
 | `src/data/` | Author and topic registries |
 | `.github/skills/` | Article drafting and publication-readiness guidance |
@@ -848,10 +885,10 @@ test-only restriction or provide a production SLA.
 | `src/pages/` | Static publication routes |
 | `src/styles/global.css` | Shared design tokens and responsive layouts |
 | `public/assets/brand/` | Original supplied App Service Builder SVG |
-| `public/assets/illustrations/` | Original demo artwork |
+| `public/assets/illustrations/` | Original article concept artwork |
 | `scripts/stage-builder.mjs` | Safe Builder artifact staging |
 | `scripts/verify-output.mjs` | Generated-file, link, anchor, and draft checks |
 
 The App Service Builder symbol was supplied by the project owner and is retained
-unaltered. No logo license or right of redistribution is implied. Demo writing and
-illustrations were authored for this site; AKS blog content and imagery are not copied.
+unaltered. No logo license or right of redistribution is implied. Illustrations
+were authored for this site; AKS blog content and imagery are not copied.

@@ -5,8 +5,12 @@ import { isAuthorId } from "./data/authors";
 import { isTopicId } from "./data/topics";
 
 const posts = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
-  schema: z.object({
+  loader: glob({
+    pattern: "**/*.{md,mdx}",
+    base: "./src/content/posts",
+    generateId: ({ entry }) => entry,
+  }),
+  schema: ({ image }) => z.object({
     title: z.string().min(1),
     summary: z.string().min(1),
     date: z.coerce.date(),
@@ -16,7 +20,16 @@ const posts = defineCollection({
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     demo: z.boolean().default(false),
-    image: z.enum(["manifest", "workflow", "layers"]).optional(),
+    image: z.object({
+      src: z.preprocess((value, context) => {
+        if (typeof value !== "string" || !/^\.\/media\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(value)) {
+          context.addIssue({ code: "custom", message: "Use a colocated ./media/<cover-name>.svg." });
+          return z.NEVER;
+        }
+        return value;
+      }, image()),
+      alt: z.string().trim().min(1),
+    }).optional(),
   }),
 });
 

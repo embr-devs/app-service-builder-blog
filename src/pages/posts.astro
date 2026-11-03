@@ -33,7 +33,7 @@ const posts = await getPosts();
         <p data-empty-message>Try another search or explore a different topic.</p>
         <button type="button" class="text-link" data-clear-search>Clear search and filters <Icon name="arrow-right" size={18} /></button>
       </div>
-      {posts.length === 0 && <p class="empty-editorial">The first article is still being written. Check back soon.</p>}
+      {posts.length === 0 && <p class="empty-editorial">No articles have been published yet.</p>}
     </section>
   </main>
   <script>

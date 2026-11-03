@@ -1,21 +1,21 @@
 ---
 import type { Post } from "../lib/posts";
+import { Image } from "astro:assets";
 import { getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import PostMeta from "./PostMeta.astro";
 import ArticleViews from "./ArticleViews.astro";
 import ArticleEngagement from "./ArticleEngagement.astro";
 import Icon from "./Icon.astro";
-import { sitePath } from "../lib/urls";
 interface Props { post: Post; variant?: "story" | "row"; showViews?: boolean }
 const { post, variant = "story", showViews = false } = Astro.props;
-const url = postUrl(post.id);
+const url = postUrl(post.slug);
 const topic = post.data.tags[0];
 ---
 <article class:list={["post-card", `post-card-${variant}`]} data-post-card data-title={post.data.title} data-summary={post.data.summary} data-tags={JSON.stringify(post.data.tags)}>
   <a href={url} class:list={["post-art", { "post-art-text": !post.data.image }]} tabindex="-1" aria-hidden="true">
     {post.data.image
-      ? <img src={sitePath(`/assets/illustrations/${post.data.image}.svg`)} alt="" width="960" height="680" loading="lazy" />
+      ? <Image src={post.data.image.src} alt="" width="960" height="680" loading="lazy" />
       : <div class="type-art"><span aria-hidden="true">{`<a>`}</span><span>A better way<br />to find your way.</span></div>}
   </a>
   <div class="post-card-content">
@@ -24,8 +24,8 @@ const topic = post.data.tags[0];
     <div class="post-card-bottom">
       {topic && <a class="topic-label" href={topicUrl(topic)}>{getTopic(topic).label}</a>}
       <PostMeta post={post} />
-      {showViews && !post.data.draft && <ArticleViews slug={post.id} readOnly />}
-      {showViews && !post.data.draft && <ArticleEngagement slug={post.id} />}
+      {showViews && !post.data.draft && <ArticleViews slug={post.slug} readOnly />}
+      {showViews && !post.data.draft && <ArticleEngagement slug={post.slug} />}
     </div>
   </div>
 </article>

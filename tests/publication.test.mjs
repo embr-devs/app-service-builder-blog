@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { test } from "node:test";
+
+test("the article collection contains the real launch draft, not seeded demo content", async () => {
+  const directory = new URL("../src/content/posts/", import.meta.url);
+  const files = await readdir(directory, { recursive: true });
+  assert.ok(files.includes("2026/11/introducing-app-service-builder/index.md"));
+  for (const name of files.filter(name => /\.mdx?$/.test(name))) {
+    const source = await readFile(new URL(name, directory), "utf8");
+    const frontmatter = source.match(/^---\n([\s\S]*?)\n---\n/)?.[1];
+    assert.ok(frontmatter);
+    assert.doesNotMatch(frontmatter, /^demo:\s*true$|^author:\s*demo-editor$/m);
+  }
+  for (const name of [
+    "a-small-manifest.mdx", "a-better-local-loop.md", "build-is-not-deploy.md",
+    "static-does-not-mean-simple.md", "links-that-are-not-ready.md", "unpublished-example.md",
+  ]) assert.ok(!files.includes(name), `Seeded article remains: ${name}`);
+});
+
+test("the launch article retains approved metadata and unfinished editorial slots privately", async () => {
+  const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
+  for (const field of [
+    "date: 2026-11-17", "author: jordan-selig", "draft: true", "demo: false",
+    "featured: true", "src: ./media/announcement-cover.svg",
+  ]) assert.ok(source.includes(field), `Missing launch metadata: ${field}`);
+  for (const slot of [
+    "EARLY-ACCESS CUSTOMER QUOTE", "OPTIONAL SECOND CUSTOMER QUOTE",
+  ]) assert.ok(source.includes(`**${slot}:**`), `Missing editorial slot: ${slot}`);
+  assert.ok(source.includes("[public roadmap](/roadmap.html)"));
+  assert.ok(source.includes("[submit feature requests and vote on existing ones](/feature-requests.html)"));
+  assert.doesNotMatch(source, /\]\(#\)|^# /m);
+});
+
+test("the launch walkthrough uses real colocated screenshots and qualifies the existing preview deployment", async () => {
+  const directory = new URL("../src/content/posts/2026/11/introducing-app-service-builder/", import.meta.url);
+  const source = await readFile(new URL("index.md", directory), "utf8");
+  assert.doesNotMatch(source, /VISUAL PLACEHOLDER/);
+  assert.ok(source.includes("completed steps rather than a live progress recording"));
+  assert.ok(source.includes("<!-- Screenshots captured November 3, 2026, from an existing preview app. Review against the launch UI before publication. -->"));
+  assert.doesNotMatch(source, /^\*Screenshots captured|Launch-region availability is described below/m);
+  for (const name of ["github-source.webp", "deployment-steps.webp", "running-app.webp"]) {
+    assert.ok(source.includes(`](./media/${name})`));
+    const image = await readFile(new URL(`media/${name}`, directory));
+    assert.equal(image.subarray(0, 4).toString(), "RIFF");
+    assert.equal(image.subarray(8, 12).toString(), "WEBP");
+  }
+});
+
+test("the launch draft uses confirmed availability, documentation, portal and feedback guidance", async () => {
+  const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
+  assert.ok(source.includes("available in **West US 2** and open to **all Azure subscriptions**"));
+  assert.ok(source.includes("[supported regions](https://builder.appservice.azure.com/docs/resources/regions/)"));
+  assert.ok(source.includes("[App Service Builder documentation](https://builder.appservice.azure.com/docs/)"));
+  assert.ok(source.includes("[Builder portal](https://builder.appservice.azure.com/)"));
+  assert.ok(source.includes("Use the feedback button in the Builder portal's navigation bar."));
+  assert.doesNotMatch(source, /AVAILABILITY PLACEHOLDER|Public quickstart and Preview availability\/limits|Approved launch portal URL|Confirm the launch feedback destination/);
+  assert.ok(source.includes("Ensure the separate documentation PR has landed before publication."));
+});
+
+test("publication pages no longer default to demo noindex metadata", async () => {
+  const layout = await readFile(new URL("../src/layouts/SiteLayout.astro", import.meta.url), "utf8");
+  assert.match(layout, /demo = false/);
+  assert.match(layout, /\(demo \|\| previewDrafts\)/);
+  for (const path of ["roadmap.astro", "roadmap/completed.astro"]) {
+    const page = await readFile(new URL(`../src/pages/${path}`, import.meta.url), "utf8");
+    assert.doesNotMatch(page, /<SiteLayout[^>]*\bdemo(?:\s|>)/);
+  }
+  const home = await readFile(new URL("../src/pages/index.astro", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /original demo articles|Real stories and resource links/);
+  assert.ok(home.includes("No articles have been published yet."));
+});
+
+test("the launch cover uses the approved self-contained SVG palette and colocated metadata", async () => {
+  const directory = new URL("../src/content/posts/2026/11/introducing-app-service-builder/", import.meta.url);
+  const svg = await readFile(new URL("media/announcement-cover.svg", directory), "utf8");
+  assert.match(svg, /width="960" height="680" viewBox="0 0 960 680"/);
+  assert.match(svg, /<title>[^<]+<\/title>/);
+  const logo = svg.match(/<svg[^>]*data-brand-logo=""[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+  assert.ok(logo, "The announcement must include the approved Builder logo.");
+  const brand = await readFile(new URL("../public/assets/brand/app-service-builder.svg", import.meta.url), "utf8");
+  assert.equal(logo.trim(), brand.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim(), "Preserve the original logo artwork and colors.");
+  const surroundingArt = svg.replace(logo, "");
+  const colors = new Set(["#F0ECF8", "#E7DDF4", "#DACBEE", "#947CB8", "#442679", "#FFFFFF", "#202636"]);
+  for (const [color] of surroundingArt.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)) assert.ok(colors.has(color), `Unapproved cover color: ${color}`);
+  assert.doesNotMatch(svg, /<script|<foreignObject|<image|<animate|\bon\w+=|\bhref=/i);
+  const ids = new Set([...svg.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+  for (const [, reference] of svg.matchAll(/url\(([^)]+)\)/g)) {
+    assert.match(reference, /^#[a-zA-Z][\w-]*$/);
+    assert.ok(ids.has(reference.slice(1)), `Missing local SVG definition: ${reference}`);
+  }
+  const post = await readFile(new URL("index.md", directory), "utf8");
+  const article = await readFile(new URL("../src/pages/posts/[slug].astro", import.meta.url), "utf8");
+  assert.match(post, /src: \.\/media\/announcement-cover\.svg/);
+  assert.match(post, /alt: "Introducing Azure App Service Builder/);
+  assert.match(article, /<Image src=\{image\.src\} alt=\{image\.alt\}/);
+});

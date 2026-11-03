@@ -41,7 +41,8 @@ test("topic and search filters combine rather than override each other", () => {
 });
 
 test("author and topic references require known own properties", () => {
-  assert.equal(isAuthorId("demo-editor"), true);
+  assert.equal(isAuthorId("jordan-selig"), true);
+  assert.equal(isAuthorId("demo-editor"), false);
   assert.equal(isAuthorId("toString"), false);
   assert.equal(isTopicId("engineering"), true);
   assert.equal(isTopicId("constructor"), false);

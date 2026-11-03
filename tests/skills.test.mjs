@@ -32,8 +32,9 @@ test("article creation and review share the cover standard and generation workfl
   assert.ok(write.includes("`generate-builder-cover` by default"));
   assert.ok(write.includes("../generate-builder-cover/SKILL.md"));
   assert.ok(cover.includes("`DESIGN.md` is the single authority"));
-  assert.ok(cover.includes("Register the new ID"));
-  assert.ok(cover.includes("illustrationAlts"));
+  assert.ok(cover.includes("src: ./media/cover.svg"));
+  assert.ok(cover.includes("descriptive `alt` text"));
+  assert.ok(write.includes("YYYY/MM/<lowercase-hyphenated-slug>/index.md"));
   assert.ok(review.includes("Cover consistency"));
   assert.ok(design.includes("## Article cover standard"));
   for (const color of ["#F0ECF8", "#442679", "#EAF2ED", "#365943", "#F3EEE5", "#715C41"]) {

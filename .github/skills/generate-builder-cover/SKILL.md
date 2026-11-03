@@ -20,8 +20,8 @@ Read `DESIGN.md`, especially Article cover standard, and the existing artwork:
 
 Also read `src/content.config.ts`, `src/pages/posts/[slug].astro`,
 `src/components/PostCard.astro`, `src/pages/index.astro`, and
-`src/layouts/SiteLayout.astro`. Confirm the image paths, allowed IDs, alt-text
-mapping, crops, and social metadata before changing anything.
+`src/layouts/SiteLayout.astro`. Confirm the colocated image schema, alt text,
+crops, asset emission, and social metadata before changing anything.
 `DESIGN.md` is the single authority for the palette and illustration rules;
 do not maintain a second competing color table here.
 
@@ -46,30 +46,34 @@ Treat supplied images as references only when publication/use rights are clear.
 Never copy another blog's artwork, imitate a named living artist, invent logos,
 or disclose private article text to an external generation service. If a future
 request explicitly needs an image model, obtain approval for the service,
-data destination, and any cost; still apply this standard and register a
-compatible local asset. The current SVG-only renderer does not accept a PNG
+data destination, and any cost; still apply this standard and integrate a
+compatible local asset. The cover schema does not accept a PNG
 just because it has been renamed to .svg.
 
 ## Draw and integrate a real asset
 
-1. Choose a stable lowercase-hyphenated cover ID, normally the article slug.
-   Save actual SVG markup as `public/assets/illustrations/<cover-id>.svg`.
-   Do not overwrite another article's shared illustration to customize one post.
+1. Save actual SVG markup as `media/cover.svg` beside the article's `index.md` or
+   `index.mdx` in `src/content/posts/YYYY/MM/<slug>/`. Other cover filenames must
+   be lowercase-hyphenated. Do not overwrite another article's artwork.
 2. Compose an opaque, self-contained 960 x 680 illustration. Follow the approved
    palette, central safe region, strokes, and typography in `DESIGN.md`.
    Prefer no text; label conceptual relationships only when useful and accurate.
    Include a useful SVG `<title>`. No scripts, event attributes, `foreignObject`,
    animation, remote references, embedded raster data, or external fonts.
-3. Register the new ID in the `image` enum in `src/content.config.ts` and add its
-   descriptive alt text to `illustrationAlts` in `src/pages/posts/[slug].astro`.
-   Do not weaken validation to accept arbitrary strings. Set the article's
-   `image` frontmatter to that ID; keep `draft: true`.
+3. Set the article's `image` frontmatter to an object containing
+   `src: ./media/cover.svg` and descriptive `alt` text; keep `draft: true`.
+   Astro's image schema validates the import and provides metadata to each
+   rendering surface. No image-ID enum or template alt-text registry needs editing.
+   Do not weaken validation to allow remote, public-directory, or traversal paths.
 4. Preserve the existing rendering contract: cards and featured art use the
    same local SVG and decorative empty alt text; the article uses informative
-   alt text; social metadata uses the same image URL. Never invent new
+   alt text; social metadata uses the same emitted image URL. Astro already
+   includes the deployment base in generated asset URLs; never prefix it twice.
+   Never invent new
    frontmatter properties or leave an unwired asset/prompt as "complete."
-5. Reuse an existing registered cover only if the author explicitly chooses
-   reuse. Honor an explicit request for no cover; report that choice rather
+5. Reuse an existing cover only if the author explicitly chooses reuse; keep an
+   owned copy in the post's media folder. Honor an explicit request for no cover;
+   report that choice rather
    than generating unwanted artwork. If the article is not ready to support
    an honest visual, report the blocker, not a success-shaped placeholder.
 

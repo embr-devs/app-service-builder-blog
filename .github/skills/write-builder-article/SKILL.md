@@ -74,9 +74,12 @@ to that author's articles on the next build.
 
 ## Create a draft with supported metadata
 
-Use `src/content/posts/<lowercase-hyphenated-slug>.md` or `.mdx`, without nested
-folders. Public routes use `/posts/<slug>.html`. Use the site's route conventions
-for all internal article/topic links.
+Use `src/content/posts/YYYY/MM/<lowercase-hyphenated-slug>/index.md` or `index.mdx`,
+with post-specific images in the adjacent `media/` folder. Year/month must match
+the frontmatter publication date in UTC. Slugs must be globally unique, including
+drafts; do not override the content ID in frontmatter. Public routes stay
+`/posts/<slug>.html`, independent of the source folders. Use the site's route
+conventions for all internal article/topic links.
 
 The following is a template, not real identity, publication data, or a runnable
 post until its placeholders are replaced:
@@ -103,16 +106,31 @@ to make them appear real.
 The date controls display and sorting, not scheduled publication. Visibility is
 controlled by `draft`; a future date does not keep `draft: false` content private.
 
-`image` is optional in the schema; its registered IDs currently include
-`manifest`, `workflow`, and `layers`. As part of drafting a new article, invoke
+`image` is optional and contains a colocated SVG path plus meaningful alt text:
+
+```yaml
+image:
+  src: ./media/cover.svg
+  alt: "<describe the cover's concrete idea>"
+```
+
+The cover filename must be lowercase-hyphenated. No shared image-ID registry or
+template edit is needed; Astro validates the asset and emits its URL for article,
+card, featured, and social use. Use Markdown image syntax with `./media/...`
+for body screenshots/diagrams in both Markdown and MDX. For JSX, import the asset
+and use Astro's `Image` component; literal relative `<img src>` paths are not
+asset imports. Never prefix Astro-generated asset URLs a second time.
+Keep shared brand and author assets in their existing public directories.
+
+As part of drafting a new article, invoke
 `generate-builder-cover` by default (or read and follow
 `../generate-builder-cover/SKILL.md` if skill invocation is unavailable).
 Generate and integrate a new article-specific SVG using the Article cover
 standard in `DESIGN.md`. Honor an explicit no-cover or reuse request.
 The author can supply a visual brief or revise the subject, composition, and
 approved palette family; do not ask for input already supplied by the article.
-Do not stop at a prompt: deliver the asset, register its image ID and alt text,
-and set the frontmatter as described by the cover skill.
+Do not stop at a prompt: deliver the colocated asset and set its source and alt
+text in frontmatter as described by the cover skill.
 Do not claim a concept illustration is a real product screenshot.
 Only one published article may be featured; do not replace it without editorial
 direction. New topic IDs need an intentional registry change, not free-form tags.

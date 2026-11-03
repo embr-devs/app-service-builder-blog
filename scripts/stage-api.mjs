@@ -1,14 +1,18 @@
-import { cp, readdir, readFile, writeFile } from "node:fs/promises";
+import { cp, readFile, writeFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { stageBuilderOutput } from "./stage-builder.mjs";
 import { withoutBasePath } from "../src/lib/base-path.mjs";
+import { publishedPostSlugs } from "../api/published-posts.mjs";
 
 const output = await stageBuilderOutput();
-const slugs = (await readdir(resolve(output, "posts")))
-  .filter((name) => name.endsWith(".html"))
-  .map((name) => name.slice(0, -5)).sort();
-if (!slugs.length) throw new Error("No published articles found.");
+const searchEntries = JSON.parse(await readFile(resolve(output, "search-index.json"), "utf8"));
+const slugs = publishedPostSlugs(searchEntries);
+for (const slug of slugs) {
+  if (!(await stat(resolve(output, "posts", `${slug}.html`))).isFile()) {
+    throw new Error(`Missing published article output: ${slug}`);
+  }
+}
 const api = resolve(output, "../api");
 await cp("api", api, {
   recursive: true,
@@ -16,8 +20,6 @@ await cp("api", api, {
     ["node_modules", "tests", "published-posts.json", "published-roadmap.json", "setup.mjs", "schema.sql", "migrate-votes.mjs"].includes(segment)),
 });
 await writeFile(resolve(api, "published-posts.json"), JSON.stringify(slugs) + "\n");
-const searchEntries = JSON.parse(await readFile(resolve(output, "search-index.json"), "utf8"));
-if (!Array.isArray(searchEntries)) throw new Error("Missing published search entries.");
 const roadmapSlugs = searchEntries.filter((entry) => entry.kind === "Roadmap").map((entry) => {
   const path = typeof entry.url === "string" ? withoutBasePath(entry.url, process.env.BLOG_BASE_PATH) : undefined;
   const match = path !== undefined

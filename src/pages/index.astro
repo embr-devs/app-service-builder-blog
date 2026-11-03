@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { Image } from "astro:assets";
 import Icon from "../components/Icon.astro";
 import PostMeta from "../components/PostMeta.astro";
 import PostCard from "../components/PostCard.astro";
@@ -13,38 +14,33 @@ import "../styles/home.css";
 
 const posts = await getPosts();
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
-const recent = posts.filter((post) => post.id !== featured?.id);
+const recent = posts.filter((post) => post.slug !== featured?.slug);
 const author = featured ? getAuthor(featured.data.author) : undefined;
 const demo = posts.some((post) => post.data.demo);
 ---
 <SiteLayout demo={demo}>
   <main id="main" class="page-shell home-journal">
-    <section class="journal-intro" aria-labelledby="page-heading">
-      <h1 id="page-heading">The blog</h1>
-      <p>Engineering notes, practical guides, and ideas from the Builder community.</p>
-    </section>
+    <h1 class="sr-only">App Service Builder Blog</h1>
 
     {featured && (
       <section class:list={["journal-feature", { "journal-feature-text": !featured.data.image }]} aria-labelledby="featured-heading">
         {featured.data.image && (
-          <a class="journal-feature-art" href={postUrl(featured.id)} tabindex="-1" aria-hidden="true">
-            <img src={sitePath(`/assets/illustrations/${featured.data.image}.svg`)} alt="" width="960" height="680" fetchpriority="high" />
+          <a class="journal-feature-art" href={postUrl(featured.slug)} tabindex="-1" aria-hidden="true">
+            <Image src={featured.data.image.src} alt="" width="960" height="680" fetchpriority="high" />
           </a>
         )}
         <div class="journal-feature-content">
-          <h2 id="featured-heading"><a href={postUrl(featured.id)}>{featured.data.title}</a></h2>
+          <h2 id="featured-heading"><a href={postUrl(featured.slug)}>{featured.data.title}</a></h2>
           <p class="journal-feature-summary">{featured.data.summary}</p>
           <div class="journal-feature-tags">
             {featured.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}
           </div>
           {author && <div class="journal-feature-author"><AuthorByline author={author}><PostMeta post={featured} /></AuthorByline></div>}
-          {!featured.data.draft && <div class="post-card-counts journal-counts"><ArticleViews slug={featured.id} readOnly /><ArticleEngagement slug={featured.id} /></div>}
-          <a class="text-link journal-read" href={postUrl(featured.id)}>Read the story <Icon name="arrow-right" size={18} /></a>
+          {!featured.data.draft && <div class="post-card-counts journal-counts"><ArticleViews slug={featured.slug} readOnly /><ArticleEngagement slug={featured.slug} /></div>}
+          <a class="text-link journal-read" href={postUrl(featured.slug)}>Read the story <Icon name="arrow-right" size={18} /></a>
         </div>
       </section>
     )}
-
-    {demo && <p class="preview-note"><span class="preview-mark" aria-hidden="true"></span><strong>A work in progress, on purpose.</strong> These are original demo articles. Real stories and resource links are on their way.</p>}
 
     <section class="journal-latest" aria-labelledby="latest-heading">
       <div class="journal-latest-heading">
@@ -53,7 +49,7 @@ const demo = posts.some((post) => post.data.demo);
       </div>
       {recent.length > 0
         ? <div class="journal-list">{recent.slice(0, 4).map((post) => <PostCard post={post} variant="row" showViews />)}</div>
-        : <p class="empty-editorial">More stories will find a home here.</p>}
+        : <p class="empty-editorial">{featured ? "More articles are on the way." : "No articles have been published yet."}</p>}
     </section>
   </main>
 </SiteLayout>

@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import { Image } from "astro:assets";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import Icon from "../../components/Icon.astro";
 import PostMeta from "../../components/PostMeta.astro";
@@ -13,11 +14,11 @@ import { sitePath } from "../../lib/urls";
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({
-    params: { slug: post.id },
+    params: { slug: post.slug },
     props: {
       post,
       related: posts.filter((candidate) =>
-        candidate.id !== post.id && candidate.data.tags.some((tag) => post.data.tags.includes(tag))).slice(0, 2),
+        candidate.slug !== post.slug && candidate.data.tags.some((tag) => post.data.tags.includes(tag))).slice(0, 2),
     },
   }));
 }
@@ -26,34 +27,29 @@ const { post, related } = Astro.props;
 const { Content, headings } = await render(post);
 const author = getAuthor(post.data.author);
 const toc = headings.filter((heading) => heading.depth === 2);
-const image = post.data.image ? `/assets/illustrations/${post.data.image}.svg` : undefined;
-const illustrationAlts = {
-  manifest: "An original illustration of a source folder, builder.yaml, and a static website.",
-  workflow: "An original illustration separating source, build output, and serving.",
-  layers: "An original illustration of content, design, and build as separate layers.",
-};
+const image = post.data.image;
 ---
-<SiteLayout title={post.data.title} description={post.data.summary} image={image} article demo={post.data.demo}>
+<SiteLayout title={post.data.title} description={post.data.summary} image={image?.src} article demo={post.data.demo}>
   <main id="main" class="page-shell article-page">
     <a href={sitePath("/posts.html")} class="back-link"><Icon name="arrow-left" size={17} /> All articles</a>
     <header class="article-header">
       <h1>{post.data.title}</h1>
       <p class="article-deck">{post.data.summary}</p>
       <div class="article-byline">
-        <AuthorByline author={author} variant="full"><PostMeta post={post} />{!post.data.draft && <ArticleViews slug={post.id} />}</AuthorByline>
+        <AuthorByline author={author} variant="full"><PostMeta post={post} />{!post.data.draft && <ArticleViews slug={post.slug} />}</AuthorByline>
         <div class="article-tags">{post.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}</div>
       </div>
       {post.data.demo && <p class="article-demo-notice">Demo article &middot; Sample writing and dates, not a product announcement.</p>}
     </header>
     <div class="article-layout">
       <article class="article-body">
-        {image && post.data.image && <figure class="article-illustration"><img src={sitePath(image)} alt={illustrationAlts[post.data.image]} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
+        {image && <figure class="article-illustration"><Image src={image.src} alt={image.alt} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
         <div class="prose"><Content /></div>
         <div class="article-end"><span aria-hidden="true">&mdash;</span><p>Thanks for reading. Keep building.</p><a class="text-link" href={sitePath("/posts.html")}>Find another perspective <Icon name="arrow-right" size={18} /></a></div>
-        {!post.data.draft && <ArticleComments postPath={postDiscussionKey(post.id)} />}
+        {!post.data.draft && <ArticleComments postPath={postDiscussionKey(post.slug)} />}
       </article>
       {toc.length > 0 && <aside class="article-sidebar"><nav aria-label="On this page"><h2>In this article</h2><ol>{toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav><p class="sidebar-note">A little insight.<br />A better build.</p></aside>}
     </div>
-    {related.length > 0 && <section class="related-section" aria-labelledby="related-heading"><h2 id="related-heading">Keep the thread going.</h2><div class="related-stories">{related.map((candidate) => <a href={postUrl(candidate.id)}><h3>{candidate.data.title}</h3><p>{candidate.data.summary}</p><span>Read the story <Icon name="arrow-up-right" size={18} /></span></a>)}</div></section>}
+    {related.length > 0 && <section class="related-section" aria-labelledby="related-heading"><h2 id="related-heading">Keep the thread going.</h2><div class="related-stories">{related.map((candidate) => <a href={postUrl(candidate.slug)}><h3>{candidate.data.title}</h3><p>{candidate.data.summary}</p><span>Read the story <Icon name="arrow-up-right" size={18} /></span></a>)}</div></section>}
   </main>
 </SiteLayout>

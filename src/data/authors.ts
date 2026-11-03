@@ -8,10 +8,13 @@ export interface Author {
 }
 
 export const authors = {
-  "demo-editor": {
-    name: "Demo editorial team",
-    initials: "B",
-    role: "Sample author",
+  "jordan-selig": {
+    name: "Jordan Selig",
+    initials: "JS",
+    role: "Senior Product Manager, Azure App Service",
+    photo: "/assets/authors/jordan-selig.webp",
+    linkedin: "https://www.linkedin.com/in/jordan-selig/",
+    github: "https://github.com/seligj95",
   },
 } as const satisfies Record<string, Author>;
 
