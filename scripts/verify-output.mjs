@@ -145,10 +145,10 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
   }
 }
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing", "pull-request-previews"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
   assert.ok(card.includes('data-availability="Not yet available"'), `Planned integration must remain unavailable: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
@@ -156,7 +156,7 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
 assert.match(board, /Initial delivery is planned as an Azure CLI extension/);
 assert.match(board, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);
 assert.match(board, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
-for (const id of ["azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping"]) {
+for (const id of ["azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support", "runtime-logs", "service-connections", "azure-activity-logs", "azure-policy-support", "azure-resources", "builder-portal", "github-repositories"]) {
   const item = roadmap.find(item => item.id === id);
   const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url.includes(`?item=${id}#`));
   assert.ok(item && entry, `Missing separate planned search item: ${id}`);
@@ -175,11 +175,27 @@ for (const id of ["pull-request-previews", "persistent-environment-grouping"]) {
   assert.doesNotMatch(JSON.stringify(roadmap.find(item => item.id === id)), /Ignite|\bdemo\b/i,
     `Environment roadmap must not expose internal demo targets: ${id}`);
 }
-assert.match(board, /Generic required-tag enforcement has been validated for a Builder App scenario; broader service-specific policy coverage remains under qualification/);
+assert.match(board, /Selecting an attached user-assigned identity with identityResourceId supports user-assigned-only export; a system-assigned companion is not required/);
+assert.match(board, /Without identityResourceId, a system-assigned app identity is required/);
+assert.doesNotMatch(board, /requires a system-assigned app identity to remain enabled, even when selecting/);
+assert.match(board, /identity-only update can redeploy retained build output without rebuilding source/);
+assert.match(board, /Creation access setup can be skipped and configured later/);
+assert.match(board, /does not assert required sign-in by default for every new app/);
+assert.match(board, /BCP081[\s\S]*does not establish strong typing or property-schema validation/);
+assert.match(board, /replica-aware bounded snapshot, not a continuous stream/);
+assert.match(board, /not included in the published Builder CLI/);
+assert.match(board, /not part of the released onboarding experience/);
+assert.match(board, /named nonsecret connection settings for Azure Blob Storage, Foundry, and PostgreSQL/);
+assert.match(board, /Azure Activity Log already records sampled Builder ARM resource create, update, delete, and policy-denial events/);
+assert.match(board, /Require a tag on resources policy can deny a Builder app resource update when its required tag is missing/);
+assert.match(board, /Broader service-specific policy coverage remains under qualification/);
 assert.match(board, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
 assert.match(board, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
 assert.match(board, /the existing preview offer remains unchanged/);
 assert.match(board, /not live charging or a completed billing implementation/);
+assert.match(board, /outbound VNet integration is not available today/);
+assert.match(board, /private inbound endpoints for Builder apps are not available today/);
+assert.match(board, /not outbound VNet integration or private access to Builder management endpoints/);
 assert.doesNotMatch(JSON.stringify(searchEntries), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,
   "Public search output must not expose billing targets or prices.");
 assert.deepEqual(searchEntries.filter(entry => entry.kind === "Roadmap").map(entry => {

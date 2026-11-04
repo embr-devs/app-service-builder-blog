@@ -635,13 +635,16 @@ The November 2, 2026 update adds Static Web Apps migration tooling and hosted
 functions as items #43 and #44 without changing existing records.
 The environment clarification reuses ephemeral previews as item #25 and adds
 persistent-environment grouping as item #45.
-All 45 items are nonprovisional:
-sixteen Done, fifteen In progress, and fourteen Backlog.
-Twenty-one are available in Private preview; twenty-four are Not yet
+The November 4, 2026 refresh clarifies existing capabilities without changing
+their states or completion dates, and adds outbound VNet integration and private
+inbound endpoints as items #46 and #47.
+All 47 items are nonprovisional:
+sixteen Done, fifteen In progress, and sixteen Backlog.
+Twenty-one are available in Private preview; twenty-six are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
-unchanged items retain their October 12 or October 31 confirmation.
+unchanged items retain their earlier confirmations.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 
@@ -650,18 +653,46 @@ The refreshed scope is aligned with the public
 and its linked guides. GitHub and Microsoft Entra visitor sign-in and managed
 identity record the initial supported implementation as Done / Private preview,
 not qualification of every provider, tenant, or destination-service combination.
-User-assigned-only identity works for app code; runtime log export still requires
-a system-assigned app identity, even when an attached user-assigned identity sends
-the logs. Export is environment-enabled, ARM-only, and uses customer-provisioned
-Log Analytics/DCE/DCR resources; live Portal streaming remains unavailable.
+Identity can be configured during creation or on the Identity page, including
+creating a user-assigned identity in the Portal. Save and deploy applies it to the
+running app after successful deployment. Identity-only changes can redeploy
+retained output without a source rebuild; changing app variables requires a new
+build. Destination permissions and network access remain customer-owned, and
+documented identity support does not qualify every runtime credential path.
+Runtime log export supports user-assigned-only identity when `identityResourceId`
+selects an attached identity; without that selector it requires system-assigned
+identity. Export remains environment-enabled and ARM-only, with a customer-owned
+workspace, custom table, DCE/DCR, ingestion role, and network access. Verify newly
+arrived records: this contract refresh is not a new end-to-end export test.
+Live Portal streaming remains unavailable. Planned replica-aware CLI log snapshots
+are bounded reads, not continuous streams or a newly published CLI capability.
+
+Creation's Access step offers identity and visitor-authentication setup before
+first deployment, including an opt-in tenant sign-in preset. Both choices can be
+skipped and configured later; required sign-in is not asserted as the default for
+every new app. The Authentication page combines provider setup, access rules,
+Save, and Test sign-in. GitHub source authorization remains separate from visitor
+authentication. Source selection can restore a saved connection across reloads,
+offers Change account, waits for the full repository inventory, and preserves
+source/template choices across creation-region changes.
+
+ARM JSON and Bicep-emitted JSON can provision and update app resource settings,
+separately from source authorization, builds, and runtime deployment. Bicep
+`BCP081` can mean missing resource property types; emitted JSON is not a
+strong-typing guarantee. What-if predictions can include computed/omitted-field
+noise, so review intended writable settings and subsequent readback.
 ZIP source deployment does not complete first-class GitHub Actions integration,
-and inline Portal template forks do not complete no-YAML onboarding. Positive-minimum
+and inline Portal template forks do not complete no-YAML onboarding. Planned review
+and commit of exact generated `builder.yaml` content remains under qualification,
+including repository-ownership, source-revision, and existing-file guards; it is
+not a released customer workflow. Positive-minimum
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
 
-Azure Policy integration is In progress / Not yet available. Generic required-tag
-enforcement has been validated for a Builder App scenario; broader service-specific
-policy coverage remains under qualification. This is not broad compliance assurance
+Azure Policy integration is In progress / Not yet available for broader coverage.
+The generic built-in Require a tag on resources policy can deny resource writes
+with missing tags; this limited enforcement is documented and observed.
+Broader service-specific policy coverage remains under qualification, not broad compliance assurance
 or a shipped Builder-specific policy pack. The separate built-in Azure Policy
 inventory/catalog is Backlog / Not yet available; definitions, scenarios, effects,
 aliases, assignability, and documentation still need delivery and qualification.
@@ -675,6 +706,19 @@ underway, not because charging has started. Billing model, meters, pricing,
 and transition remain undecided; the existing preview offer is unchanged.
 These six additions have no completion dates, public ETAs, pricing commitments,
 or promised future free or paid terms.
+
+Azure Activity Log already records sampled resource create, update, delete, and
+policy-denial events. Verify the events needed for an audit control and allow
+for delayed arrival. Management events do not prove a healthy serving deployment
+or a complete source-build/activation/request history. The broader Activity Logs
+card remains Backlog / Not yet available for comprehensive audit/lifecycle coverage.
+
+Service connections remain In progress / Not yet available. Intended scope is
+named nonsecret settings for Azure Blob Storage, Foundry, and PostgreSQL in
+versioned configuration, with environment-variable mapping and optional identity
+selection. This does not deliver a wizard, CLI workflow, automatic grants, secure
+credential store, or a Builder-managed database; customer availability remains
+unverified.
 
 The initial Azure CLI extension retains item #32 (`azure-cli-integration`);
 later native built-in Azure CLI commands have item #42
@@ -707,11 +751,22 @@ without a new ARM abstraction. Grouping does not promise deployment slots, manag
 traffic splitting, automatic promotion, A/B routing, or shared state. Environment
 labels do not qualify production workloads. Neither item has a completion date.
 
+Planned outbound VNet integration is item #46 (`vnet-integration`);
+private inbound endpoints are item #47 (`private-endpoint-support`). Both are
+Backlog / Not yet available, without completion dates or public ETAs. Outbound
+integration targets app access to dependencies in a customer-owned virtual network;
+subnets, DNS, routes, egress permissions, integration model, regions, and limits
+remain undefined. Inbound endpoints target private access to the app through a
+customer private endpoint/Private Link experience; placement, approval, DNS,
+public-access controls, regions, and limits remain undefined. Neither implies
+automatic outbound connectivity or private management-endpoint access. No SKU,
+pricing, or support guarantee has been selected.
+
 The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.
 Generic ARM requests and customer-owned database connections do not establish
-delivery of those integrations; an Activity Logs investigation alone is not
-working audit support. Configuration-file onboarding remains under qualification
+delivery of those integrations; narrow management-event samples do not establish
+comprehensive audit support. Configuration-file onboarding remains under qualification
 and not ready for use. Copilot support still refers to the app canvas, and Azure
 resource management to ARM rather than Azure portal integration.
 Customer runtime metrics, custom domains, first-class service connections,
