@@ -8,7 +8,7 @@ export function createApp({ store, slugs, origin, engagement, roadmapSlugs = [],
   const published = new Set(slugs);
   const roadmap = new Set(roadmapSlugs);
   if (roadmapSlugs.some((slug) => !slugPattern.test(slug) || slug === "completed")) throw new Error("Invalid roadmap manifest.");
-  if (!published.size || slugs.some((slug) => !slugPattern.test(slug))) throw new Error("Invalid published article manifest.");
+  if (published.size !== slugs.length || slugs.some((slug) => !slugPattern.test(slug))) throw new Error("Invalid published article manifest.");
   if (new URL(origin).origin !== origin) throw new Error("SITE_URL must be an origin.");
   let windowStart = now();
   let requests = 0;
