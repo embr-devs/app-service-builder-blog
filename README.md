@@ -553,6 +553,9 @@ DESTINATION_DIR=/absolute/path/to/fresh-api-output npm run build:api
 ```
 
 This generates `api/` with runtime dependencies and the public-route allowlist.
+An empty article allowlist is valid for a release-note or roadmap-only site:
+the API can start and serve health, feature requests, voting, and roadmap
+engagement while article view and engagement endpoints return 404.
 Compute startup is `node api/server.mjs` from the generated output root;
 Builder web components must not declare a scalar `output` field.
 The existing `build:builder` stages static content only. Both are declared in
