@@ -80,9 +80,10 @@ test("blocked session storage reads without inflating counts; failures never bec
 
 test("drafts omit view tracking and API manifest comes only from built public routes", async () => {
   const article = await readFile(new URL("../src/pages/posts/[slug].astro", import.meta.url), "utf8");
-  assert.match(article, /!post\.data\.draft && <ArticleViews/);
+  assert.match(article, /const published = isPostPublished\(post\.data\)/);
+  assert.match(article, /published && <ArticleViews/);
   const card = await readFile(new URL("../src/components/PostCard.astro", import.meta.url), "utf8");
-  assert.match(card, /showViews && !post\.data\.draft && <ArticleViews slug=\{post\.slug\} readOnly/);
+  assert.match(card, /showViews && isPostPublished\(post\.data\) && <ArticleViews slug=\{post\.slug\} readOnly/);
   const archive = await readFile(new URL("../src/pages/posts.astro", import.meta.url), "utf8");
   assert.match(archive, /<PostCard post=\{post\} variant="row" showViews/);
   const staging = await readFile(new URL("../scripts/stage-api.mjs", import.meta.url), "utf8");

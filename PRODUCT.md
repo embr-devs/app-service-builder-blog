@@ -24,6 +24,15 @@ have shared profiles with initials or local photos, optional roles, and optional
 LinkedIn/GitHub links. A loopback development-only draft preview supports review;
 production builds always exclude unpublished articles.
 
+Approved articles can optionally use a timezone-aware `publishAt` timestamp.
+Drafts remain private regardless of scheduling. A gated hourly workflow compares
+due articles with a published-only manifest and requests a fresh Builder build
+when necessary, preserving native auto-deploy. Static and API builds share
+`BLOG_PUBLICATION_CUTOFF`. Unattended operation requires separately approved OIDC
+access, app-scoped Contributor, configuration, and live qualification; code alone
+does not enable it. Publication follows successful deployment, not an exact clock
+instant. See README scheduling and recovery guidance.
+
 Light and dark reading themes follow the system initially and remember a reader's
 explicit browser-local selection. The blog stores no server-side theme preference;
 the comments widget receives its current display theme.

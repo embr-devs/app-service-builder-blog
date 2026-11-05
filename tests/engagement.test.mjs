@@ -75,7 +75,7 @@ test("engagement is disabled locally, and failures do not fabricate zero counts"
 
 test("only published archive cards show engagement and backend uses shared comments configuration", async () => {
   const card = await readFile(new URL("../src/components/PostCard.astro", import.meta.url), "utf8");
-  assert.match(card, /showViews && !post\.data\.draft && <ArticleEngagement/);
+  assert.match(card, /showViews && isPostPublished\(post\.data\) && <ArticleEngagement/);
   const component = await readFile(new URL("../src/components/ArticleEngagement.astro", import.meta.url), "utf8");
   assert.match(component, /#comments-heading/);
   const staging = await readFile(new URL("../scripts/stage-api.mjs", import.meta.url), "utf8");

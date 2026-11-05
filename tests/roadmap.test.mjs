@@ -671,10 +671,11 @@ test("roadmap and completed work have explicit two-way view navigation", async (
 
 test("homepage covers featured and recent rows, and search cannot publish drafts", async () => {
   const homepage = await read("src/pages/index.astro");
-  assert.match(homepage, /!featured\.data\.draft &&[\s\S]*?<ArticleViews slug=\{featured\.slug\} readOnly/);
+  assert.match(homepage, /isPostPublished\(featured\.data\) &&[\s\S]*?<ArticleViews slug=\{featured\.slug\} readOnly/);
   assert.match(homepage, /<PostCard post=\{post\} variant="row" showViews/);
   const index = await read("src/pages/search-index.json.ts");
   assert.match(index, /filter\(\(post\) => !post\.data\.draft\)/);
+  assert.match(index, /getPosts\(\{ publishedOnly: true \}\)/);
   const roadmap = await read("src/lib/roadmap.ts");
   assert.match(roadmap, /!data\.draft/);
   assert.match(roadmap, /b\.data\.completedDate/);
