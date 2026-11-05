@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      verify_deployment:
+        description: "Run an approved fresh-build smoke test even when no articles are due"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +30,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       BLOG_BUILDER_RESOURCE_ID: ${{ vars.BLOG_BUILDER_RESOURCE_ID }}
       BLOG_PUBLIC_SITE_URL: ${{ vars.BLOG_PUBLIC_SITE_URL }}
+      BLOG_VERIFY_DEPLOYMENT: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_deployment }}
       SITE_URL: https://builder.appservice.azure.com
       BLOG_BASE_PATH: /blog/
     steps:

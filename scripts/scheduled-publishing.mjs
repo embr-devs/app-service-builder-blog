@@ -104,13 +104,21 @@ async function prepare() {
   await appendFile(process.env.GITHUB_ENV, `BLOG_PUBLICATION_CUTOFF=${state.cutoff}\n`);
 }
 
+export function publicationRequired(missing, deployment, {
+  event = process.env.GITHUB_EVENT_NAME,
+  requested = process.env.BLOG_VERIFY_DEPLOYMENT,
+} = {}) {
+  return missing.length > 0 || Boolean(deployment)
+    || (event === "workflow_dispatch" && requested === "true");
+}
+
 async function decide() {
   const state = await load();
   const candidate = publicationManifest.parse(JSON.parse(await readFile("dist/publication.json", "utf8")));
   if (candidate.cutoff !== state.cutoff) throw new Error("Candidate build used a different publication cutoff.");
   const live = await fetchPublication(process.env.BLOG_PUBLIC_SITE_URL);
   const missing = missingPublishedPosts(candidate, live);
-  const due = missing.length > 0 || Boolean(state.deployment);
+  const due = publicationRequired(missing, state.deployment);
   if (due && !state.deployment) {
     // Persist the intent before any Azure write so a lost runner cannot lose its request ID.
     state.deployment = github("deployments", {
@@ -127,7 +135,7 @@ async function decide() {
   }
   await save(state);
   await appendFile(process.env.GITHUB_OUTPUT, `due=${due}\n`);
-  console.log(due ? `Publication/reconciliation required for ${missing.length} missing article(s).` : "No articles are due; no Azure deployment requested.");
+  console.log(due ? `Publication/reconciliation or approved smoke test required; ${missing.length} missing article(s).` : "No articles are due; no Azure deployment requested.");
 }
 
 export async function deployPublication(state, {

@@ -360,7 +360,8 @@ display/sorting and the `YYYY/MM` source folder, not the release clock.
 
 The opt-in **Scheduled blog publishing** workflow checks hourly at minute 17 UTC.
 It builds the candidate article set and compares it with the live
-`publication.json`. Nothing missing means no Azure sign-in or deployment.
+`publication.json`. Nothing missing means no Azure sign-in or deployment,
+unless a maintainer explicitly requests the manual deployment smoke test below.
 When an approved article is due, it requests a fresh Builder build of configured
 `main`; it never creates an empty commit, reconnects source, disables auto-deploy,
 or activates retained artifacts. Existing native push auto-deployment continues
@@ -411,9 +412,10 @@ Set these repository **Actions variables** (IDs are not passwords):
 
 First deploy the manifest-producing code through the normal PR/auto-deploy
 workflow, without adding a scheduled production article. Confirm
-`/blog/publication.json` is available. Add the Builder application variable
-`BLOG_PUBLICATION_CUTOFF` with a current UTC ISO timestamp. Both components use
-this same frozen cutoff, including native auto-deploy builds. The publisher
+`/blog/publication.json` is available. The approved manual smoke test below adds
+the Builder application variable `BLOG_PUBLICATION_CUTOFF` with its captured
+current UTC timestamp. Both components use this same frozen cutoff, including
+native auto-deploy builds. The publisher
 advances it only when a new article needs publishing. Scheduled Builder packages
 without an explicit cutoff fail rather than risk a different article set in the
 static and API components. Blank cutoffs do not activate scheduling.
@@ -423,12 +425,22 @@ or resending its value. Avoid editing app variables concurrently with a schedule
 publication; the service's variable-list update contract replaces the list.
 Keep `SITE_URL` and `BLOG_BASE_PATH` aligned with the workflow's production settings.
 
-With explicit live-test approval, enable the workflow and verify an unattended
-same-commit fresh build, matching static/API article sets, public manifest and
-direct article URL. A no-op workflow run proves only detection, not deployment
-authentication. Until that succeeds, scheduling is implemented but not
-operationally qualified. Do not mark an unapproved real article published merely
-to perform this test.
+With explicit live-test approval, enable the workflow and manually dispatch it
+with **verify_deployment** checked. This requests an unattended fresh build even
+when no articles are due; it does not override drafts or publication timestamps:
+
+```bash
+gh workflow run scheduled-publishing.yml \
+  --repo embr-devs/app-service-builder-blog --ref main \
+  -f verify_deployment=true
+```
+
+Verify the fresh build, matching static/API article sets, public manifest and
+any published direct article URLs. A no-op workflow run proves only detection,
+not deployment authentication. Until the smoke test succeeds, scheduling is
+implemented but not operationally qualified. Do not mark an unapproved real
+article published merely to perform this test. Normal hourly runs never enable
+the smoke-test option.
 
 For a local single build, the cutoff defaults to the captured current time.
 To reproduce a past build explicitly:

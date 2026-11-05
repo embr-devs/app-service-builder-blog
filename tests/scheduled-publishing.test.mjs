@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { publicationTimestamp, getPublicationCutoff, isPostPublished } from "../src/lib/publication.mjs";
 import { publicationManifest, missingPublishedPosts, publicationUrl, fetchPublication } from "../scripts/publication-manifest.mjs";
-import { appUrl, operationUrl, cutoffPatch, requestId, deployPublication, recoverPublication } from "../scripts/scheduled-publishing.mjs";
+import { appUrl, operationUrl, cutoffPatch, requestId, deployPublication, recoverPublication, publicationRequired } from "../scripts/scheduled-publishing.mjs";
+import { parse } from "yaml";
 
 test("scheduling accepts omitted/blank values and requires an explicit timezone for real calendar timestamps", () => {
   for (const value of [undefined, null, "", " \n "]) assert.equal(publicationTimestamp.parse(value), undefined);
@@ -51,6 +52,18 @@ test("publication comparison is idempotent and rejects malformed or newer live s
   for (const value of [{}, { ...manifest, posts: ["../x"] }, { ...manifest, posts: ["one", "one"] }]) {
     assert.equal(publicationManifest.safeParse(value).success, false);
   }
+});
+
+test("only an explicit manual smoke test rebuilds when no articles are missing", () => {
+  assert.equal(publicationRequired(["one"], undefined, {}), true);
+  assert.equal(publicationRequired([], { id: 1 }, {}), true);
+  for (const event of ["schedule", "push", undefined]) {
+    assert.equal(publicationRequired([], undefined, { event, requested: "true" }), false);
+  }
+  for (const requested of [undefined, "false", "", true]) {
+    assert.equal(publicationRequired([], undefined, { event: "workflow_dispatch", requested }), false);
+  }
+  assert.equal(publicationRequired([], undefined, { event: "workflow_dispatch", requested: "true" }), true);
 });
 
 test("public manifest fetching uses the public base, avoids caches and fails explicitly", async () => {
@@ -179,6 +192,10 @@ test("hourly workflow is opt-in, main-only, OIDC-authenticated and cannot cancel
   assert.match(source, /cancel-in-progress: false/);
   assert.match(source, /deployments: write/);
   assert.match(source, /id-token: write/);
+  const workflow = parse(source);
+  assert.equal(workflow.on.workflow_dispatch.inputs.verify_deployment.type, "boolean");
+  assert.equal(workflow.on.workflow_dispatch.inputs.verify_deployment.default, false);
+  assert.equal(workflow.jobs.publish.env.BLOG_VERIFY_DEPLOYMENT, "${{ github.event_name == 'workflow_dispatch' && inputs.verify_deployment }}");
   assert.doesNotMatch(source, /client-secret|builder login|audience: https:\/\/management.azure.com/);
   for (const [, ref] of source.matchAll(/uses: ([^\s]+)/g)) assert.match(ref, /@[a-f0-9]{40}$/);
 });
