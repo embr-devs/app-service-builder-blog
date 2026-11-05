@@ -22,7 +22,7 @@ const permanentIds = [
   "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
   "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-native-commands",
   "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping",
-  "vnet-integration", "private-endpoint-support",
+  "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone",
 ];
 const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -38,14 +38,15 @@ const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/guides/provision-with-templates/",
   "https://builder.appservice.azure.com/docs/guides/security/#govern-resource-metadata",
   "https://builder.appservice.azure.com/docs/guides/logging-and-monitoring/#review-resource-management-activity",
+  "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 47);
-  assert.equal(new Set(items.map(item => item.id)).size, 47);
-  assert.equal(new Set(items.map(item => item.number)).size, 47);
+test("all 48 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 48);
+  assert.equal(new Set(items.map(item => item.id)).size, 48);
+  assert.equal(new Set(items.map(item => item.number)).size, 48);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 47 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 48 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -70,7 +71,7 @@ test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.match(item.rationale, /not (?:its |the )?original release date/);
       assert.match(item.rationale, /development and test workloads, not production/);
       assert.ok(item.publicLink);
-    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive", "billing", "azure-policy-support"].includes(item.id)) {
+    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "nextjs-app-router-standalone"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
@@ -88,8 +89,45 @@ test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [16, 15, 16]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [26, 21, 0, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [16, 16, 16]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [27, 21, 0, 0]);
+});
+
+test("Next.js App Router standalone has its own in-progress record without promoting generic hosting or onboarding", () => {
+  const item = items.find(item => item.id === "nextjs-app-router-standalone");
+  assert.equal(item.number, 48);
+  assert.equal(item.workflow, "In progress");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.provisional, false);
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.draft, undefined);
+  assert.equal(item.publicLink, "https://github.com/AzureAppService/app-service-builder-nextjs");
+  assert.match(item.rationale, /confirmed[\s\S]*November 5, 2026/);
+  assert.match(item.rationale, /hosted Server Actions remain unresolved and broader qualification is pending/);
+  assert.match(item.rationale, /No public delivery date or release commitment is approved/);
+  assert.match(item.description, /Next\.js App Router apps running as Node\.js standalone output, separate from generic static-plus-HTTP hosting and generated-configuration onboarding/);
+  const fullStack = items.find(item => item.id === "full-stack-deployment");
+  assert.equal(fullStack.workflow, "Done");
+  assert.equal(fullStack.availability, "Private preview");
+  assert.doesNotMatch(fullStack.description, /Next\.js/);
+  const onboarding = items.find(item => item.id === "guided-setup");
+  assert.equal(onboarding.workflow, "In progress");
+  assert.equal(onboarding.availability, "Not yet available");
+  assert.match(onboarding.description, /not no-YAML setup or a supported Next\.js workflow/);
+});
+
+test("Next.js evidence distinguishes demonstrated SSR from unresolved actions and separate asset-fix qualification", () => {
+  const item = items.find(item => item.id === "nextjs-app-router-standalone");
+  assert.match(item.description, /bounded westus2 sample built and activated Next\.js 16\.3\.7 with React 19\.2\.8 using build Node\.js 24\.20\.0/);
+  assert.match(item.description, /authenticated browser checks demonstrated the landing page, client navigation, and request-time SSR/);
+  assert.match(item.description, /hosted Server Action submission failed[\s\S]*authenticated HTTP checks were incomplete, not evidence that every framework check failed/);
+  assert.match(item.description, /asset-packaging correction is under review, not released in the canonical sample/);
+  assert.match(item.description, /separate hosted checks report working assets and image optimization with the correction, but still failing Server Actions[\s\S]*do not describe the unmodified sample deployment/);
+  assert.match(item.description, /mismatch does not establish which platform layer changed the host[\s\S]*no origin-check exception or platform fix is included/);
+  assert.match(item.description, /contract for Next\.js and Node\.js versions, routes, assets, image optimization, client navigation, Server Actions, and Builder proxy\/authentication behavior remains under qualification/);
+  assert.match(item.description, /Lifecycle behavior, ISR\/revalidation, streaming, Edge Runtime, Pages Router, other regions and versions, and production workloads are not qualified/);
+  assert.match(item.description, /Local CI alone does not establish cloud support[\s\S]*complete Next\.js workflow not ready for use/);
+  assert.doesNotMatch(JSON.stringify(item), /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|1060516640|seligj95/i);
 });
 
 test("November 4 detail confirmations retain original completion dates and private-preview boundaries", () => {
@@ -319,9 +357,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 47 items are nonprovisional/);
-  assert.match(readme, /sixteen Done, fifteen In progress, and sixteen Backlog/);
-  assert.match(readme, /Twenty-one are available in Private preview; twenty-six are Not yet/);
+  assert.match(readme, /All 48 items are nonprovisional/);
+  assert.match(readme, /sixteen Done, sixteen In progress, and sixteen Backlog/);
+  assert.match(readme, /Twenty-one are available in Private preview; twenty-seven are Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /Both remain Backlog \/ Not yet available/);
@@ -331,6 +369,7 @@ test("roadmap documentation reflects separately tracked capabilities and the upd
   assert.match(readme, /item #45[\s\S]*`persistent-environment-grouping`/);
   assert.match(readme, /outbound VNet integration is item #46 \(`vnet-integration`\)/);
   assert.match(readme, /private inbound endpoints are item #47 \(`private-endpoint-support`\)/);
+  assert.match(readme, /Next\.js App Router standalone is item #48 \(`nextjs-app-router-standalone`\)/);
   assert.doesNotMatch(readme, /runtime log export still requires\s+a system-assigned/);
 });
 

@@ -638,9 +638,11 @@ persistent-environment grouping as item #45.
 The November 4, 2026 refresh clarifies existing capabilities without changing
 their states or completion dates, and adds outbound VNet integration and private
 inbound endpoints as items #46 and #47.
-All 47 items are nonprovisional:
-sixteen Done, fifteen In progress, and sixteen Backlog.
-Twenty-one are available in Private preview; twenty-six are Not yet
+The November 5, 2026 update adds a dedicated Next.js App Router standalone
+qualification item #48 without changing existing records.
+All 48 items are nonprovisional:
+sixteen Done, sixteen In progress, and sixteen Backlog.
+Twenty-one are available in Private preview; twenty-seven are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -761,6 +763,25 @@ customer private endpoint/Private Link experience; placement, approval, DNS,
 public-access controls, regions, and limits remain undefined. Neither implies
 automatic outbound connectivity or private management-endpoint access. No SKU,
 pricing, or support guarantee has been selected.
+
+Next.js App Router standalone is item #48 (`nextjs-app-router-standalone`),
+In progress / Not yet available, without an ETA or completion date. A bounded
+westus2 sample built and activated Next.js 16.3.7 / React 19.2.8 using build
+Node.js 24.20.0; authenticated browser checks demonstrated landing UI, client
+navigation, and request-time SSR. A hosted Server Action failed, and remaining
+authenticated HTTP checks were incomplete rather than framework failures.
+The [canonical sample](https://github.com/AzureAppService/app-service-builder-nextjs)
+has an [asset-packaging correction under review](https://github.com/AzureAppService/app-service-builder-nextjs/pull/4),
+not released. Separate hosted checks reported working assets/image optimization
+with that correction but still failing Server Actions; they do not describe the
+unmodified sample deployment. The observed origin/forwarded-host mismatch does
+not identify the responsible platform layer; no origin-check exception or platform
+fix is included. Versions, routes, assets, image optimization, client navigation,
+Server Actions, and proxy/authentication behavior remain under qualification.
+Lifecycle behavior, ISR/revalidation, streaming, Edge Runtime, Pages Router,
+other regions/versions, and production are unqualified. Local CI and this bounded
+experiment do not override the current not-ready support guidance or promote
+generic combined hosting and generated-configuration onboarding.
 
 The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.
