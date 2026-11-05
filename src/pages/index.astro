@@ -10,6 +10,7 @@ import ArticleEngagement from "../components/ArticleEngagement.astro";
 import { getPosts, getAuthor, getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import { sitePath } from "../lib/urls";
+import { isPostPublished } from "../lib/publication.mjs";
 import "../styles/home.css";
 
 const posts = await getPosts();
@@ -36,7 +37,7 @@ const demo = posts.some((post) => post.data.demo);
             {featured.data.tags.map((tag) => <a class="topic-label" href={topicUrl(tag)}>{getTopic(tag).label}</a>)}
           </div>
           {author && <div class="journal-feature-author"><AuthorByline author={author}><PostMeta post={featured} /></AuthorByline></div>}
-          {!featured.data.draft && <div class="post-card-counts journal-counts"><ArticleViews slug={featured.slug} readOnly /><ArticleEngagement slug={featured.slug} /></div>}
+          {isPostPublished(featured.data) && <div class="post-card-counts journal-counts"><ArticleViews slug={featured.slug} readOnly /><ArticleEngagement slug={featured.slug} /></div>}
           <a class="text-link journal-read" href={postUrl(featured.slug)}>Read the story <Icon name="arrow-right" size={18} /></a>
         </div>
       </section>

@@ -3,6 +3,7 @@ import { z } from "astro/zod";
 import { glob, file } from "astro/loaders";
 import { isAuthorId } from "./data/authors";
 import { isTopicId } from "./data/topics";
+import { publicationTimestamp } from "./lib/publication.mjs";
 
 const posts = defineCollection({
   loader: glob({
@@ -14,6 +15,7 @@ const posts = defineCollection({
     title: z.string().min(1),
     summary: z.string().min(1),
     date: z.coerce.date(),
+    publishAt: publicationTimestamp,
     author: z.string().refine(isAuthorId, "Unknown author; add it to src/data/authors.ts."),
     tags: z.array(z.string().refine(isTopicId, "Unknown topic; add it to src/data/topics.ts."))
       .min(1).refine((tags) => new Set(tags).size === tags.length, "Tags must be unique."),

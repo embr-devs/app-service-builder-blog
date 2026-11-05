@@ -7,6 +7,7 @@ import { z } from "astro/zod";
 import { parsePostPath, postSlugForDate } from "../src/lib/post-paths.ts";
 import { postDiscussionKey, postUrl } from "../src/lib/format.ts";
 import { publishedPostSlugs } from "../api/published-posts.mjs";
+import { isPostPublished, publicationTimestamp } from "../src/lib/publication.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const compile = (source) => ts.transpileModule(source, {
@@ -37,6 +38,7 @@ test("content IDs retain the full source path and covers require local SVGs and 
     if (name === "astro:content") return { defineCollection: options => options };
     if (name === "astro/zod") return { z };
     if (name === "astro/loaders") return { glob: options => options, file() {} };
+    if (name === "./lib/publication.mjs") return { publicationTimestamp };
     return { isAuthorId: () => true, isTopicId: () => true };
   } });
   const { loader, schema: createSchema } = exports.collections.posts;
@@ -58,6 +60,7 @@ test("nested posts retain source IDs for rendering and reject global slug collis
     { id: "2026/11/a-post/index.mdx", data: { date: new Date("2026-11-17"), draft: false } },
     { id: "2026/10/older/index.md", data: { date: new Date("2026-10-17"), draft: false } },
     { id: "2026/11/unfinished/index.md", data: { date: new Date("2026-11-18"), draft: true } },
+    { id: "2026/11/scheduled/index.md", data: { date: new Date("2026-11-17"), draft: false, publishAt: new Date("2099-01-01T00:00:00Z") } },
   ];
   const exports = {};
   const env = {};
@@ -65,6 +68,7 @@ test("nested posts retain source IDs for rendering and reject global slug collis
   runInNewContext(compile(source), { exports, process: { env }, require: (name) => {
     if (name === "astro:content") return { getCollection: async () => entries };
     if (name === "./post-paths") return { postSlugForDate };
+    if (name === "./publication.mjs") return { isPostPublished, publicationTimestamp };
     if (name === "../data/authors") return { authors: {} };
     return {};
   } });
@@ -73,6 +77,11 @@ test("nested posts retain source IDs for rendering and reject global slug collis
   assert.equal(posts[0].id, "2026/11/a-post/index.mdx");
   env.BLOG_PREVIEW_DRAFTS = "1";
   assert.equal((await exports.getPosts())[0].slug, "unfinished");
+  assert.ok((await exports.getPosts()).some((post) => post.slug === "scheduled"));
+  assert.deepEqual(Array.from(await exports.getPosts({ publishedOnly: true }), post => post.slug), ["a-post", "z-post", "older"]);
+  env.DESTINATION_DIR = "/tmp/unused-output";
+  await assert.rejects(exports.getPosts(), /require BLOG_PUBLICATION_CUTOFF/);
+  delete env.DESTINATION_DIR;
   entries.push({ id: "2025/11/a-post/index.md", data: { date: new Date("2025-11-17"), draft: true } });
   await assert.rejects(exports.getPosts(), /Duplicate post route: a-post/);
   entries = [{ id: "2026/10/mismatch/index.md", data: { date: new Date("2026-11-17"), draft: true } }];

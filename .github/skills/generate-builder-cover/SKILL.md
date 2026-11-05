@@ -94,7 +94,11 @@ npm run build
 npm run verify:output
 ```
 
-Production excludes drafts. Preview the actual unpublished article without
+Production excludes drafts and future `publishAt` articles. A future scheduled
+cover uses the same local-only preview; do not change release metadata or the
+shared `BLOG_PUBLICATION_CUTOFF` to expose it. Scheduling does not protect
+imported/public media from access; see the scheduling section of `README.md`.
+Preview the actual unpublished article without
 changing visibility:
 
 ```bash

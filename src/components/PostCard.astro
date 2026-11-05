@@ -7,6 +7,7 @@ import PostMeta from "./PostMeta.astro";
 import ArticleViews from "./ArticleViews.astro";
 import ArticleEngagement from "./ArticleEngagement.astro";
 import Icon from "./Icon.astro";
+import { isPostPublished } from "../lib/publication.mjs";
 interface Props { post: Post; variant?: "story" | "row"; showViews?: boolean }
 const { post, variant = "story", showViews = false } = Astro.props;
 const url = postUrl(post.slug);
@@ -24,8 +25,8 @@ const topic = post.data.tags[0];
     <div class="post-card-bottom">
       {topic && <a class="topic-label" href={topicUrl(topic)}>{getTopic(topic).label}</a>}
       <PostMeta post={post} />
-      {showViews && !post.data.draft && <ArticleViews slug={post.slug} readOnly />}
-      {showViews && !post.data.draft && <ArticleEngagement slug={post.slug} />}
+      {showViews && isPostPublished(post.data) && <ArticleViews slug={post.slug} readOnly />}
+      {showViews && isPostPublished(post.data) && <ArticleEngagement slug={post.slug} />}
     </div>
   </div>
 </article>

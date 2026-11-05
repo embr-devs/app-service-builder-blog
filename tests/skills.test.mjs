@@ -22,7 +22,23 @@ for (const name of ["write-builder-article", "review-builder-article", "generate
     }
     assert.ok(source.includes("BLOG_PREVIEW_DRAFTS=1 npm run dev"));
   });
+
 }
+
+test("authoring, review and cover skills explain scheduling without granting publication or cloud permissions", async () => {
+  for (const name of ["write-builder-article", "review-builder-article", "generate-builder-cover"]) {
+    const source = await readFile(resolve(".github/skills", name, "SKILL.md"), "utf8");
+    assert.ok(source.includes("publishAt"), `${name} must describe scheduled articles.`);
+    assert.ok(source.includes("BLOG_PUBLICATION_CUTOFF"), `${name} must preserve the shared cutoff.`);
+  }
+  for (const name of ["write-builder-article", "review-builder-article"]) {
+    const source = await readFile(resolve(".github/skills", name, "SKILL.md"), "utf8");
+    assert.match(source, /hourly/);
+    assert.match(source, /OIDC/);
+    assert.match(source, /app-scoped Contributor/);
+    assert.match(source, /blank/);
+  }
+});
 
 test("article creation and review share the cover standard and generation workflow", async () => {
   const write = await readFile(resolve(".github/skills/write-builder-article/SKILL.md"), "utf8");

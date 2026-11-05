@@ -277,10 +277,13 @@ image:
 This frontmatter illustrates the first article's draft metadata. For another post,
 add or reuse its approved author in `src/data/authors.ts`, confirm the publication
 date, and keep `demo: false` for real writing. Set `draft: false` only after
-editorial and publication approval; a future date does not schedule publication.
+editorial and publication approval. `date` alone never schedules publication;
+use the optional `publishAt` field described below.
 
-- A draft has **no public article route** and is excluded from homepage, archive,
-  topics, and search. Output verification checks every draft's exclusion.
+- Drafts and articles scheduled after the build's publication cutoff have **no
+  public article route** and are excluded from homepage, archive, topics, related
+  articles, search, the publication manifest, and the API's published-article
+  allowlist. Output verification checks these exclusions.
 - At most one published post may have `featured: true`. Without a featured post,
   the homepage uses the newest published article.
 - Topics are defined in `src/data/topics.ts`. Unknown authors, unknown/duplicate
@@ -333,7 +336,154 @@ BLOG_PREVIEW_DRAFTS=1 npm run dev -- --port 4322
 Open `/posts/<draft-slug>.html` at the printed URL. Draft preview displays a warning
 and noindex metadata. It is development-only: even with this environment variable
 set, `npm run build` and Builder packaging exclude drafts. Keep this private and
-stop the review server when finished.
+stop the review server when finished. The same preview includes future scheduled
+articles without changing their release metadata. Search and `publication.json`
+still exclude them, and unpublished previews omit comments and engagement counts.
+
+### Schedule an approved article
+
+After editorial approval, an article can be merged ahead of publication:
+
+```yaml
+date: 2026-11-12
+publishAt: "2026-11-12T09:00:00-05:00"
+draft: false
+```
+
+`publishAt` requires a quoted ISO timestamp with `Z` or an explicit UTC offset.
+It is a fixed instant, not a recurring local time; choose the offset appropriate
+to the intended date, including daylight saving time. Invalid nonempty values
+fail validation. Omitting the field, leaving `publishAt:` empty, or using a blank
+string means no schedule: `draft: false` publishes on deployment, just as before.
+`draft: true` always stays unpublished. The separate `date` still controls
+display/sorting and the `YYYY/MM` source folder, not the release clock.
+
+The opt-in **Scheduled blog publishing** workflow checks hourly at minute 17 UTC.
+It builds the candidate article set and compares it with the live
+`publication.json`. Nothing missing means no Azure sign-in or deployment,
+unless a maintainer explicitly requests the manual deployment smoke test below.
+When an approved article is due, it requests a fresh Builder build of configured
+`main`; it never creates an empty commit, reconnects source, disables auto-deploy,
+or activates retained artifacts. Existing native push auto-deployment continues
+to work independently.
+
+Publication is **not exact-time delivery**: allow up to roughly an hour plus
+GitHub scheduling, build/deployment, and cache delays. A failed check can delay it
+further. Removing/changing a future schedule or restoring `draft: true` requires
+the normal reviewed PR. Once a post is live, metadata changes do not retract its
+already-served pages until another successful deployment. Imported/public media
+is not embargo-protected; never put confidential material in those assets.
+Existing featured-post uniqueness rules still apply to approved scheduled posts.
+Scheduling does not apply to release notes or roadmap entries.
+
+#### One-time operational setup
+
+**Repository code alone does not activate scheduling.** Before scheduling real
+articles, separately approve and complete the identity, variable, and live-test
+steps below. The workflow is disabled unless `BLOG_SCHEDULED_PUBLISHING` is `true`.
+
+Use an automation identity with GitHub OIDC federation, not a personal Builder
+CLI token cache or a stored client secret. Trust only issuer
+`https://token.actions.githubusercontent.com`, audience
+`api://AzureADTokenExchange`, and subject
+`repo:embr-devs/app-service-builder-blog:ref:refs/heads/main`.
+Builder supports app/managed-identity callers and reuses the already-configured
+GitHub source connection. The workflow uses Azure Login and ARM directly because
+the installed Builder CLI's browser sign-in is not a headless authentication path.
+
+The currently supported built-in role is **Contributor scoped to this one
+Builder app**, not the subscription/resource group. This is broader than
+deploy-only: it also permits other app-management operations. Custom Builder
+child-operation roles are not yet qualified. Obtain approval for this exact
+scope and privilege before creating/assigning the identity. Its use here is app
+read, configuration write, deploy/action, and operation-status read; the script
+does not call `listVariables`, change source, or alter the app's runtime identity.
+
+Set these repository **Actions variables** (IDs are not passwords):
+
+| Variable | Value |
+| --- | --- |
+| `BLOG_AZURE_CLIENT_ID` | Approved automation identity's client ID |
+| `BLOG_AZURE_TENANT_ID` | Its Entra tenant ID |
+| `BLOG_AZURE_SUBSCRIPTION_ID` | Existing blog subscription ID |
+| `BLOG_BUILDER_RESOURCE_ID` | Full ARM resource ID of the existing blog app |
+| `BLOG_PUBLIC_SITE_URL` | `https://builder.appservice.azure.com/blog/` |
+| `BLOG_SCHEDULED_PUBLISHING` | Set to `true` only after setup and approval |
+
+First deploy the manifest-producing code through the normal PR/auto-deploy
+workflow, without adding a scheduled production article. Confirm
+`/blog/publication.json` is available. The approved manual smoke test below adds
+the Builder application variable `BLOG_PUBLICATION_CUTOFF` with its captured
+current UTC timestamp. Both components use this same frozen cutoff, including
+native auto-deploy builds. The publisher
+advances it only when a new article needs publishing. Scheduled Builder packages
+without an explicit cutoff fail rather than risk a different article set in the
+static and API components. Blank cutoffs do not activate scheduling.
+
+The workflow preserves every other application variable by name, without reading
+or resending its value. Avoid editing app variables concurrently with a scheduled
+publication; the service's variable-list update contract replaces the list.
+Keep `SITE_URL` and `BLOG_BASE_PATH` aligned with the workflow's production settings.
+
+With explicit live-test approval, enable the workflow and manually dispatch it
+with **verify_deployment** checked. This requests an unattended fresh build even
+when no articles are due; it does not override drafts or publication timestamps:
+
+```bash
+gh workflow run scheduled-publishing.yml \
+  --repo embr-devs/app-service-builder-blog --ref main \
+  -f verify_deployment=true
+```
+
+Verify the fresh build, matching static/API article sets, public manifest and
+any published direct article URLs. A no-op workflow run proves only detection,
+not deployment authentication. Until the smoke test succeeds, scheduling is
+implemented but not operationally qualified. Do not mark an unapproved real
+article published merely to perform this test. Normal hourly runs never enable
+the smoke-test option.
+
+For a local single build, the cutoff defaults to the captured current time.
+To reproduce a past build explicitly:
+
+```bash
+BLOG_PUBLICATION_CUTOFF=2026-11-12T14:00:00Z npm run build
+npm run verify:output
+```
+
+Use a cutoff no later than the current time. Builder packaging and separately
+built static/API components must receive the same explicit value.
+
+#### Recover a failed scheduled publication
+
+The workflow writes a GitHub Deployment record in environment
+`blog-scheduled-publication` **before** any Azure write. This durable record holds
+the original cutoff, public article slugs, target, workflow run, and stable request
+ID, not credentials. It is an audit/recovery record, not another hosting service.
+Subsequent checks refuse a new publication while that intent is unresolved.
+
+For a lost response, timeout, authorization issue, or unconfirmed public output,
+fix the cause and **re-run the original workflow run**. It reuses the cutoff and
+ARM idempotency key and follows the returned operation URL; it does not blindly
+start another deployment. An accepted ARM response is never treated as success.
+GitHub records success only after ARM completes and the public manifest/routes
+are verified. Native auto-deploy may race with the workflow; service conflicts
+surface as failures for reconciliation, not a reason to disable auto-deploy.
+
+If ARM conclusively ended `Failed`/`Canceled`, inspect the operation and resolve
+the failure first. The original intent cannot be turned into a different request
+by rerunning it. After independently confirming there is no pending operation,
+an authorized maintainer can retire that record and explicitly start a new run:
+
+```bash
+# Replace <deployment-id> with the GitHub deployment record, not the ARM ID.
+gh api --method POST \
+  repos/embr-devs/app-service-builder-blog/deployments/<deployment-id>/statuses \
+  -f state=inactive -f description='Terminal ARM outcome reviewed; intent retired.'
+```
+
+Do not retire an unknown/pending operation to bypass this guard. Disabling
+`BLOG_SCHEDULED_PUBLISHING` stops future checks; it does not cancel an already
+accepted deployment, disable native auto-deploy, or unpublish a live article.
 
 ## Author profiles
 
