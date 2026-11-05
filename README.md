@@ -927,22 +927,28 @@ automatic outbound connectivity or private management-endpoint access. No SKU,
 pricing, or support guarantee has been selected.
 
 Next.js App Router standalone is item #48 (`nextjs-app-router-standalone`),
-In progress / Not yet available, without an ETA or completion date. A bounded
-westus2 sample built and activated Next.js 16.3.7 / React 19.2.8 using build
-Node.js 24.20.0; authenticated browser checks demonstrated landing UI, client
-navigation, and request-time SSR. A hosted Server Action failed, and remaining
-authenticated HTTP checks were incomplete rather than framework failures.
+In progress / Not yet available, without an ETA or completion date.
 The [canonical sample](https://github.com/AzureAppService/app-service-builder-nextjs)
-has an [asset-packaging correction under review](https://github.com/AzureAppService/app-service-builder-nextjs/pull/4),
-not released. Separate hosted checks reported working assets/image optimization
-with that correction but still failing Server Actions; they do not describe the
-unmodified sample deployment. The observed origin/forwarded-host mismatch does
-not identify the responsible platform layer; no origin-check exception or platform
-fix is included. Versions, routes, assets, image optimization, client navigation,
-Server Actions, and proxy/authentication behavior remain under qualification.
-Lifecycle behavior, ISR/revalidation, streaming, Edge Runtime, Pages Router,
-other regions/versions, and production are unqualified. Local CI and this bounded
-experiment do not override the current not-ready support guidance or promote
+includes the [merged standalone asset-packaging correction](https://github.com/AzureAppService/app-service-builder-nextjs/pull/4)
+and uses Next.js 16.4.4 with React/DOM 19.3.1. A separate bounded authenticated ARM
+ZIP experiment in westus2 used build Node.js 24.20.0 / serving Node.js 24.22.1.
+It demonstrated SSR, dynamic App Router routes, GET handlers, hydration/client
+navigation, JS/CSS/public images, decoded optimized PNG/WebP, redirects, not-found
+responses, and one proxy matcher. Code update, captured build/runtime
+configuration, retained-artifact redeployment, and original-version rollback
+also passed within that experiment. Server Action POSTs returned HTTP 500 in every phase.
+This is newer evidence, not the earlier sample trial or unrestricted lifecycle
+qualification. Request headers/cause were not recaptured; the older host mismatch
+does not identify the responsible hop, serving ring, or image. No origin-check
+exception or platform fix is included. ARM ZIP does not verify GitHub source
+acquisition or push workflows. Runtime/ingress ownership, the exact version,
+feature, and region contract, a Server Actions fix or explicitly approved
+exclusion, dependency-advisory triage, and a maintained requalification gate
+remain outstanding. Restart/crash recovery, Pages Router/static export,
+ISR/revalidation, streaming/cache guarantees, Edge/custom servers, general proxy
+behavior, other regions/versions, and production remain unqualified. The
+implemented standalone path is partially qualified, not official support; local
+CI and bounded hosted checks do not override current not-ready guidance or promote
 generic combined hosting and generated-configuration onboarding.
 
 The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
