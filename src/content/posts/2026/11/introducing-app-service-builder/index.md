@@ -5,25 +5,12 @@ date: 2026-11-17
 author: jordan-selig
 tags: [getting-started, developer-experience]
 featured: true
-draft: true
+draft: false
 demo: false
 image:
   src: ./media/announcement-cover.svg
   alt: "Introducing Azure App Service Builder, with the original blue-and-violet Builder logo centered on a pale violet announcement cover."
 ---
-
-<!--
-Editorial checklist before publication:
-- November 17, 2026 is the author-confirmed planned launch date, not an automatic publication schedule.
-- Preserve draft: true until launch approval and the remaining placeholders are resolved.
-- Confirm public-preview launch readiness, supported runtimes, and resource limits. Existing published release notes and roadmap still describe private preview.
-- Author confirmed launch availability in West US 2, open to all Azure subscriptions, and the documentation/regions destinations. Ensure the separate documentation PR has landed before publication.
-- Verify the sandbox architecture, isolation, and cross-product infrastructure claims with approved primary sources.
-- Confirm launch support for the Builder CLI and app canvas in each named coding client.
-- Approve the free-preview duration and pricing/billing language; it is not verified by this import.
-- Refresh the captured preview walkthrough against the launch UI; supply approved customer quotes/attributions, or remove those slots.
-- The portal URL and feedback through its navigation bar are confirmed. Verify any direct quickstart/limits links before adding them.
--->
 
 Writing an application is getting faster. Getting it into users' hands should be just as straightforward. Yet developers and architects still spend too much time choosing infrastructure, connecting deployment tools, and managing the handoffs between code and cloud. Whether an application is written by a developer or built alongside an AI coding agent, the next step should focus on the application, not on assembling the platform around it.
 

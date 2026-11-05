@@ -69,7 +69,7 @@ ${jsx}`);
     assert.equal(social.status, 0, social.stdout + social.stderr);
     const output = join(root, "dist");
     const search = JSON.parse(await readFile(join(output, "search-index.json"), "utf8"));
-    assert.deepEqual(publishedPostSlugs(search), ["layout-md", "layout-mdx"]);
+    assert.deepEqual(publishedPostSlugs(search), ["introducing-app-service-builder", "layout-md", "layout-mdx"]);
     for (const slug of ["layout-md", "layout-mdx"]) {
       const html = await readFile(join(output, "posts", `${slug}.html`), "utf8");
       assert.ok(html.includes(`data-term="/posts/${slug}.html"`));
@@ -102,6 +102,18 @@ ${jsx}`);
     }
     const home = await readFile(join(output, "index.html"), "utf8");
     const archive = await readFile(join(output, "posts.html"), "utf8");
+    const launchUrl = `${base}posts/introducing-app-service-builder.html`;
+    assert.ok(home.includes(`href="${launchUrl}"`), "The homepage must feature the launch article.");
+    assert.ok(archive.includes(`href="${launchUrl}"`), "The archive must include the launch article.");
+    for (const topic of ["getting-started", "developer-experience"]) {
+      const html = await readFile(join(output, "topics", `${topic}.html`), "utf8");
+      assert.ok(html.includes(`href="${launchUrl}"`), `The launch article must appear in ${topic}.`);
+    }
+    const launch = await readFile(join(output, "posts/introducing-app-service-builder.html"), "utf8");
+    assert.match(launch, /<h1[^>]*>Introducing Azure App Service Builder: From code to a running app<\/h1>/);
+    assert.doesNotMatch(launch, /noindex|class="draft-preview-notice"|Editorial checklist before merging/);
+    assert.ok(launch.includes('data-term="/posts/introducing-app-service-builder.html"'));
+    assert.ok(launch.includes('data-slug="introducing-app-service-builder"'));
     assert.match(home, /class="journal-feature-art"[^>]*>\s*<img[^>]*src="[^"]*_astro\//);
     assert.match(archive, /class="post-art[^"]*"[^>]*>\s*<img[^>]*src="[^"]*_astro\//);
     const verify = run([join(root, "scripts/verify-output.mjs")], env);

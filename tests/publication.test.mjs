@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 
-test("the article collection contains the real launch draft, not seeded demo content", async () => {
+test("the article collection contains the real launch article, not seeded demo content", async () => {
   const directory = new URL("../src/content/posts/", import.meta.url);
   const files = await readdir(directory, { recursive: true });
   assert.ok(files.includes("2026/11/introducing-app-service-builder/index.md"));
@@ -18,17 +18,22 @@ test("the article collection contains the real launch draft, not seeded demo con
   ]) assert.ok(!files.includes(name), `Seeded article remains: ${name}`);
 });
 
-test("the launch article retains approved metadata and unfinished editorial slots privately", async () => {
+test("the launch publication change retains release metadata and explicit pre-merge editorial blockers", async () => {
   const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
   assert.match(source, /^summary: "Announcing the public preview of App Service Builder:/m);
   assert.doesNotMatch(source, /planned public preview/i);
   for (const field of [
-    "date: 2026-11-17", "author: jordan-selig", "draft: true", "demo: false",
+    "date: 2026-11-17", "author: jordan-selig", "draft: false", "demo: false",
     "featured: true", "src: ./media/announcement-cover.svg",
   ]) assert.ok(source.includes(field), `Missing launch metadata: ${field}`);
   for (const slot of [
     "EARLY-ACCESS CUSTOMER QUOTE", "OPTIONAL SECOND CUSTOMER QUOTE",
   ]) assert.ok(source.includes(`**${slot}:**`), `Missing editorial slot: ${slot}`);
+  const checklist = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.ok(checklist.includes("Launch editorial checklist before merging the publication PR"));
+  assert.match(checklist, /Hold the publication PR until launch approval and the remaining placeholders are\s+resolved\./);
+  assert.ok(checklist.includes("not an automatic publication schedule"));
+  assert.doesNotMatch(source, /Editorial checklist|Ensure the separate documentation PR/);
   assert.ok(source.includes("[public roadmap](/roadmap.html)"));
   assert.ok(source.includes("[submit feature requests and vote on existing ones](/feature-requests.html)"));
   assert.doesNotMatch(source, /\]\(#\)|^# /m);
@@ -49,7 +54,7 @@ test("the launch walkthrough uses real colocated screenshots and qualifies the e
   }
 });
 
-test("the launch draft uses confirmed availability, documentation, portal and feedback guidance", async () => {
+test("the launch article uses confirmed availability, documentation, portal and feedback guidance", async () => {
   const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
   assert.ok(source.includes("available in **West US 2** and open to **all Azure subscriptions**"));
   assert.ok(source.includes("[supported regions](https://builder.appservice.azure.com/docs/resources/regions/)"));
@@ -57,7 +62,8 @@ test("the launch draft uses confirmed availability, documentation, portal and fe
   assert.ok(source.includes("[Builder portal](https://builder.appservice.azure.com/)"));
   assert.ok(source.includes("Use the feedback button in the Builder portal's navigation bar."));
   assert.doesNotMatch(source, /AVAILABILITY PLACEHOLDER|Public quickstart and Preview availability\/limits|Approved launch portal URL|Confirm the launch feedback destination/);
-  assert.ok(source.includes("Ensure the separate documentation PR has landed before publication."));
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes("Ensure the separate documentation PR has landed before publication."));
 });
 
 test("publication pages no longer default to demo noindex metadata", async () => {

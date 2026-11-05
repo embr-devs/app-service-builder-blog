@@ -274,7 +274,7 @@ image:
 ---
 ```
 
-This frontmatter illustrates the first article's draft metadata. For another post,
+This frontmatter illustrates a new article's draft metadata. For another post,
 add or reuse its approved author in `src/data/authors.ts`, confirm the publication
 date, and keep `demo: false` for real writing. Set `draft: false` only after
 editorial and publication approval; a future date does not schedule publication.
@@ -307,15 +307,36 @@ editorial and publication approval; a future date does not schedule publication.
 - MDX supports richer article markup, including semantic callouts.
 
 The seeded demo articles and demo author have been removed. The first real post,
-`src/content/posts/2026/11/introducing-app-service-builder/index.md`, is an unpublished draft
-credited to Jordan Selig with a planned launch date of **November 17, 2026**.
-It preserves the author's Word draft, with the existing roadmap and request-board
-links resolved. Visuals, approved quotes, availability details, and final launch
-destinations remain clearly marked for completion. An editorial checklist at the
-top records launch claims requiring confirmation; importing the draft does not
-verify or announce public-preview availability.
+`src/content/posts/2026/11/introducing-app-service-builder/index.md`, is credited to
+Jordan Selig with a planned launch date of **November 17, 2026**. Its publication
+PR sets `draft: false` and preserves `featured: true`, making it the homepage's
+featured article and including it in the archive, topics, search, and published
+article API manifest on the next build and deployment after merge. The date does
+not delay publication: hold the PR until the intended release.
 
-Until a real article is approved, production shows an empty article collection.
+The customer-quote placeholders remain intentionally for the author to replace
+with approved quotes and attributions before merge. The repository-only
+editorial checklist below also requires launch-claim approvals, documentation
+readiness, and walkthrough review. Do not merge the publication PR until those
+items are resolved. Neither a passing build nor this visibility change verifies
+public-preview availability. The currently deployed site stays unchanged until
+the publication change is merged, built, and deployed.
+
+#### Launch editorial checklist before merging the publication PR
+
+Hold the publication PR until launch approval and the remaining placeholders are
+resolved. Keep this checklist here, not in article HTML comments, which are
+included in the generated public page.
+
+- November 17, 2026 is the author-confirmed planned launch date, not an automatic publication schedule.
+- Confirm public-preview launch readiness, supported runtimes, and resource limits. Existing published release notes and roadmap still describe private preview.
+- Author confirmed launch availability in West US 2, open to all Azure subscriptions, and the documentation/regions destinations. Ensure the separate documentation PR has landed before publication.
+- Verify the sandbox architecture, isolation, and cross-product infrastructure claims with approved primary sources.
+- Confirm launch support for the Builder CLI and app canvas in each named coding client.
+- Approve the free-preview duration and pricing/billing language; it is not verified by the article import.
+- Refresh the captured preview walkthrough against the launch UI and supply approved customer quotes and attributions.
+- The portal URL and feedback through its navigation bar are confirmed. Verify any direct quickstart/limits links before adding them.
+
 Reviewed roadmap entries and release notes remain available independently.
 Legacy illustrations stay available as reusable concept artwork. Demo labeling
 and noindex support remain for explicitly synthetic content, but output
