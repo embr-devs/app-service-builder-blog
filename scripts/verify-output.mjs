@@ -212,10 +212,15 @@ assert.match(board, /outbound VNet integration is not available today/);
 assert.match(board, /private inbound endpoints for Builder apps are not available today/);
 assert.match(board, /not outbound VNet integration or private access to Builder management endpoints/);
 assert.match(board, /hosted Server Actions remain unresolved and broader qualification is pending/);
-assert.match(board, /asset-packaging correction is under review, not released in the canonical sample/);
+assert.match(board, /canonical sample now includes the merged standalone asset-packaging correction/);
+assert.match(board, /Next\.js 16\.4\.4 with React and React DOM 19\.3\.1/);
+assert.match(board, /Real authenticated Server Action POSTs still returned HTTP 500 in every phase/);
+assert.match(board, /retained-artifact redeployment, and rollback to the original retained version also passed within that experiment/);
+assert.match(board, /ARM ZIP deployment does not validate GitHub source acquisition or push workflows/);
+assert.match(board, /partially qualified, not official support/);
 assert.match(board, /Local CI alone does not establish cloud support/);
 assert.doesNotMatch(JSON.stringify(roadmap.find(item => item.id === "nextjs-app-router-standalone")),
-  /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|1060516640|seligj95/i,
+  /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b|1060516640|seligj95|session-state|\/Users\/|under review|16\.3\.7|19\.2\.8/i,
   "Next.js roadmap must not expose test-app resources or personal receipt data.");
 assert.doesNotMatch(JSON.stringify(searchEntries), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,
   "Public search output must not expose billing targets or prices.");

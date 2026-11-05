@@ -116,18 +116,34 @@ test("Next.js App Router standalone has its own in-progress record without promo
   assert.match(onboarding.description, /not no-YAML setup or a supported Next\.js workflow/);
 });
 
-test("Next.js evidence distinguishes demonstrated SSR from unresolved actions and separate asset-fix qualification", () => {
+test("Next.js evidence reflects merged assets and bounded hosted qualification without claiming official support", () => {
   const item = items.find(item => item.id === "nextjs-app-router-standalone");
-  assert.match(item.description, /bounded westus2 sample built and activated Next\.js 16\.3\.7 with React 19\.2\.8 using build Node\.js 24\.20\.0/);
-  assert.match(item.description, /authenticated browser checks demonstrated the landing page, client navigation, and request-time SSR/);
-  assert.match(item.description, /hosted Server Action submission failed[\s\S]*authenticated HTTP checks were incomplete, not evidence that every framework check failed/);
-  assert.match(item.description, /asset-packaging correction is under review, not released in the canonical sample/);
-  assert.match(item.description, /separate hosted checks report working assets and image optimization with the correction, but still failing Server Actions[\s\S]*do not describe the unmodified sample deployment/);
-  assert.match(item.description, /mismatch does not establish which platform layer changed the host[\s\S]*no origin-check exception or platform fix is included/);
-  assert.match(item.description, /contract for Next\.js and Node\.js versions, routes, assets, image optimization, client navigation, Server Actions, and Builder proxy\/authentication behavior remains under qualification/);
-  assert.match(item.description, /Lifecycle behavior, ISR\/revalidation, streaming, Edge Runtime, Pages Router, other regions and versions, and production workloads are not qualified/);
-  assert.match(item.description, /Local CI alone does not establish cloud support[\s\S]*complete Next\.js workflow not ready for use/);
-  assert.doesNotMatch(JSON.stringify(item), /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|1060516640|seligj95/i);
+  assert.match(item.description, /canonical sample now includes the merged standalone asset-packaging correction[\s\S]*Next\.js 16\.4\.4 with React and React DOM 19\.3\.1/);
+  assert.match(item.description, /separate bounded authenticated ARM ZIP experiment in westus2 used build Node\.js 24\.20\.0 and serving Node\.js 24\.22\.1/);
+  assert.match(item.description, /request-time SSR, dynamic App Router routes, GET handlers, hydration and client navigation, JS\/CSS and public PNG assets, decoded optimized PNG\/WebP images, redirects, not-found responses, and one proxy matcher/);
+  assert.match(item.description, /Code update, captured build\/runtime configuration, retained-artifact redeployment, and rollback to the original retained version also passed within that experiment/);
+  assert.match(item.description, /Real authenticated Server Action POSTs still returned HTTP 500 in every phase/);
+  assert.match(item.description, /newer evidence is separate from the earlier sample trial[\s\S]*does not qualify unrestricted lifecycle or framework behavior/);
+  assert.match(item.description, /earlier diagnostic observed[\s\S]*mismatch, but request headers and cause were not newly captured[\s\S]*responsible hop, serving ring, and image remain unverified/);
+  assert.match(item.description, /No origin-check exception or platform fix is included/);
+  assert.match(item.description, /ARM ZIP deployment does not validate GitHub source acquisition or push workflows/);
+  assert.match(item.description, /Runtime and ingress ownership, an exact version\/feature\/region support contract, a Server Actions fix or explicitly approved scope exclusion, dependency-advisory triage, and a maintained requalification gate remain outstanding/);
+  assert.match(item.description, /Restart\/crash recovery, Pages Router, static export, ISR\/revalidation, streaming\/cache guarantees, Edge Runtime, custom servers, general proxy behavior, other regions and versions, and production workloads remain unqualified/);
+  assert.match(item.description, /Local CI alone does not establish cloud support[\s\S]*partially qualified, not official support[\s\S]*current not-ready guidance/);
+  assert.doesNotMatch(item.description, /under review|not released in the canonical sample|16\.3\.7|19\.2\.8/);
+  assert.doesNotMatch(JSON.stringify(item), /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b|1060516640|seligj95|session-state|\/Users\//i);
+});
+
+test("Next.js roadmap documentation retains the merged-fix evidence and unresolved support boundary", async () => {
+  const readme = await read("README.md");
+  const nextjs = readme.slice(readme.indexOf("Next.js App Router standalone is item #48"),
+    readme.indexOf("The Azure CLI extension and native commands, Azure PowerShell", readme.indexOf("Next.js App Router standalone is item #48")));
+  assert.match(nextjs, /merged standalone asset-packaging correction/);
+  assert.match(nextjs, /Next\.js 16\.4\.4[\s\S]*React\/DOM 19\.3\.1/);
+  assert.match(nextjs, /Server Action POSTs returned HTTP 500 in every phase/);
+  assert.match(nextjs, /retained-artifact redeployment, and original-version rollback/);
+  assert.match(nextjs, /not official support/);
+  assert.doesNotMatch(nextjs, /under review|not released|16\.3\.7|19\.2\.8/);
 });
 
 test("November 4 detail confirmations retain original completion dates and private-preview boundaries", () => {
