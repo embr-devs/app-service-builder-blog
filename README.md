@@ -386,7 +386,19 @@ Use an automation identity with GitHub OIDC federation, not a personal Builder
 CLI token cache or a stored client secret. Trust only issuer
 `https://token.actions.githubusercontent.com`, audience
 `api://AzureADTokenExchange`, and subject
-`repo:embr-devs/app-service-builder-blog:ref:refs/heads/main`.
+`repo:embr-devs@259112756/app-service-builder-blog@1412340797:ref:refs/heads/main`.
+This repository uses GitHub's immutable-ID subject format, not the older
+name-only format. Confirm the owner/repository IDs with
+`gh api repos/embr-devs/app-service-builder-blog --jq '{id, owner_id: .owner.id}'`
+and match the exact issuer, audience, and subject reported by Azure Login.
+Do not broaden the subject to other branches or use a wildcard to fix a mismatch.
+See [GitHub immutable-subject migration guidance](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects).
+Tenant-wide federation restrictions still apply even with a matching credential
+and app-scoped role. Confirm that the tenant permits this repository's GitHub
+enterprise claim before treating OIDC as qualified. An `AADSTS7002381` rejection
+requires tenant/GitHub enterprise administrator review; do not bypass the policy
+with personal credentials, client secrets, or broader roles. Keep the scheduler
+disabled while administrative remediation is pending.
 Builder supports app/managed-identity callers and reuses the already-configured
 GitHub source connection. The workflow uses Azure Login and ARM directly because
 the installed Builder CLI's browser sign-in is not a headless authentication path.
