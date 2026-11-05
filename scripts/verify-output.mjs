@@ -2,9 +2,6 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve, relative, sep, isAbsolute, basename, dirname } from "node:path";
 import { normalizeBasePath, withBasePath, withoutBasePath } from "../src/lib/base-path.mjs";
-import { parse } from "yaml";
-import { isPostPublished, publicationTimestamp } from "../src/lib/publication.mjs";
-import { publicationManifest } from "./publication-manifest.mjs";
 
 const root = resolve(process.argv[2] ?? "dist");
 const base = normalizeBasePath(process.env.BLOG_BASE_PATH);
@@ -18,7 +15,6 @@ const walk = async (directory) => {
   return files;
 };
 const files = await walk(root);
-const publication = publicationManifest.parse(JSON.parse(await readFile(resolve(root, "publication.json"), "utf8")));
 assert.ok(!files.some((file) => relative(root, file).split(sep).includes(".github")),
   "Repository skills and GitHub configuration must not be published.");
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
@@ -28,18 +24,15 @@ const removedDemoSlugs = [
   "a-small-manifest", "a-better-local-loop", "build-is-not-deploy",
   "static-does-not-mean-simple", "links-that-are-not-ready", "unpublished-example",
 ];
-const unpublishedSlugs = [];
+const draftSlugs = [];
 for (const path of await walk(resolve("src/content/posts"))) {
   if (!/\.mdx?$/.test(path)) continue;
   const source = await readFile(path, "utf8");
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
   assert.ok(frontmatter, `Missing article frontmatter: ${path}`);
-  const metadata = parse(frontmatter);
-  if (!isPostPublished({
-    draft: metadata.draft === true, publishAt: publicationTimestamp.parse(metadata.publishAt),
-  }, new Date(publication.cutoff))) unpublishedSlugs.push(basename(dirname(path)));
+  if (/^draft:\s*true\s*$/m.test(frontmatter)) draftSlugs.push(basename(dirname(path)));
 }
-const excludedSlugs = [...removedDemoSlugs, ...unpublishedSlugs];
+const excludedSlugs = [...removedDemoSlugs, ...draftSlugs];
 for (const slug of excludedSlugs) {
   assert.ok(!files.includes(resolve(root, `posts/${slug}.html`)), `An excluded article was published: ${slug}`);
 }
@@ -130,14 +123,6 @@ for (const file of htmlFiles) {
   }
 }
 const searchEntries = JSON.parse(await readFile(resolve(root, "search-index.json"), "utf8"));
-assert.deepEqual(
-  searchEntries.filter((entry) => entry.kind === "Article")
-    .map((entry) => basename(entry.url, ".html")).sort(),
-  publication.posts.slice().sort(), "Search and publication manifest must agree.",
-);
-for (const slug of excludedSlugs) {
-  assert.ok(!publication.posts.includes(slug), `An excluded article leaked into the publication manifest: ${slug}`);
-}
 assert.ok(Array.isArray(searchEntries) && searchEntries.length > 0, "Missing published search entries.");
 for (const slug of excludedSlugs) {
   assert.ok(!searchEntries.some(entry => entry.url === withBasePath(`/posts/${slug}.html`, base)),
@@ -236,4 +221,4 @@ for (const entry of searchEntries) {
   `Invalid public search URL: ${entry.url}`);
   assert.ok((await stat(resolve(root, `.${path.split(/[?#]/)[0]}`))).isFile(), `Missing search target: ${entry.url}`);
 }
-console.log(`Verified ${htmlFiles.length} HTML pages, ${references} local references, ${roadmap.length} roadmap items (${done.length} completed), and unpublished article exclusion in ${root}.`);
+console.log(`Verified ${htmlFiles.length} HTML pages, ${references} local references, ${roadmap.length} roadmap items (${done.length} completed), and draft exclusion in ${root}.`);

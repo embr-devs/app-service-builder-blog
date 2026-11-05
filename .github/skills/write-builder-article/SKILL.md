@@ -1,6 +1,6 @@
 ---
 name: write-builder-article
-description: "Draft or improve a valuable App Service Builder blog article and onboard its author. Use when asked to write or schedule a post, structure a tutorial or engineering note, add an author profile, photo, or social links, or prepare a draft in this repository."
+description: "Draft or improve a valuable App Service Builder blog article and onboard its author. Use when asked to write a post, structure a tutorial or engineering note, add an author profile, photo, or social links, or prepare a draft in this repository."
 ---
 
 # Write an App Service Builder article
@@ -103,49 +103,8 @@ invent a release date. Use `demo: true` only for genuinely synthetic/sample cont
 and label it in the prose too. Do not strip demo labels from the seeded articles
 to make them appear real.
 
-The date controls display, sorting, and the source folder, not publication time.
-A future `date` alone does not keep `draft: false` content private.
-
-### Optional scheduled publication
-
-After explicit editorial/publication approval, use a quoted `publishAt` timestamp:
-
-```yaml
-date: 2026-11-12
-publishAt: "2026-11-12T09:00:00-05:00"
-draft: false
-```
-
-This is an example, not authorization or a date to assign to real content.
-Confirm the intended instant and timezone with the editor; account for daylight
-saving on that date. Require `Z` or an explicit offset. Invalid nonempty
-timestamps fail validation. An omitted/null/blank `publishAt` means no schedule:
-`draft: false` publishes on deployment. `draft: true` always stays unpublished,
-even after the timestamp. Never set `draft: false` solely to arrange a preview.
-
-Before the build cutoff, a scheduled article has no production route and is absent
-from discovery, related links, search, `publication.json`, and API article
-allowlists. Preview drafts and future scheduled posts using the development-only
-flag below; search and the public manifest still omit them, and unpublished posts
-do not show comments or engagement counts. Public/imported media is not an
-embargo mechanism and must contain no confidential material.
-
-Read the scheduling/setup/recovery section of `README.md` before promising an
-automatic release. The opt-in workflow polls hourly, requests a fresh Builder
-build only for missing due articles, and preserves native auto-deploy.
-Publication follows deployment and can be delayed; it is not exact-time delivery.
-Both Builder components require the same `BLOG_PUBLICATION_CUTOFF`; scheduled
-packaging without that configured value fails. Local single builds default to
-the current time. Do not invent a future cutoff to force an early production
-build or independently change either component's cutoff.
-
-Unattended publishing is not operational until the separately approved OIDC
-identity, app-scoped Contributor, repository variables, initial manifest rollout,
-and live test are complete. Do not create access, enable the workflow, or deploy
-as an incidental part of drafting. If setup is incomplete, report that blocker.
-Reschedule/cancel a future release through a reviewed metadata PR. Changing a
-live post's schedule does not remove existing output until another deployment.
-Featured-post uniqueness still applies; do not silently replace another feature.
+The date controls display and sorting, not scheduled publication. Visibility is
+controlled by `draft`; a future date does not keep `draft: false` content private.
 
 `image` is optional and contains a colocated SVG path plus meaningful alt text:
 
@@ -222,8 +181,7 @@ BLOG_PREVIEW_DRAFTS=1 npm run dev -- --port 4322
 
 Use an available port and the printed loopback URL. Open the exact
 `/posts/<slug>.html` route. This flag applies only to development; production
-builds always exclude drafts and future scheduled posts. The preview is marked
-noindex and visibly identified.
+builds always exclude drafts. The preview is marked noindex and visibly identified.
 Stop verification-only servers afterward; do not stop a user's existing server.
 
 Inspect the title/summary, author/photo/links, TOC, code, images, and internal
@@ -233,8 +191,7 @@ commands merely to complete a checklist. Record commands not run and why.
 
 Apply the gates in `../review-builder-article/SKILL.md`. Return the draft path,
 reader payoff, author ID, evidence checked, actual validation results, and any
-remaining editorial decisions, `publishAt`/timezone if supplied, and operational
-scheduling prerequisites. Do not change `draft` to false, commit/push, or
+remaining editorial decisions. Do not change `draft` to false, commit/push, or
 deploy merely because the draft is written; those actions need an explicit request.
 
 When a Git submission is requested, use a feature branch and pull request rather
