@@ -4,15 +4,10 @@ import { spawnSync } from "node:child_process";
 import { stageBuilderOutput } from "./stage-builder.mjs";
 import { withoutBasePath } from "../src/lib/base-path.mjs";
 import { publishedPostSlugs } from "../api/published-posts.mjs";
-import { publicationManifest } from "./publication-manifest.mjs";
 
 const output = await stageBuilderOutput();
 const searchEntries = JSON.parse(await readFile(resolve(output, "search-index.json"), "utf8"));
 const slugs = publishedPostSlugs(searchEntries);
-const publication = publicationManifest.parse(JSON.parse(await readFile(resolve(output, "publication.json"), "utf8")));
-if (JSON.stringify(slugs) !== JSON.stringify(publication.posts.slice().sort())) {
-  throw new Error("API article allowlist and publication manifest disagree.");
-}
 for (const slug of slugs) {
   if (!(await stat(resolve(output, "posts", `${slug}.html`))).isFile()) {
     throw new Error(`Missing published article output: ${slug}`);

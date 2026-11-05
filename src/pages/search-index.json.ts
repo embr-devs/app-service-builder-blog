@@ -2,7 +2,7 @@ import { getPosts } from "../lib/posts";
 import { postUrl } from "../lib/format";
 import { getRoadmap, roadmapUrl } from "../lib/roadmap";
 export async function GET() {
-  const [posts, roadmap] = await Promise.all([getPosts({ publishedOnly: true }), getRoadmap()]);
+  const [posts, roadmap] = await Promise.all([getPosts(), getRoadmap()]);
   const entries = [
     ...posts.filter((post) => !post.data.draft).map((post) => ({
       title: post.data.title, summary: post.data.summary, tags: post.data.tags, url: postUrl(post.slug), kind: "Article",

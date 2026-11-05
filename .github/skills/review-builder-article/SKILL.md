@@ -30,7 +30,7 @@ reason. Do not average away a failed critical gate with a numeric quality score.
 | Cover consistency | New covers follow Article cover standard in `DESIGN.md`: approved palette, geometric illustration language, 960 x 680 local SVG in the post's `media/` folder, safe markup, central crop-safe metaphor, readable labels if any, and frontmatter `image.src` / informative `image.alt`. Inspect full, square, and wide crops and the emitted prefix-aware asset URL. Existing artwork is grandfathered; explicit no-cover/reuse choices are valid. |
 | Privacy and publication safety | No credentials, private/customer data, unapproved announcements, or confidential source/logs. Demo material remains labeled. Destructive/costly instructions carry warnings and are not run without approval. |
 | Reading accessibility | Desktop/mobile render in light and dark themes is readable without page overflow; TOC, code scrolling/copy controls, keyboard navigation, contrast, and image alternatives work. The article remains readable without JavaScript. |
-| Metadata and release intent | Date is the editor-approved display date and matches the `YYYY/MM` source folder; the globally unique post-folder slug preserves `/posts/<slug>.html` URLs and unprefixed discussion keys. Optional `publishAt` has the editor-confirmed instant and explicit timezone/offset. Draft overrides scheduling; absent/blank scheduling means normal deployment publication. Author/tags are valid, featured status intentional, and visibility/demonstration labels accurate. No arbitrary unsupported schema fields or fabricated production domain. |
+| Metadata and release intent | Date is the editor-approved date and matches the `YYYY/MM` source folder; the globally unique post-folder slug preserves `/posts/<slug>.html` URLs and unprefixed discussion keys. Author/tags are valid, featured status intentional, and visibility/demonstration labels accurate. No arbitrary unsupported schema fields or fabricated production domain. |
 
 For a non-tutorial note, command reproduction may be not applicable; factual
 evidence is still required. Cosmetic preferences are not blockers unless they
@@ -73,24 +73,6 @@ Choose an unused port, visit the printed local URL plus `/posts/<slug>.html`, an
 keep the post `draft: true`. Development draft preview has a visible warning and
 noindex metadata; the flag never enables drafts in a production build.
 
-Future scheduled articles use this same local preview. Confirm production omits
-their direct route, homepage/archive/topics/related links, search, public
-`publication.json`, and API article allowlist. Preview comments and engagement
-must remain absent. A future `date` without `publishAt` is not a schedule; an
-omitted/null/blank `publishAt` does not delay `draft: false` content. Invalid
-nonempty timestamps must fail, not silently revert to immediate publication.
-Assets remain public-safe; scheduling is not asset access control.
-
-For an intended automatic release, inspect setup against `README.md`: hourly
-workflow enabled, separately approved OIDC identity and app-scoped Contributor,
-repository configuration, initial public manifest, common Builder
-`BLOG_PUBLICATION_CUTOFF`, and actual unattended rebuild/serving qualification.
-Code or a successful no-op check alone is not operational evidence. Report
-missing setup as a release blocker, not a writing failure. Do not grant roles,
-activate automation, move the cutoff into the future, or publish an article as
-a side effect of review. Hourly checks and deployment can delay release; never
-promise exact-time publication. Preserve existing native auto-deploy.
-
 Check both desktop and mobile, including the photo/initials branch, role, optional
 social links, long titles, headings/TOC anchors, images, syntax highlighting, and
 code controls. Confirm optional author details disappear cleanly when absent.
@@ -112,8 +94,7 @@ Report:
 - **Verification:** actual commands and rendered checks performed; explicitly
   name failed, skipped, or unavailable checks.
 - **Release details:** author ID, final date confirmation, draft/demo/featured
-  state, `publishAt` and timezone if supplied, scheduling readiness, and any
-  unresolved link, rights, or product-approval decision.
+  state, and any unresolved link, rights, or product-approval decision.
 
 Use **Blocked** for material unsupported claims, sensitive/unapproved content,
 missing required identity/assets, or failed builds. Use **Needs revision** for
@@ -124,10 +105,8 @@ all applicable gates pass with evidence.
 Review does not grant publication permission. Do not toggle `draft: false`,
 change dates/featured ownership, commit/push, or deploy solely because a review
 passed. If publication is explicitly requested and editorial approval is clear,
-set the confirmed release metadata and rerun checks. For an immediate release,
-inspect the built article's direct `.html` route; for a future release, confirm
-that route is excluded and inspect the local unpublished preview instead.
-Then proceed through the requested Git
+set the confirmed release metadata, rerun the checks and inspect the built
+article's direct `.html` route before proceeding through the requested Git
 workflow. Builder deployment is a separate, explicit action.
 
 Git submissions should go through a feature branch and pull request to `main`.
