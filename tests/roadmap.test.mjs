@@ -61,8 +61,10 @@ test("all 48 items have reviewed scope, confirmed states, unique permanent IDs, 
     } else if (["command-line", "github-copilot", "azure-resources", "rollback-recovery", "scale-to-zero"].includes(item.id)) {
       assert.equal(item.availability, "Private preview");
       assert.equal(item.provisional, false);
-      assert.equal(item.workflow, "In progress");
-      assert.equal(item.completedDate, undefined);
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, "2026-11-09");
+      assert.match(item.rationale, /completion date records this review confirmation, not the original release date/);
+      assert.match(item.rationale, /does not broaden the documented capability scope/);
     } else if (["github-sign-in", "entra-sign-in", "managed-identity", "zip-source-deployment", "http-autoscaling", "runtime-log-export", "portal-templates"].includes(item.id)) {
       assert.equal(item.availability, "Private preview");
       assert.equal(item.workflow, "Done");
@@ -71,12 +73,12 @@ test("all 48 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.match(item.rationale, /not (?:its |the )?original release date/);
       assert.match(item.rationale, /development and test workloads, not production/);
       assert.ok(item.publicLink);
-    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "nextjs-app-router-standalone"].includes(item.id)) {
+    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "nextjs-app-router-standalone"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support"].includes(item.id)) {
+    } else if (["application-metrics", "custom-domains", "enterprise-managed-users", "key-vault-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
@@ -89,7 +91,7 @@ test("all 48 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [16, 16, 16]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [17, 10, 21]);
   assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [27, 21, 0, 0]);
 });
 
@@ -156,7 +158,8 @@ test("November 4 detail confirmations retain original completion dates and priva
     const item = items.find(item => item.id === id);
     assert.match(item.rationale, /reconfirmed[\s\S]*November 4, 2026/, id);
     if (item.workflow === "Done") {
-      assert.equal(item.completedDate, ["github-repositories", "builder-portal"].includes(id) ? "2026-10-12" : "2026-10-31", id);
+      assert.equal(item.completedDate, ["github-repositories", "builder-portal"].includes(id) ? "2026-10-12"
+        : id === "azure-resources" ? "2026-11-09" : "2026-10-31", id);
       assert.match(item.rationale, /not (?:its |the )?original release date/, id);
     }
     if (item.availability === "Private preview") {
@@ -209,7 +212,7 @@ test("source-aligned scope distinguishes unqualified onboarding, supported surfa
   const evaluation = byId.get("key-vault-secrets");
   assert.match(evaluation.title, /^Evaluate /);
   assert.match(evaluation.description, /not a commitment/);
-  assert.equal(evaluation.workflow, "In progress");
+  assert.equal(evaluation.workflow, "Backlog");
   assert.equal(evaluation.availability, "Not yet available");
   assert.equal(evaluation.provisional, false);
   assert.notEqual(byId.get("enterprise-managed-users").draft, true);
@@ -374,7 +377,7 @@ test("Azure CLI extension and later native commands are tracked separately witho
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
   assert.match(readme, /All 48 items are nonprovisional/);
-  assert.match(readme, /sixteen Done, sixteen In progress, and sixteen Backlog/);
+  assert.match(readme, /twenty-one Done, ten In progress, and seventeen Backlog/);
   assert.match(readme, /Twenty-one are available in Private preview; twenty-seven are Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
@@ -567,7 +570,7 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 16);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 17);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

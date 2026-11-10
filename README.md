@@ -626,7 +626,9 @@ and public-safe `rationale`. Optional fields are `draft` (excluded from every pu
 route, search index, and API manifest), `provisional` (defaults to true),
 `completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
 availability before marking an item nonprovisional. Never put private source links,
-customer details, or secrets in this file. The October 31, 2026 refresh preserves
+customer details, or secrets in this file. Use the reviewed export workflow below
+for status and availability alignment; continue editing customer wording here.
+The October 31, 2026 refresh preserves
 the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
 The November 1, 2026 planning update preserves all 35 existing records and adds
 six confirmed planning items numbered 36-41. The subsequent Azure CLI split
@@ -640,15 +642,89 @@ their states or completion dates, and adds outbound VNet integration and private
 inbound endpoints as items #46 and #47.
 The November 5, 2026 update adds a dedicated Next.js App Router standalone
 qualification item #48 without changing existing records.
-All 48 items are nonprovisional:
-sixteen Done, sixteen In progress, and sixteen Backlog.
+The November 9, 2026 reviewed status alignment preserves all 48 records and
+their customer wording. All 48 items are nonprovisional:
+twenty-one Done, ten In progress, and seventeen Backlog.
 Twenty-one are available in Private preview; twenty-seven are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
 unchanged items retain their earlier confirmations.
+The accepted alignment marks all 21 existing Private preview capabilities Done.
+The dedicated CLI, Copilot app canvas, ARM resource management, recovery, and
+scale-to-zero move from In progress to Done for their documented bounded scope.
+Their November 9 completion dates record review confirmation, not original
+delivery. Application secrets moves to In progress; Enterprise Managed Users and
+Key Vault evaluation move to Backlog. Availability is unchanged for every item.
+No new candidate, public availability stage, or expanded support promise is added.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
+
+### Reviewed roadmap linkage
+
+The public blog keeps its own customer-facing titles, summaries, descriptions,
+public guide links, permanent IDs/numbers, provisional flags, votes, and discussion
+keys. Only workflow and availability are aligned from a manually reviewed,
+sanitized JSON export. There is no private repository connection in the site
+runtime, build, or public CI, and no automatic publication.
+
+The version 1 contract is exactly:
+
+```json
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "stableId": "static-site-deployment",
+      "workflow": "Done",
+      "availability": "PrivatePreview"
+    }
+  ]
+}
+```
+
+The example shows one entry; a real export must include every current public
+roadmap ID exactly once (currently 48). `workflow` accepts `Backlog`,
+`InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
+`PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
+display labels. Supporting future availability enums does not move any item to
+that stage. Unknown fields at either level, invalid enums, duplicate IDs, missing
+IDs, unknown IDs, and draft-only IDs fail closed. Internal-only items, issue links,
+engineering notes, owners, and target quarters must never enter the export.
+Additions/removals require a separate editorial and membership review, not an
+import. This is a status-alignment tool, not a way to copy internal roadmap prose.
+
+After obtaining an explicitly reviewed sanitized file outside the repository:
+
+```bash
+# Read-only: reports each workflow/availability difference and exits nonzero on drift.
+npm run roadmap:check -- /path/to/reviewed-export.json
+
+# Explicit local update only; use the actual review date, never a delivery estimate.
+npm run roadmap:import -- /path/to/reviewed-export.json --review-date YYYY-MM-DD
+
+# Compare content with the checked-in reviewed snapshot, also run in CI.
+npm run roadmap:check
+```
+
+Import updates only workflow/availability plus public-safe review provenance for
+changed items, then saves the sanitized snapshot to
+`docs/roadmap-reviewed-export.json`. Inspect both diffs and separately review
+whether existing customer wording still describes the bounded capability
+accurately. Prose and public links are never imported or promoted automatically.
+Prior rationale is retained as explicitly superseded historical context.
+Existing completion dates are preserved; a newly Done item without a known date
+gets the supplied **review confirmation date**, explicitly not its original release
+date. A future review date is rejected. An unchanged item is not rewritten or
+given a new date. Private preview remains development/test access, not production
+support, a new release, or a GA promise.
+
+The consistency check only knows the reviewed file it receives (or the committed
+snapshot by default). It cannot discover later internal changes without another
+reviewed export. Commit the reviewed content and snapshot together through the
+normal review process; importing does not commit, push, deploy, or publish them.
+
+### Public capability scope
 
 The refreshed scope is aligned with the public
 [feature-status page](https://builder.appservice.azure.com/docs/resources/feature-status/)
