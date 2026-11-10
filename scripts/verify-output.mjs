@@ -143,15 +143,32 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     assert.ok(html.includes(`data-term="/roadmap/${item.id}.html"`), `Roadmap discussion identity changed: ${item.id}`);
     assert.ok(html.includes(`aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
+    const card = html.match(new RegExp(`<(?:article|li)\\b[^>]*data-id="${item.id}"[^>]*>`))?.[0];
+    assert.ok(card?.includes(`data-workflow="${item.workflow}"`), `Roadmap workflow drift: ${item.id}`);
+    assert.ok(card.includes(`data-availability="${item.availability}"`), `Roadmap availability drift: ${item.id}`);
+    if (item.relatedItem) {
+      assert.ok(html.includes(`href="${withBasePath(`/roadmap.html?item=${item.relatedItem}#feature-${item.relatedItem}`, base)}"`),
+        `Missing related public roadmap scope: ${item.id}`);
+    }
   }
 }
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone"]) {
+assert.ok(roadmap.every(item => !/privacy|first-party-onboarding/i.test(item.id)), "Internal-only work entered public membership.");
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "managed-connector-integration", "public-preview-portal-ux", "vscode-extension"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections", "nextjs-app-router-standalone"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
   assert.ok(card.includes('data-availability="Not yet available"'), `Planned integration must remain unavailable: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
+}
+for (const [id, workflow, availability] of [
+  ["azure-resources", "In progress", "Not yet available"],
+  ["scale-to-zero", "Backlog", "Private preview"],
+]) {
+  const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
+  assert.ok(card?.includes(`data-workflow="${workflow}"`) && card.includes(`data-availability="${availability}"`),
+    `Missing reviewed status correction: ${id}`);
+  assert.ok(!history.includes(`data-id="${id}"`), `Historical completion metadata became a current completion: ${id}`);
 }
 assert.match(board, /Initial delivery is planned as an Azure CLI extension/);
 assert.match(board, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);

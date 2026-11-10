@@ -624,7 +624,10 @@ has an immutable safe `id`, a permanent unique positive integer `number`, title,
 summary, description, `workflow`, `availability`,
 and public-safe `rationale`. Optional fields are `draft` (excluded from every public
 route, search index, and API manifest), `provisional` (defaults to true),
-`completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
+`completedDate` (YYYY-MM-DD), `publicLink` (HTTPS), and `relatedItem` (another
+public roadmap ID). Related scopes link to one another without combining their
+discussion keys or feedback. Self-links, missing targets, and draft-only targets
+fail content loading. Confirm descriptions and
 availability before marking an item nonprovisional. Never put private source links,
 customer details, or secrets in this file. Use the reviewed export workflow below
 for status and availability alignment; continue editing customer wording here.
@@ -642,21 +645,28 @@ their states or completion dates, and adds outbound VNet integration and private
 inbound endpoints as items #46 and #47.
 The November 5, 2026 update adds a dedicated Next.js App Router standalone
 qualification item #48 without changing existing records.
-The November 9, 2026 reviewed status alignment preserves all 48 records and
-their customer wording. All 48 items are nonprovisional:
-twenty-one Done, ten In progress, and seventeen Backlog.
-Twenty-one are available in Private preview; twenty-seven are Not yet
+The November 10, 2026 reviewed status alignment preserves all 48 existing IDs and
+adds six approved customer-facing scopes numbered 49-54. All 54 items are nonprovisional:
+nineteen Done, fourteen In progress, and twenty-one Backlog.
+Twenty are available in Private preview; thirty-four are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
 unchanged items retain their earlier confirmations.
-The accepted alignment marks all 21 existing Private preview capabilities Done.
-The dedicated CLI, Copilot app canvas, ARM resource management, recovery, and
-scale-to-zero move from In progress to Done for their documented bounded scope.
-Their November 9 completion dates record review confirmation, not original
-delivery. Application secrets moves to In progress; Enterprise Managed Users and
-Key Vault evaluation move to Backlog. Availability is unchanged for every item.
-No new candidate, public availability stage, or expanded support promise is added.
+The November 9 alignment marked all then-existing Private preview capabilities
+Done. The November 10 correction supersedes that interpretation for ARM resource
+management and scale-to-zero: ARM is In progress / Not yet available for the
+broader supported management experience, while scale-to-zero is Backlog /
+Private preview. Work status and availability are independent; documented bounded
+scale-to-zero access remains private preview even though further work is Backlog.
+Both records retain their historical November 9 completion-confirmation dates,
+which are not original release dates or current completion claims. Neither appears
+in completed history while its current workflow is not Done.
+Existing bounded ARM/Bicep evidence and public guide links are retained; they do
+not establish availability of the broader management experience.
+The dedicated CLI, Copilot app canvas, and recovery retain their bounded
+Done / Private preview states. No public-preview or GA availability, expanded
+support promise, or future delivery date is added.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 
@@ -684,7 +694,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 48). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 54). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -767,12 +777,17 @@ not a released customer workflow. Positive-minimum
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
 
-Azure Policy integration is In progress / Not yet available for broader coverage.
+Azure Policy integration and its built-in catalog sub-scope share planning and
+are both In progress / Not yet available. The integration keeps roadmap #36
+(`azure-policy-support`); the catalog keeps #41 (`azure-policy-built-ins`).
+Reciprocal related-scope links explain the relationship without duplicating an
+independent integration or retiring the broader customer capability. Both retain
+their original discussion/engagement keys; feedback is not deleted or combined.
 The generic built-in Require a tag on resources policy can deny resource writes
 with missing tags; this limited enforcement is documented and observed.
 Broader service-specific policy coverage remains under qualification, not broad compliance assurance
-or a shipped Builder-specific policy pack. The separate built-in Azure Policy
-inventory/catalog is Backlog / Not yet available; definitions, scenarios, effects,
+or a shipped Builder-specific policy pack. The built-in Azure Policy
+inventory/catalog remains unavailable; definitions, scenarios, effects,
 aliases, assignability, and documentation still need delivery and qualification.
 Microsoft Defender for Cloud, Application Insights integration, and native
 persistent application storage are also Backlog / Not yet available;
@@ -782,8 +797,23 @@ replica snapshots, and blob-backed static hosting do not deliver those features.
 Billing is In progress / Not yet available because a billing-model study is
 underway, not because charging has started. Billing model, meters, pricing,
 and transition remain undecided; the existing preview offer is unchanged.
-These six additions have no completion dates, public ETAs, pricing commitments,
+These governance, diagnostics, storage, and billing scopes have no completion dates, public ETAs, pricing commitments,
 or promised future free or paid terms.
+
+The six November 10 additions are regional expansion (#49,
+`next-production-region-batch`), sovereign-cloud support (#50,
+`sovereign-cloud-support`), air-gapped-cloud support (#51,
+`air-gapped-cloud-support`), first-class Azure managed connectors (#52,
+`managed-connector-integration`), a public-preview portal experience (#53,
+`public-preview-portal-ux`), and a Visual Studio Code extension (#54,
+`vscode-extension`). Regional expansion and the VS Code extension are In progress;
+the other four are Backlog. All six are Not yet available. Names, operations,
+clouds, regions, distribution, and supported coverage remain subject to
+qualification; no region list, connector catalog, extension listing, event launch,
+or delivery date is promised. The public-preview portal goal does not change the
+current portal's private-preview availability. First-class managed connectors are
+distinct from named nonsecret service-connection settings. Internal-only work is
+not part of public membership or the sanitized snapshot.
 
 Azure Activity Log already records sampled resource create, update, delete, and
 policy-denial events. Verify the events needed for an audit control and allow

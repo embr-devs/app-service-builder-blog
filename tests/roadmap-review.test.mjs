@@ -7,7 +7,7 @@ import { applyReview, getDrift, runReview, validateExport } from "../scripts/roa
 
 const roadmap = [
   { id: "example-app", number: 1, title: "Customer wording", summary: "Curated summary",
-    description: "Bounded scope", publicLink: "https://example.com/guide", provisional: false,
+    description: "Bounded scope", publicLink: "https://example.com/guide", relatedItem: "example-done", provisional: false,
     workflow: "In progress", availability: "Private preview", rationale: "Earlier qualification remains bounded." },
   { id: "example-done", number: 2, workflow: "Done", availability: "Private preview",
     completedDate: "2026-10-12", rationale: "Original review confirmation, not a release date." },
@@ -18,17 +18,26 @@ const snapshot = () => ({ schemaVersion: 1, items: [
   { stableId: "example-done", workflow: "Done", availability: "PrivatePreview" },
 ] });
 
-test("committed reviewed snapshot matches all 48 public records and accepted status totals", async () => {
+test("committed reviewed snapshot matches all 54 public records and accepted status totals", async () => {
   const content = JSON.parse(await readFile(new URL("../src/content/roadmap.json", import.meta.url), "utf8"));
   const value = JSON.parse(await readFile(new URL("../docs/roadmap-reviewed-export.json", import.meta.url), "utf8"));
   assert.deepEqual(getDrift(value, content), []);
-  assert.equal(value.items.length, 48);
+  assert.equal(value.items.length, 54);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [21, 10, 17]);
+    value.items.filter(item => item.workflow === workflow).length), [19, 14, 21]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
-    value.items.filter(item => item.availability === availability).length), [21, 27, 0, 0]);
-  assert.ok(value.items.every(item => (item.workflow === "Done") === (item.availability === "PrivatePreview")));
-  assert.ok(value.items.every(item => item.stableId !== "first-party-onboarding"));
+    value.items.filter(item => item.availability === availability).length), [20, 34, 0, 0]);
+  assert.deepEqual(value.items.find(item => item.stableId === "azure-resources"),
+    { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable" });
+  assert.deepEqual(value.items.find(item => item.stableId === "scale-to-zero"),
+    { stableId: "scale-to-zero", workflow: "Backlog", availability: "PrivatePreview" });
+  assert.ok(value.items.every(item => !/privacy|first-party-onboarding/i.test(item.stableId)));
+  const missing = structuredClone(value);
+  missing.items = missing.items.filter(item => item.stableId !== "vscode-extension");
+  assert.throws(() => validateExport(missing, content), /every public ID/);
+  const unexpected = structuredClone(value);
+  unexpected.items.push({ stableId: "unapproved-scope", workflow: "Backlog", availability: "NotYetAvailable" });
+  assert.throws(() => validateExport(unexpected, content), /unknown or nonpublic/);
 });
 
 test("strict export allows only sanitized fields and complete known public membership", () => {
@@ -99,7 +108,7 @@ test("review preserves curated fields, IDs, provisional flags, dates and histori
   const before = structuredClone(roadmap);
   const reviewed = applyReview(snapshot(), roadmap, "2026-11-09");
   assert.deepEqual(roadmap, before);
-  for (const key of ["id", "number", "title", "summary", "description", "publicLink", "provisional"]) {
+  for (const key of ["id", "number", "title", "summary", "description", "publicLink", "relatedItem", "provisional"]) {
     assert.equal(reviewed[0][key], roadmap[0][key], key);
   }
   assert.equal(reviewed[0].workflow, "Done");
