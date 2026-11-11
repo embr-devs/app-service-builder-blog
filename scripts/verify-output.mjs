@@ -152,7 +152,23 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     }
   }
 }
-assert.ok(roadmap.every(item => !/privacy|first-party-onboarding/i.test(item.id)), "Internal-only work entered public membership.");
+assert.ok(roadmap.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.id)), "Internal-only work entered public membership.");
+for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
+  const item = roadmap.find(item => item.id === id);
+  assert.ok(item, `Missing approved public scope: ${id}`);
+  assert.equal(item.workflow, id === "builder-docs-mcp" ? "In progress" : "Backlog");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.publicLink, undefined, `Unapproved endpoint or public link: ${id}`);
+  assert.ok(!history.includes(`data-id="${id}"`), `Unavailable new scope entered completed history: ${id}`);
+  const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url === withBasePath(`/roadmap.html?item=${id}#feature-${id}`, base));
+  assert.ok(entry, `Missing approved public scope in search: ${id}`);
+  assert.equal(entry.title, `#${item.number} ${item.title}`);
+  assert.equal(entry.summary, item.summary);
+}
+assert.match(board, /anonymous, read-only access/);
+assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
+assert.match(board, /Builder documentation MCP server is not available today/);
 for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "managed-connector-integration", "public-preview-portal-ux", "vscode-extension"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);

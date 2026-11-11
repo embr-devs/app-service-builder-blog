@@ -15,6 +15,7 @@
     {"stableId":"azure-resources","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"billing","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"build-logs","workflow":"Done","availability":"PrivatePreview"},
+    {"stableId":"builder-docs-mcp","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"builder-portal","workflow":"Done","availability":"PrivatePreview"},
     {"stableId":"command-line","workflow":"Done","availability":"PrivatePreview"},
     {"stableId":"cpu-memory-autoscaling","workflow":"Done","availability":"PrivatePreview"},
@@ -34,6 +35,7 @@
     {"stableId":"key-vault-secrets","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"managed-connector-integration","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"managed-identity","workflow":"Done","availability":"PrivatePreview"},
+    {"stableId":"multi-region-resilience","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"native-persistent-storage","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"next-production-region-batch","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"nextjs-app-router-standalone","workflow":"InProgress","availability":"NotYetAvailable"},
@@ -49,11 +51,13 @@
     {"stableId":"scale-to-zero","workflow":"Backlog","availability":"PrivatePreview"},
     {"stableId":"service-connections","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"sovereign-cloud-support","workflow":"Backlog","availability":"NotYetAvailable"},
+    {"stableId":"stack-management","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"static-site-deployment","workflow":"Done","availability":"PrivatePreview"},
     {"stableId":"static-web-apps-migration","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"vnet-integration","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"vscode-extension","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"web-app-deployment","workflow":"Done","availability":"PrivatePreview"},
-    {"stableId":"zip-source-deployment","workflow":"Done","availability":"PrivatePreview"}
+    {"stableId":"zip-source-deployment","workflow":"Done","availability":"PrivatePreview"},
+    {"stableId":"zone-redundancy","workflow":"Backlog","availability":"NotYetAvailable"}
   ]
 }

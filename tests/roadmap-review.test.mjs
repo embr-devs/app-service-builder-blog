@@ -18,20 +18,28 @@ const snapshot = () => ({ schemaVersion: 1, items: [
   { stableId: "example-done", workflow: "Done", availability: "PrivatePreview" },
 ] });
 
-test("committed reviewed snapshot matches all 54 public records and accepted status totals", async () => {
+test("committed reviewed snapshot matches all 58 public records and accepted status totals", async () => {
   const content = JSON.parse(await readFile(new URL("../src/content/roadmap.json", import.meta.url), "utf8"));
   const value = JSON.parse(await readFile(new URL("../docs/roadmap-reviewed-export.json", import.meta.url), "utf8"));
   assert.deepEqual(getDrift(value, content), []);
-  assert.equal(value.items.length, 54);
+  assert.equal(value.items.length, 58);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [19, 14, 21]);
+    value.items.filter(item => item.workflow === workflow).length), [19, 15, 24]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
-    value.items.filter(item => item.availability === availability).length), [20, 34, 0, 0]);
+    value.items.filter(item => item.availability === availability).length), [20, 38, 0, 0]);
   assert.deepEqual(value.items.find(item => item.stableId === "azure-resources"),
     { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable" });
   assert.deepEqual(value.items.find(item => item.stableId === "scale-to-zero"),
     { stableId: "scale-to-zero", workflow: "Backlog", availability: "PrivatePreview" });
-  assert.ok(value.items.every(item => !/privacy|first-party-onboarding/i.test(item.stableId)));
+  assert.ok(value.items.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.stableId)));
+  for (const stableId of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
+    assert.deepEqual(value.items.find(item => item.stableId === stableId),
+      { stableId, workflow: stableId === "builder-docs-mcp" ? "InProgress" : "Backlog", availability: "NotYetAvailable" });
+  }
+  const outdated = structuredClone(value);
+  outdated.items = outdated.items.filter(item => !["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"].includes(item.stableId));
+  assert.equal(outdated.items.length, 54);
+  assert.throws(() => validateExport(outdated, content), /every public ID/);
   const missing = structuredClone(value);
   missing.items = missing.items.filter(item => item.stableId !== "vscode-extension");
   assert.throws(() => validateExport(missing, content), /every public ID/);

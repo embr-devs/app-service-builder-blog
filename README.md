@@ -646,9 +646,12 @@ inbound endpoints as items #46 and #47.
 The November 5, 2026 update adds a dedicated Next.js App Router standalone
 qualification item #48 without changing existing records.
 The November 10, 2026 reviewed status alignment preserves all 48 existing IDs and
-adds six approved customer-facing scopes numbered 49-54. All 54 items are nonprovisional:
-nineteen Done, fourteen In progress, and twenty-one Backlog.
-Twenty are available in Private preview; thirty-four are Not yet
+adds six approved customer-facing scopes numbered 49-54. The November 11, 2026
+review adds stack management, zone redundancy, multi-region resilience, and a
+documentation MCP server as items 55-58 without changing existing records.
+All 58 items are nonprovisional:
+nineteen Done, fifteen In progress, and twenty-four Backlog.
+Twenty are available in Private preview; thirty-eight are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -694,7 +697,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 54). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 58). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -814,6 +817,21 @@ or delivery date is promised. The public-preview portal goal does not change the
 current portal's private-preview availability. First-class managed connectors are
 distinct from named nonsecret service-connection settings. Internal-only work is
 not part of public membership or the sanitized snapshot.
+
+The November 11 additions are stack management (#55, `stack-management`),
+zone redundancy (#56, `zone-redundancy`), multi-region resilience (#57,
+`multi-region-resilience`), and the Builder documentation MCP server (#58,
+`builder-docs-mcp`). The first three are Backlog; the documentation MCP pilot is
+In progress. All four are Not yet available. Stack definitions, operations,
+resilience architecture, regional coverage, and recovery behavior remain
+unqualified; no SLA, failover, replication, or delivery guarantee is added.
+Multi-region resilience is distinct from regional service expansion.
+The MCP scope is intended anonymous, read-only search and reading of already-public
+Builder docs for coding agents through the Model Context Protocol: a standalone
+development/test pilot, not Builder-managed MCP hosting, app administration, or
+private documentation access. It does not announce an endpoint, supported routing,
+official availability, or a launch date. Internal automation remains excluded from
+public roadmap membership and the reviewed export.
 
 Azure Activity Log already records sampled resource create, update, delete, and
 policy-denial events. Verify the events needed for an audit control and allow
