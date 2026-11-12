@@ -314,9 +314,9 @@ featured article and including it in the archive, topics, search, and published
 article API manifest on the next build and deployment after merge. The date does
 not delay publication: hold the PR until the intended release.
 
-The customer-quote placeholders remain intentionally for the author to replace
-with approved quotes and attributions before merge. The repository-only
-editorial checklist below also requires launch-claim approvals, documentation
+The unfinished early-user section and customer-quote placeholders have been
+removed at the author's request. The repository-only editorial checklist below
+still requires launch-claim approvals, documentation
 readiness, and walkthrough review. Do not merge the publication PR until those
 items are resolved. Neither a passing build nor this visibility change verifies
 public-preview availability. The currently deployed site stays unchanged until
@@ -324,7 +324,7 @@ the publication change is merged, built, and deployed.
 
 #### Launch editorial checklist before merging the publication PR
 
-Hold the publication PR until launch approval and the remaining placeholders are
+Hold the publication PR until launch approval and the remaining editorial items are
 resolved. Keep this checklist here, not in article HTML comments, which are
 included in the generated public page.
 
@@ -334,7 +334,7 @@ included in the generated public page.
 - Verify the sandbox architecture, isolation, and cross-product infrastructure claims with approved primary sources.
 - Confirm launch support for the Builder CLI and app canvas in each named coding client.
 - Approve the free-preview duration and pricing/billing language; it is not verified by the article import.
-- Refresh the captured preview walkthrough against the launch UI and supply approved customer quotes and attributions.
+- Refresh the captured preview walkthrough against the launch UI.
 - The portal URL and feedback through its navigation bar are confirmed. Verify any direct quickstart/limits links before adding them.
 
 Reviewed roadmap entries and release notes remain available independently.

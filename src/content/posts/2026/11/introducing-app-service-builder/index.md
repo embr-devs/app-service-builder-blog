@@ -76,14 +76,6 @@ App Service Builder is a new option in Azure App Service, not a retirement of wh
 
 Builder is designed for new applications where a streamlined code-to-app workflow and integration with AI coding agents are priorities. It's a great fit for a new web experience, a frontend with an HTTP API, or an AI-assisted application that a small team wants to deploy and iterate on without first assembling its hosting platform. Public Preview is an opportunity to explore how Builder fits your applications and help shape the experience. We welcome all feedback from what works well to what's missing or getting in your way. As we work toward production readiness, we recommend trying Builder with development and test workloads. Our longer-term goal is to make Builder a home for your production applications.
 
-## What we are hearing from early users
-
-Early-access users are testing Builder now, and their feedback is helping shape the experience.
-
-> **EARLY-ACCESS CUSTOMER QUOTE:** Add an approved quote about moving an existing repository or AI-built app into a running Azure application. Attribution: name, title, organization, with permission.
-
-> **OPTIONAL SECOND CUSTOMER QUOTE:** Add an approved perspective on the developer workflow, iteration, or Azure fit. Include measured results only if the customer approves them and the evidence supports them.
-
 ## Public Preview: what to expect
 
 This compute-focused public preview marks the first step toward our broader vision for an agent-first application experience. It is intended for development and test workloads, has no financially backed SLA, and is not recommended for production workloads. Supported regions, runtimes, workflows, and resource limits apply. Features and availability may change during Preview.

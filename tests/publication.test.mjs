@@ -26,12 +26,10 @@ test("the launch publication change retains release metadata and explicit pre-me
     "date: 2026-11-17", "author: jordan-selig", "draft: false", "demo: false",
     "featured: true", "src: ./media/announcement-cover.svg",
   ]) assert.ok(source.includes(field), `Missing launch metadata: ${field}`);
-  for (const slot of [
-    "EARLY-ACCESS CUSTOMER QUOTE", "OPTIONAL SECOND CUSTOMER QUOTE",
-  ]) assert.ok(source.includes(`**${slot}:**`), `Missing editorial slot: ${slot}`);
+  assert.doesNotMatch(source, /What we are hearing from early users|EARLY-ACCESS CUSTOMER QUOTE|OPTIONAL SECOND CUSTOMER QUOTE/);
   const checklist = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.ok(checklist.includes("Launch editorial checklist before merging the publication PR"));
-  assert.match(checklist, /Hold the publication PR until launch approval and the remaining placeholders are\s+resolved\./);
+  assert.match(checklist, /Hold the publication PR until launch approval and the remaining editorial items are\s+resolved\./);
   assert.ok(checklist.includes("not an automatic publication schedule"));
   assert.doesNotMatch(source, /Editorial checklist|Ensure the separate documentation PR/);
   assert.ok(source.includes("[public roadmap](/roadmap.html)"));
