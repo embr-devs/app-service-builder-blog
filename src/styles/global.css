@@ -89,6 +89,10 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 .skip-link { position: fixed; z-index: 100; top: 10px; left: 16px; padding: 12px 20px; background: var(--ink); color: var(--surface); transform: translateY(-200%); }
 .skip-link:focus { transform: translateY(0); }
 
+@media print {
+  .skip-link { display: none; }
+}
+
 .site-header { border-bottom: 1px solid var(--line); background: var(--paper); }
 .header-inner { max-width: 1424px; min-height: 88px; margin-inline: auto; padding: 16px 48px; display: flex; align-items: center; gap: 40px; }
 .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
