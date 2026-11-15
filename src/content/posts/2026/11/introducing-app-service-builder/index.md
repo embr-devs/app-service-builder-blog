@@ -78,6 +78,8 @@ Builder is designed for new applications where a streamlined code-to-app workflo
 
 ## What we are hearing from early users
 
+Early-access users are testing Builder now, and their feedback is helping shape the experience. Their perspectives highlight both what makes the path from code to a running app simpler and where we can go further.
+
 > "I built a weather app with a backend and authentication using App Service Builder, and what really stood out was the simplicity: from GitHub to a running app in Azure with just a few clicks and no IDE required. That's a powerful experience. Looking ahead, I'd love to see even deeper integration with Microsoft Entra, making it not only easy to deploy applications, but also easy to run them securely."
 
 **Peter Paul Kirschner, Software Architect & Founder @ KYANIS**
