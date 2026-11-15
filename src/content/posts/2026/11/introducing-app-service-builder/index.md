@@ -58,8 +58,6 @@ Here is that workflow with the [Vite sample](https://github.com/AzureAppService/
 
 ![The Vite and TypeScript sample displays Hello from Vite, documentation links, a Check app health button, and instructions to customize the greeting.](./media/vite-sample.png)
 
-*App screenshot from the [sample README](https://github.com/AzureAppService/app-service-builder-vite/blob/72a90415c914e03a72fe65e42c336901cb75c73f/README.md), rendered locally in Microsoft Edge. Copyright (c) Microsoft Corporation; used under the [MIT license](https://github.com/AzureAppService/app-service-builder-vite/blob/72a90415c914e03a72fe65e42c336901cb75c73f/LICENSE.md).*
-
 <!-- Source and deployment screenshots captured November 3, 2026, from an existing preview workflow. Review against the launch UI before publication. -->
 
 ## From AI-assisted development to a running app
