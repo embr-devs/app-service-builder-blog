@@ -51,9 +51,15 @@ test("the launch walkthrough uses real colocated screenshots and qualifies the e
   const source = await readFile(new URL("index.md", directory), "utf8");
   assert.doesNotMatch(source, /VISUAL PLACEHOLDER/);
   assert.ok(source.includes("completed steps rather than a live progress recording"));
-  assert.ok(source.includes("<!-- Screenshots captured November 3, 2026, from an existing preview app. Review against the launch UI before publication. -->"));
+  assert.ok(source.includes("<!-- Source and deployment screenshots captured November 3, 2026, from an existing preview workflow. Review against the launch UI before publication. -->"));
   assert.doesNotMatch(source, /^\*Screenshots captured|Launch-region availability is described below/m);
-  for (const name of ["github-source.webp", "deployment-steps.webp", "running-app.webp"]) {
+  assert.ok(source.includes("[Vite sample](https://github.com/AzureAppService/app-service-builder-vite)"));
+  assert.ok(source.includes("rendered locally, not a verified Azure deployment"));
+  assert.doesNotMatch(source, /github\.com\/seligj95\/app-service-builder-vite|media\/running-app\.webp/);
+  assert.ok(source.includes("](./media/vite-sample.png)"));
+  const screenshot = await readFile(new URL("media/vite-sample.png", directory));
+  assert.equal(screenshot.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  for (const name of ["github-source.webp", "deployment-steps.webp"]) {
     assert.ok(source.includes(`](./media/${name})`));
     const image = await readFile(new URL(`media/${name}`, directory));
     assert.equal(image.subarray(0, 4).toString(), "RIFF");

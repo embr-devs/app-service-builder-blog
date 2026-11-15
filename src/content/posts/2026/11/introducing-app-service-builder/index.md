@@ -44,7 +44,7 @@ The initial experience focuses on static sites, HTTP web applications, and APIs,
 
 Simpler deployment should not mean losing visibility or control. Build and deployment records help you understand what happened, while version history lets you return to an eligible retained version as you iterate. You can make a change, deploy it, check the result, and keep iterating.
 
-Here is that workflow with a small [Vite sample](https://github.com/seligj95/app-service-builder-vite/tree/b7b87d5e76b0f552001a8f2771e6e6df41a5f388). These screenshots show an existing preview deployment, with completed steps rather than a live progress recording.
+Here is that workflow with the [Vite sample](https://github.com/AzureAppService/app-service-builder-vite). The source and deployment screenshots below show an earlier preview workflow, with completed steps rather than a live progress recording. The app screenshot comes from the sample's README and shows its current interface rendered locally, not a verified Azure deployment.
 
 **Start with the source.** The repository contains the application and its `builder.yaml`. In this example, the manifest describes a static component, a Node.js build environment, and the `dist` output directory.
 
@@ -54,11 +54,13 @@ Here is that workflow with a small [Vite sample](https://github.com/seligj95/app
 
 ![Builder's deployment details show Succeeded, with creation, deployment, build, resource preparation, health checks, and making the application live all marked Completed.](./media/deployment-steps.webp)
 
-**Open the app.** The running sample serves a simple greeting and a health-check link.
+**Explore the sample app.** The sample displays a configurable greeting, documentation links, and a **Check app health** button that checks its static health file, not Azure services.
 
-![The deployed sample displays App Service Builder / vite-static, Hello from Vite, and a Health check link.](./media/running-app.webp)
+![The Vite and TypeScript sample displays Hello from Vite, documentation links, a Check app health button, and instructions to customize the greeting.](./media/vite-sample.png)
 
-<!-- Screenshots captured November 3, 2026, from an existing preview app. Review against the launch UI before publication. -->
+*App screenshot from the [sample README](https://github.com/AzureAppService/app-service-builder-vite/blob/72a90415c914e03a72fe65e42c336901cb75c73f/README.md), rendered locally in Microsoft Edge. Copyright (c) Microsoft Corporation; used under the [MIT license](https://github.com/AzureAppService/app-service-builder-vite/blob/72a90415c914e03a72fe65e42c336901cb75c73f/LICENSE.md).*
+
+<!-- Source and deployment screenshots captured November 3, 2026, from an existing preview workflow. Review against the launch UI before publication. -->
 
 ## From AI-assisted development to a running app
 
