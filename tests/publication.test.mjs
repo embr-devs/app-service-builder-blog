@@ -26,7 +26,7 @@ test("the launch publication change retains release metadata and explicit pre-me
     "date: 2026-11-17", "author: jordan-selig", "draft: false", "demo: false",
     "featured: true", "src: ./media/announcement-cover.svg",
   ]) assert.ok(source.includes(field), `Missing launch metadata: ${field}`);
-  assert.doesNotMatch(source, /What we are hearing from early users|EARLY-ACCESS CUSTOMER QUOTE|OPTIONAL SECOND CUSTOMER QUOTE/);
+  assert.doesNotMatch(source, /EARLY-ACCESS CUSTOMER QUOTE|OPTIONAL SECOND CUSTOMER QUOTE/);
   const checklist = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.ok(checklist.includes("Launch editorial checklist before merging the publication PR"));
   assert.match(checklist, /Hold the publication PR until launch approval and the remaining editorial items are\s+resolved\./);
@@ -35,6 +35,15 @@ test("the launch publication change retains release metadata and explicit pre-me
   assert.ok(source.includes("[public roadmap](/roadmap.html)"));
   assert.ok(source.includes("[submit feature requests and vote on existing ones](/feature-requests.html)"));
   assert.doesNotMatch(source, /\]\(#\)|^# /m);
+});
+
+test("the early-user section includes the supplied testimonial and attribution", async () => {
+  const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
+  const section = source.split("## What we are hearing from early users\n")[1]?.split("\n## ")[0];
+  assert.ok(section, "The testimonial section must be present.");
+  assert.ok(section.includes('> "I built a weather app with a backend and authentication using App Service Builder,'));
+  assert.ok(section.includes("Looking ahead, I'd love to see even deeper integration with Microsoft Entra"));
+  assert.ok(section.includes("Peter Paul Kirschner, Software Architect & Founder @ KYANIS"));
 });
 
 test("the launch walkthrough uses real colocated screenshots and qualifies the existing preview deployment", async () => {
