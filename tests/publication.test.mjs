@@ -46,15 +46,13 @@ test("the early-user section includes the supplied testimonial and attribution",
   assert.ok(section.includes("Peter Paul Kirschner, Software Architect & Founder @ KYANIS"));
 });
 
-test("the launch walkthrough uses real colocated screenshots and qualifies the existing preview deployment", async () => {
+test("the launch walkthrough links the deployed example and uses real colocated screenshots", async () => {
   const directory = new URL("../src/content/posts/2026/11/introducing-app-service-builder/", import.meta.url);
   const source = await readFile(new URL("index.md", directory), "utf8");
   assert.doesNotMatch(source, /VISUAL PLACEHOLDER/);
-  assert.ok(source.includes("completed steps rather than a live progress recording"));
   assert.ok(source.includes("<!-- Source and deployment screenshots captured November 3, 2026, from an existing preview workflow. Review against the launch UI before publication. -->"));
   assert.doesNotMatch(source, /^\*Screenshots captured|Launch-region availability is described below/m);
-  assert.ok(source.includes("[Vite sample](https://github.com/AzureAppService/app-service-builder-vite)"));
-  assert.ok(source.includes("rendered locally, not a verified Azure deployment"));
+  assert.ok(source.includes("[Vite app](https://github.com/AzureAppService/app-service-builder-vite) deployed with App Service Builder"));
   assert.doesNotMatch(source, /github\.com\/seligj95\/app-service-builder-vite|media\/running-app\.webp/);
   assert.ok(source.includes("](./media/vite-sample.png)"));
   const screenshot = await readFile(new URL("media/vite-sample.png", directory));

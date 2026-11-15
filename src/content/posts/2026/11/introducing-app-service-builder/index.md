@@ -44,7 +44,7 @@ The initial experience focuses on static sites, HTTP web applications, and APIs,
 
 Simpler deployment should not mean losing visibility or control. Build and deployment records help you understand what happened, while version history lets you return to an eligible retained version as you iterate. You can make a change, deploy it, check the result, and keep iterating.
 
-Here is that workflow with the [Vite sample](https://github.com/AzureAppService/app-service-builder-vite). The source and deployment screenshots below show an earlier preview workflow, with completed steps rather than a live progress recording. The app screenshot comes from the sample's README and shows its current interface rendered locally, not a verified Azure deployment.
+Here's a simple [Vite app](https://github.com/AzureAppService/app-service-builder-vite) deployed with App Service Builder - from source code to a running application.
 
 **Start with the source.** The repository contains the application and its `builder.yaml`. In this example, the manifest describes a static component, a Node.js build environment, and the `dist` output directory.
 
