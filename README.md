@@ -673,9 +673,12 @@ review adds stack management, zone redundancy, multi-region resilience, and a
 documentation MCP server as items 55-58 without changing existing records.
 The November 16, 2026 current-state review adds six customer-facing scopes
 numbered 59-64 and retains the existing preview availability unchanged.
-All 64 items are nonprovisional:
-twenty Done, seventeen In progress, and twenty-seven Backlog.
-Twenty are staged for Public preview; forty-four remain Not yet
+The subsequent November 16 correction records managed connectors (#52) as Done
+with current Private preview access, staged for Public preview in the launch PR.
+It also adds RayFin integration (#65) as In progress / Not yet available.
+All 65 items are nonprovisional:
+twenty-one Done, eighteen In progress, and twenty-six Backlog.
+Twenty-one are staged for Public preview; forty-four remain Not yet
 available. These availability switches are staged with the November 17 announcement
 in the publication PR, not activated on `main` before launch. The matching reviewed
 export carries the same launch-staged availability. Public preview is for
@@ -724,7 +727,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 65). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -837,12 +840,20 @@ The six November 10 additions are regional expansion (#49,
 `managed-connector-integration`), a public-preview portal experience (#53,
 `public-preview-portal-ux`), and a Visual Studio Code extension (#54,
 `vscode-extension`). Regional expansion and the VS Code extension are In progress;
-the other four are Backlog. All six are Not yet available. Names, operations,
+sovereign, air-gapped, and public-preview portal work remain Backlog. Managed
+connectors were subsequently confirmed Done with Private preview access and are
+staged for Public preview with the announcement. The other five remain Not yet
+available. Names, operations,
 clouds, regions, distribution, and supported coverage remain subject to
 qualification; no region list, connector catalog, extension listing, event launch,
 or delivery date is promised. The public-preview portal goal does not change the
-current portal's private-preview availability. First-class managed connectors are
-distinct from named nonsecret service-connection settings. Internal-only work is
+current portal's separately tracked availability. First-class managed connectors are
+actual supported Connector Namespace integrations through Builder Connections,
+distinct from named nonsecret service-connection settings. Namespace and connection
+setup, identity policies, and owner consent remain separate prerequisites; no
+turnkey provisioning, universal connector catalog, or released CLI command set is
+promised. No completion date was supplied for the connector correction.
+Internal-only work is
 not part of public membership or the sanitized snapshot.
 
 The November 11 additions are stack management (#55, `stack-management`),
@@ -876,6 +887,13 @@ fixes, automatic resume, or changed scaling semantics. Contextual feedback does
 not assume screenshots, replay, or identity collection and is distinct from public
 feature voting. Selected accessibility remediation is not all-product conformance
 or certification. No delivery dates or new availability are promised.
+
+RayFin integration (#65, `rayfin-integration`) is In progress / Not yet available.
+The supported Builder-hosted app workflow and app-host/authentication contract
+remain to be agreed. Server-side integration requires an explicitly supported
+audience and authorization contract; no completion date, delivery commitment, or
+automatic access is promised. Static Web Apps migration remains its existing
+unavailable roadmap scope, not additional public cards for implementation tasks.
 
 Azure Activity Log already records sampled resource create, update, delete, and
 policy-denial events. Verify the events needed for an audit control and allow
