@@ -49,6 +49,7 @@ const roadmap = defineCollection({
     completedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((date) =>
       !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date, "Invalid completion date.").optional(),
     publicLink: z.url({ protocol: /^https$/ }).optional(),
+    relatedItem: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
   }).refine((item) => item.workflow !== "Done" || Boolean(item.completedDate), "Done items require a completion date."),
 });
 

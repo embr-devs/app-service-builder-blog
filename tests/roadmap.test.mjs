@@ -22,7 +22,10 @@ const permanentIds = [
   "azure-policy-support", "defender-for-cloud-support", "application-insights-integration",
   "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-native-commands",
   "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping",
-  "vnet-integration", "private-endpoint-support",
+  "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone",
+  "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support",
+  "managed-connector-integration", "public-preview-portal-ux", "vscode-extension",
+  "stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp",
 ];
 const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -38,14 +41,15 @@ const publicGuides = new Set([
   "https://builder.appservice.azure.com/docs/guides/provision-with-templates/",
   "https://builder.appservice.azure.com/docs/guides/security/#govern-resource-metadata",
   "https://builder.appservice.azure.com/docs/guides/logging-and-monitoring/#review-resource-management-activity",
+  "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
-  assert.equal(items.length, 47);
-  assert.equal(new Set(items.map(item => item.id)).size, 47);
-  assert.equal(new Set(items.map(item => item.number)).size, 47);
+test("all 58 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+  assert.equal(items.length, 58);
+  assert.equal(new Set(items.map(item => item.id)).size, 58);
+  assert.equal(new Set(items.map(item => item.number)).size, 58);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 47 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 58 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -57,11 +61,19 @@ test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, "2026-10-12");
-    } else if (["command-line", "github-copilot", "azure-resources", "rollback-recovery", "scale-to-zero"].includes(item.id)) {
+    } else if (["azure-resources", "scale-to-zero"].includes(item.id)) {
+      assert.equal(item.workflow, item.id === "azure-resources" ? "In progress" : "Backlog");
+      assert.equal(item.availability, item.id === "azure-resources" ? "Not yet available" : "Private preview");
+      assert.equal(item.completedDate, "2026-11-09");
+      assert.match(item.rationale, /Reviewed status alignment on 2026-11-10/);
+      assert.match(item.rationale, /supersedes earlier workflow and availability statements/);
+    } else if (["command-line", "github-copilot", "rollback-recovery"].includes(item.id)) {
       assert.equal(item.availability, "Private preview");
       assert.equal(item.provisional, false);
-      assert.equal(item.workflow, "In progress");
-      assert.equal(item.completedDate, undefined);
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, "2026-11-09");
+      assert.match(item.rationale, /completion date records this review confirmation, not the original release date/);
+      assert.match(item.rationale, /does not broaden the documented capability scope/);
     } else if (["github-sign-in", "entra-sign-in", "managed-identity", "zip-source-deployment", "http-autoscaling", "runtime-log-export", "portal-templates"].includes(item.id)) {
       assert.equal(item.availability, "Private preview");
       assert.equal(item.workflow, "Done");
@@ -70,15 +82,19 @@ test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.match(item.rationale, /not (?:its |the )?original release date/);
       assert.match(item.rationale, /development and test workloads, not production/);
       assert.ok(item.publicLink);
-    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "enterprise-managed-users", "key-vault-secrets", "postgres-db-primitive", "billing", "azure-policy-support"].includes(item.id)) {
+    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
-    } else if (["application-metrics", "custom-domains", "application-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-policy-built-ins", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support"].includes(item.id)) {
+    } else if (["application-metrics", "custom-domains", "enterprise-managed-users", "key-vault-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support", "sovereign-cloud-support", "air-gapped-cloud-support", "managed-connector-integration", "public-preview-portal-ux"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Backlog");
+      assert.equal(item.completedDate, undefined);
+    } else if (permanentIds.slice(54).includes(item.id)) {
+      assert.equal(item.availability, "Not yet available");
+      assert.equal(item.workflow, item.id === "builder-docs-mcp" ? "In progress" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else {
       assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
@@ -88,8 +104,126 @@ test("all 47 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [16, 15, 16]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [26, 21, 0, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [24, 15, 19]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [38, 20, 0, 0]);
+});
+
+test("new customer scopes are distinct, bounded, and do not publish internal-only planning or launch promises", () => {
+  for (const [index, id] of permanentIds.slice(48, 54).entries()) {
+    const item = items.find(item => item.id === id);
+    assert.equal(item.number, 49 + index);
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.workflow, ["next-production-region-batch", "vscode-extension"].includes(id) ? "In progress" : "Backlog");
+    assert.equal(item.provisional, false);
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.rationale, /confirmed[\s\S]*November 10, 2026/);
+    assert.doesNotMatch(JSON.stringify(item), /Ignite|Marketplace|Build GA|\bQ[1-4]\b|Commitment|\/issues\/|\b20\d\d-\d\d-\d\d\b/);
+  }
+  assert.match(items.find(item => item.id === "next-production-region-batch").description, /next regions[\s\S]*remain to be confirmed[\s\S]*No region list, launch date, or production-workload support is promised/);
+  assert.match(items.find(item => item.id === "managed-connector-integration").description, /distinct from named nonsecret settings[\s\S]*does not imply a built-in database, automatic permission grants, or a managed secret store/);
+  assert.match(items.find(item => item.id === "public-preview-portal-ux").description, /existing portal remains a separate available private-preview capability[\s\S]*does not open public-preview access/);
+  assert.match(items.find(item => item.id === "vscode-extension").description, /separate from the dedicated Builder CLI and the GitHub Copilot app canvas/);
+  assert.ok(items.every(item => !/privacy|first-party-onboarding/i.test(item.id)));
+});
+
+test("resilience and stack scopes remain bounded and the docs MCP pilot is unavailable read-only documentation access", () => {
+  for (const [index, id] of permanentIds.slice(54).entries()) {
+    const item = items.find(item => item.id === id);
+    assert.equal(item.number, 55 + index);
+    assert.equal(item.workflow, id === "builder-docs-mcp" ? "In progress" : "Backlog");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.provisional, false);
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.rationale, /confirmed[\s\S]*November 11, 2026/);
+    assert.doesNotMatch(JSON.stringify(item), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Ignite|Marketplace|\b[a-f0-9]{40}\b/);
+  }
+  const stack = items.find(item => item.id === "stack-management");
+  assert.match(stack.description, /supported operations, and lifecycle behavior remain to be defined and qualified/);
+  assert.match(stack.description, /does not promise a particular resource model/);
+  const zones = items.find(item => item.id === "zone-redundancy");
+  assert.match(zones.description, /does not promise automatic failover, a particular architecture, or an availability SLA/);
+  const regions = items.find(item => item.id === "multi-region-resilience");
+  assert.match(regions.description, /regional expansion alone does not provide multi-region resilience/);
+  assert.match(regions.description, /does not promise active-active operation, automatic failover, data replication, recovery targets, or an availability SLA/);
+  const mcp = items.find(item => item.id === "builder-docs-mcp");
+  assert.match(mcp.description, /search and read already-public Builder documentation/);
+  assert.match(mcp.description, /Model Context Protocol \(MCP\)[\s\S]*anonymous, read-only access/);
+  assert.match(mcp.description, /standalone development and test pilot[\s\S]*not Builder-managed MCP hosting, app administration, or access to private documentation/);
+  assert.match(mcp.description, /does not announce a public endpoint, supported routing, or an official launch/);
+  assert.match(mcp.description, /MCP server is not available today/);
+  assert.ok(items.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.id)));
+});
+
+test("Policy integration and catalog share planning while retaining distinct public identities and feedback", () => {
+  const umbrella = items.find(item => item.id === "azure-policy-support");
+  const catalog = items.find(item => item.id === "azure-policy-built-ins");
+  assert.equal(umbrella.number, 36);
+  assert.equal(catalog.number, 41);
+  assert.equal(umbrella.relatedItem, catalog.id);
+  assert.equal(catalog.relatedItem, umbrella.id);
+  for (const item of [umbrella, catalog]) {
+    assert.equal(item.workflow, "In progress");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.completedDate, undefined);
+  }
+  assert.match(umbrella.description, /distinct customer scope within this shared governance plan/);
+  assert.match(catalog.description, /distinct sub-scope of the broader Azure Policy integration/);
+  assert.doesNotMatch(umbrella.title + umbrella.summary + umbrella.description, /legacy|deprecated|retired/i);
+});
+
+test("Next.js App Router standalone has its own in-progress record without promoting generic hosting or onboarding", () => {
+  const item = items.find(item => item.id === "nextjs-app-router-standalone");
+  assert.equal(item.number, 48);
+  assert.equal(item.workflow, "In progress");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.provisional, false);
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.draft, undefined);
+  assert.equal(item.publicLink, "https://github.com/AzureAppService/app-service-builder-nextjs");
+  assert.match(item.rationale, /confirmed[\s\S]*November 5, 2026/);
+  assert.match(item.rationale, /hosted Server Actions remain unresolved and broader qualification is pending/);
+  assert.match(item.rationale, /No public delivery date or release commitment is approved/);
+  assert.match(item.description, /Next\.js App Router apps running as Node\.js standalone output, separate from generic static-plus-HTTP hosting and generated-configuration onboarding/);
+  const fullStack = items.find(item => item.id === "full-stack-deployment");
+  assert.equal(fullStack.workflow, "Done");
+  assert.equal(fullStack.availability, "Private preview");
+  assert.doesNotMatch(fullStack.description, /Next\.js/);
+  const onboarding = items.find(item => item.id === "guided-setup");
+  assert.equal(onboarding.workflow, "In progress");
+  assert.equal(onboarding.availability, "Not yet available");
+  assert.match(onboarding.description, /not no-YAML setup or a supported Next\.js workflow/);
+});
+
+test("Next.js evidence reflects merged assets and bounded hosted qualification without claiming official support", () => {
+  const item = items.find(item => item.id === "nextjs-app-router-standalone");
+  assert.match(item.description, /canonical sample now includes the merged standalone asset-packaging correction[\s\S]*Next\.js 16\.4\.4 with React and React DOM 19\.3\.1/);
+  assert.match(item.description, /separate bounded authenticated ARM ZIP experiment in westus2 used build Node\.js 24\.20\.0 and serving Node\.js 24\.22\.1/);
+  assert.match(item.description, /request-time SSR, dynamic App Router routes, GET handlers, hydration and client navigation, JS\/CSS and public PNG assets, decoded optimized PNG\/WebP images, redirects, not-found responses, and one proxy matcher/);
+  assert.match(item.description, /Code update, captured build\/runtime configuration, retained-artifact redeployment, and rollback to the original retained version also passed within that experiment/);
+  assert.match(item.description, /Real authenticated Server Action POSTs still returned HTTP 500 in every phase/);
+  assert.match(item.description, /newer evidence is separate from the earlier sample trial[\s\S]*does not qualify unrestricted lifecycle or framework behavior/);
+  assert.match(item.description, /earlier diagnostic observed[\s\S]*mismatch, but request headers and cause were not newly captured[\s\S]*responsible hop, serving ring, and image remain unverified/);
+  assert.match(item.description, /No origin-check exception or platform fix is included/);
+  assert.match(item.description, /ARM ZIP deployment does not validate GitHub source acquisition or push workflows/);
+  assert.match(item.description, /Runtime and ingress ownership, an exact version\/feature\/region support contract, a Server Actions fix or explicitly approved scope exclusion, dependency-advisory triage, and a maintained requalification gate remain outstanding/);
+  assert.match(item.description, /Restart\/crash recovery, Pages Router, static export, ISR\/revalidation, streaming\/cache guarantees, Edge Runtime, custom servers, general proxy behavior, other regions and versions, and production workloads remain unqualified/);
+  assert.match(item.description, /Local CI alone does not establish cloud support[\s\S]*partially qualified, not official support[\s\S]*current not-ready guidance/);
+  assert.doesNotMatch(item.description, /under review|not released in the canonical sample|16\.3\.7|19\.2\.8/);
+  assert.doesNotMatch(JSON.stringify(item), /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b|1060516640|seligj95|session-state|\/Users\//i);
+});
+
+test("Next.js roadmap documentation retains the merged-fix evidence and unresolved support boundary", async () => {
+  const readme = await read("README.md");
+  const nextjs = readme.slice(readme.indexOf("Next.js App Router standalone is item #48"),
+    readme.indexOf("The Azure CLI extension and native commands, Azure PowerShell", readme.indexOf("Next.js App Router standalone is item #48")));
+  assert.match(nextjs, /merged standalone asset-packaging correction/);
+  assert.match(nextjs, /Next\.js 16\.4\.4[\s\S]*React\/DOM 19\.3\.1/);
+  assert.match(nextjs, /Server Action POSTs returned HTTP 500 in every phase/);
+  assert.match(nextjs, /retained-artifact redeployment, and original-version rollback/);
+  assert.match(nextjs, /not official support/);
+  assert.doesNotMatch(nextjs, /under review|not released|16\.3\.7|19\.2\.8/);
 });
 
 test("November 4 detail confirmations retain original completion dates and private-preview boundaries", () => {
@@ -102,7 +236,8 @@ test("November 4 detail confirmations retain original completion dates and priva
     const item = items.find(item => item.id === id);
     assert.match(item.rationale, /reconfirmed[\s\S]*November 4, 2026/, id);
     if (item.workflow === "Done") {
-      assert.equal(item.completedDate, ["github-repositories", "builder-portal"].includes(id) ? "2026-10-12" : "2026-10-31", id);
+      assert.equal(item.completedDate, ["github-repositories", "builder-portal"].includes(id) ? "2026-10-12"
+        : id === "azure-resources" ? "2026-11-09" : "2026-10-31", id);
       assert.match(item.rationale, /not (?:its |the )?original release date/, id);
     }
     if (item.availability === "Private preview") {
@@ -155,7 +290,7 @@ test("source-aligned scope distinguishes unqualified onboarding, supported surfa
   const evaluation = byId.get("key-vault-secrets");
   assert.match(evaluation.title, /^Evaluate /);
   assert.match(evaluation.description, /not a commitment/);
-  assert.equal(evaluation.workflow, "In progress");
+  assert.equal(evaluation.workflow, "Backlog");
   assert.equal(evaluation.availability, "Not yet available");
   assert.equal(evaluation.provisional, false);
   assert.notEqual(byId.get("enterprise-managed-users").draft, true);
@@ -319,9 +454,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 47 items are nonprovisional/);
-  assert.match(readme, /sixteen Done, fifteen In progress, and sixteen Backlog/);
-  assert.match(readme, /Twenty-one are available in Private preview; twenty-six are Not yet/);
+  assert.match(readme, /All 58 items are nonprovisional/);
+  assert.match(readme, /nineteen Done, fifteen In progress, and twenty-four Backlog/);
+  assert.match(readme, /Twenty are available in Private preview; thirty-eight are Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /Both remain Backlog \/ Not yet available/);
@@ -331,6 +466,7 @@ test("roadmap documentation reflects separately tracked capabilities and the upd
   assert.match(readme, /item #45[\s\S]*`persistent-environment-grouping`/);
   assert.match(readme, /outbound VNet integration is item #46 \(`vnet-integration`\)/);
   assert.match(readme, /private inbound endpoints are item #47 \(`private-endpoint-support`\)/);
+  assert.match(readme, /Next\.js App Router standalone is item #48 \(`nextjs-app-router-standalone`\)/);
   assert.doesNotMatch(readme, /runtime log export still requires\s+a system-assigned/);
 });
 
@@ -445,7 +581,7 @@ test("governance, diagnostics, storage, and billing additions have confirmed pla
   for (const [index, id] of ids.entries()) {
     const item = items.find(item => item.id === id);
     assert.equal(item.number, 36 + index);
-    assert.equal(item.workflow, ["azure-policy-support", "billing"].includes(id) ? "In progress" : "Backlog");
+    assert.equal(item.workflow, ["azure-policy-support", "azure-policy-built-ins", "billing"].includes(id) ? "In progress" : "Backlog");
     assert.equal(item.availability, "Not yet available");
     assert.equal(item.provisional, false);
     assert.equal(item.completedDate, undefined);
@@ -466,14 +602,14 @@ test("planned integrations retain undecided scope and do not imply existing capa
   assert.match(policy.description, /Broader service-specific policy coverage remains under qualification/);
   assert.match(policy.description, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
   assert.match(policy.description, /Supported service-specific policies, resource aliases, policy effects, and configuration still need definition and qualification/);
-  assert.match(policy.description, /built-in policy inventory is tracked separately/);
+  assert.match(policy.description, /built-in policy inventory is a distinct customer scope within this shared governance plan/);
   assert.match(policy.description, /required tags do not establish application-authentication policies or build approval gates/);
   assert.match(policy.rationale, /qualification beyond current narrow generic required-tag enforcement, not delivery of broader policy integration or a Builder-specific policy catalog/);
   const builtIns = byId.get("azure-policy-built-ins");
   assert.match(builtIns.description, /inventory and catalog of built-in Azure Policy definitions for Builder apps/);
   assert.match(builtIns.description, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
   assert.match(builtIns.description, /Validation of an existing generic required-tag policy[\s\S]*does not deliver this catalog/);
-  assert.match(builtIns.description, /separate from broader Azure Policy integration/);
+  assert.match(builtIns.description, /distinct sub-scope of the broader Azure Policy integration/);
   const defender = byId.get("defender-for-cloud-support");
   assert.match(defender.description, /security posture and protection[\s\S]*Microsoft Defender for Cloud/);
   assert.match(defender.description, /recommendations, assessments, protection capabilities, configuration, and licensing surface have not been decided/);
@@ -512,7 +648,7 @@ test("roadmap schema reserves history routes, validates dates and requires compl
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 16);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 24);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
@@ -539,6 +675,29 @@ test("completion sorting depends on completion dates and stable IDs, not edits o
   const make = (id, completedDate, workflow = "Done") => ({ id, data: { completedDate, workflow, availability: "Private preview" } });
   const result = exports.completedItems([make("z", "2026-10-08"), make("b", "2026-10-09"), make("a", "2026-10-09"), make("moved", "2026-10-10", "In progress")]);
   assert.deepEqual(Array.from(result, item => item.id), ["a", "b", "z"]);
+});
+
+test("related roadmap scopes require existing public targets without changing discussion identity", async () => {
+  const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+  let records = [
+    { id: "umbrella", data: { number: 1, title: "Umbrella", relatedItem: "catalog" } },
+    { id: "catalog", data: { number: 2, title: "Catalog", relatedItem: "umbrella" } },
+  ];
+  const exports = {};
+  runInNewContext(source, { exports, require: () => ({ getCollection: async () => records }) });
+  assert.equal((await exports.getRoadmap()).length, 2);
+  assert.equal(exports.roadmapDiscussionKey("umbrella"), "/roadmap/umbrella.html");
+  assert.equal(exports.roadmapDiscussionKey("catalog"), "/roadmap/catalog.html");
+  for (const target of ["missing", "umbrella"]) {
+    records[0].data.relatedItem = target;
+    await assert.rejects(exports.getRoadmap(), /Invalid related public roadmap item/);
+  }
+  records[0].data.relatedItem = "catalog";
+  records[1].data.draft = true;
+  await assert.rejects(exports.getRoadmap(), /Invalid related public roadmap item/);
+  const details = await read("src/components/RoadmapDetails.astro");
+  assert.match(details, /roadmapUrl\(item\.data\.relatedItem\)/);
+  assert.match(details, /retain their own discussion threads/);
 });
 
 function fixture(historyPage = false) {

@@ -12,6 +12,13 @@ const compile = (source) => ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
 }).outputText;
 
+test("release-note list titles wrap naturally instead of balancing short lines", async () => {
+  const css = await read("src/styles/release-notes.css");
+  const heading = css.match(/\.release-notes-list h2 \{([^}]*)\}/)?.[1];
+  assert.ok(heading);
+  assert.match(heading, /text-wrap: wrap;/);
+});
+
 test("release metadata requires real dates, explicit availability and a valid coverage period; drafts default private", async () => {
   const exports = {};
   runInNewContext(compile(await read("src/content.config.ts")), { exports, require: (name) => {

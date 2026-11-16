@@ -143,20 +143,53 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     assert.ok(html.includes(`data-term="/roadmap/${item.id}.html"`), `Roadmap discussion identity changed: ${item.id}`);
     assert.ok(html.includes(`aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
+    const card = html.match(new RegExp(`<(?:article|li)\\b[^>]*data-id="${item.id}"[^>]*>`))?.[0];
+    assert.ok(card?.includes(`data-workflow="${item.workflow}"`), `Roadmap workflow drift: ${item.id}`);
+    assert.ok(card.includes(`data-availability="${item.availability}"`), `Roadmap availability drift: ${item.id}`);
+    if (item.relatedItem) {
+      assert.ok(html.includes(`href="${withBasePath(`/roadmap.html?item=${item.relatedItem}#feature-${item.relatedItem}`, base)}"`),
+        `Missing related public roadmap scope: ${item.id}`);
+    }
   }
 }
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support"]) {
+assert.ok(roadmap.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.id)), "Internal-only work entered public membership.");
+for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
+  const item = roadmap.find(item => item.id === id);
+  assert.ok(item, `Missing approved public scope: ${id}`);
+  assert.equal(item.workflow, id === "builder-docs-mcp" ? "In progress" : "Backlog");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.publicLink, undefined, `Unapproved endpoint or public link: ${id}`);
+  assert.ok(!history.includes(`data-id="${id}"`), `Unavailable new scope entered completed history: ${id}`);
+  const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url === withBasePath(`/roadmap.html?item=${id}#feature-${id}`, base));
+  assert.ok(entry, `Missing approved public scope in search: ${id}`);
+  assert.equal(entry.title, `#${item.number} ${item.title}`);
+  assert.equal(entry.summary, item.summary);
+}
+assert.match(board, /anonymous, read-only access/);
+assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
+assert.match(board, /Builder documentation MCP server is not available today/);
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "managed-connector-integration", "public-preview-portal-ux", "vscode-extension"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
   assert.ok(card.includes('data-availability="Not yet available"'), `Planned integration must remain unavailable: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
+for (const [id, workflow, availability] of [
+  ["azure-resources", "In progress", "Not yet available"],
+  ["scale-to-zero", "Backlog", "Private preview"],
+]) {
+  const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
+  assert.ok(card?.includes(`data-workflow="${workflow}"`) && card.includes(`data-availability="${availability}"`),
+    `Missing reviewed status correction: ${id}`);
+  assert.ok(!history.includes(`data-id="${id}"`), `Historical completion metadata became a current completion: ${id}`);
+}
 assert.match(board, /Initial delivery is planned as an Azure CLI extension/);
 assert.match(board, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);
 assert.match(board, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
-for (const id of ["azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support", "runtime-logs", "service-connections", "azure-activity-logs", "azure-policy-support", "azure-resources", "builder-portal", "github-repositories"]) {
+for (const id of ["azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support", "runtime-logs", "service-connections", "azure-activity-logs", "azure-policy-support", "azure-resources", "builder-portal", "github-repositories", "nextjs-app-router-standalone"]) {
   const item = roadmap.find(item => item.id === id);
   const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url.includes(`?item=${id}#`));
   assert.ok(item && entry, `Missing separate planned search item: ${id}`);
@@ -196,6 +229,17 @@ assert.match(board, /not live charging or a completed billing implementation/);
 assert.match(board, /outbound VNet integration is not available today/);
 assert.match(board, /private inbound endpoints for Builder apps are not available today/);
 assert.match(board, /not outbound VNet integration or private access to Builder management endpoints/);
+assert.match(board, /hosted Server Actions remain unresolved and broader qualification is pending/);
+assert.match(board, /canonical sample now includes the merged standalone asset-packaging correction/);
+assert.match(board, /Next\.js 16\.4\.4 with React and React DOM 19\.3\.1/);
+assert.match(board, /Real authenticated Server Action POSTs still returned HTTP 500 in every phase/);
+assert.match(board, /retained-artifact redeployment, and rollback to the original retained version also passed within that experiment/);
+assert.match(board, /ARM ZIP deployment does not validate GitHub source acquisition or push workflows/);
+assert.match(board, /partially qualified, not official support/);
+assert.match(board, /Local CI alone does not establish cloud support/);
+assert.doesNotMatch(JSON.stringify(roadmap.find(item => item.id === "nextjs-app-router-standalone")),
+  /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b|1060516640|seligj95|session-state|\/Users\/|under review|16\.3\.7|19\.2\.8/i,
+  "Next.js roadmap must not expose test-app resources or personal receipt data.");
 assert.doesNotMatch(JSON.stringify(searchEntries), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,
   "Public search output must not expose billing targets or prices.");
 assert.deepEqual(searchEntries.filter(entry => entry.kind === "Roadmap").map(entry => {

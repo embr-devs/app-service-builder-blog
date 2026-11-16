@@ -10,9 +10,13 @@ export const roadmapDiscussionKey = (id: string) => `/roadmap/${id}.html`;
 export async function getRoadmap() {
   const items = await getCollection("roadmap");
   const numbers = new Set<number>();
+  const publicIds = new Set(items.filter(({ data }) => !data.draft).map(item => item.id));
   for (const item of items) {
     if (numbers.has(item.data.number)) throw new Error(`Duplicate roadmap item number: ${item.data.number}.`);
     numbers.add(item.data.number);
+    if (item.data.relatedItem && (item.data.relatedItem === item.id || !publicIds.has(item.data.relatedItem))) {
+      throw new Error(`Invalid related public roadmap item for ${item.id}: ${item.data.relatedItem}.`);
+    }
   }
   return items.filter(({ data }) => !data.draft)
     .sort((a, b) => a.data.title.localeCompare(b.data.title));

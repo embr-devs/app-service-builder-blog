@@ -47,6 +47,8 @@ jobs:
         run: npm ci
       - name: Check types and content
         run: npm run check
+      - name: Check reviewed public roadmap snapshot
+        run: npm run roadmap:check
       - name: Run regression tests
         run: npm test
       - name: Test API transactions and permissions

@@ -646,9 +646,14 @@ has an immutable safe `id`, a permanent unique positive integer `number`, title,
 summary, description, `workflow`, `availability`,
 and public-safe `rationale`. Optional fields are `draft` (excluded from every public
 route, search index, and API manifest), `provisional` (defaults to true),
-`completedDate` (YYYY-MM-DD), and `publicLink` (HTTPS). Confirm descriptions and
+`completedDate` (YYYY-MM-DD), `publicLink` (HTTPS), and `relatedItem` (another
+public roadmap ID). Related scopes link to one another without combining their
+discussion keys or feedback. Self-links, missing targets, and draft-only targets
+fail content loading. Confirm descriptions and
 availability before marking an item nonprovisional. Never put private source links,
-customer details, or secrets in this file. The October 31, 2026 refresh preserves
+customer details, or secrets in this file. Use the reviewed export workflow below
+for status and availability alignment; continue editing customer wording here.
+The October 31, 2026 refresh preserves
 the original 27 IDs and numbers and adds eight reviewed items numbered 28-35.
 The November 1, 2026 planning update preserves all 35 existing records and adds
 six confirmed planning items numbered 36-41. The subsequent Azure CLI split
@@ -660,15 +665,101 @@ persistent-environment grouping as item #45.
 The November 4, 2026 refresh clarifies existing capabilities without changing
 their states or completion dates, and adds outbound VNet integration and private
 inbound endpoints as items #46 and #47.
-All 47 items are nonprovisional:
-sixteen Done, fifteen In progress, and sixteen Backlog.
-Twenty-one are available in Private preview; twenty-six are Not yet
+The November 5, 2026 update adds a dedicated Next.js App Router standalone
+qualification item #48 without changing existing records.
+The November 10, 2026 reviewed status alignment preserves all 48 existing IDs and
+adds six approved customer-facing scopes numbered 49-54. The November 11, 2026
+review adds stack management, zone redundancy, multi-region resilience, and a
+documentation MCP server as items 55-58 without changing existing records.
+All 58 items are nonprovisional:
+nineteen Done, fifteen In progress, and twenty-four Backlog.
+Twenty are available in Private preview; thirty-eight are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
 unchanged items retain their earlier confirmations.
+The November 9 alignment marked all then-existing Private preview capabilities
+Done. The November 10 correction supersedes that interpretation for ARM resource
+management and scale-to-zero: ARM is In progress / Not yet available for the
+broader supported management experience, while scale-to-zero is Backlog /
+Private preview. Work status and availability are independent; documented bounded
+scale-to-zero access remains private preview even though further work is Backlog.
+Both records retain their historical November 9 completion-confirmation dates,
+which are not original release dates or current completion claims. Neither appears
+in completed history while its current workflow is not Done.
+Existing bounded ARM/Bicep evidence and public guide links are retained; they do
+not establish availability of the broader management experience.
+The dedicated CLI, Copilot app canvas, and recovery retain their bounded
+Done / Private preview states. No public-preview or GA availability, expanded
+support promise, or future delivery date is added.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
+
+### Reviewed roadmap linkage
+
+The public blog keeps its own customer-facing titles, summaries, descriptions,
+public guide links, permanent IDs/numbers, provisional flags, votes, and discussion
+keys. Only workflow and availability are aligned from a manually reviewed,
+sanitized JSON export. There is no private repository connection in the site
+runtime, build, or public CI, and no automatic publication.
+
+The version 1 contract is exactly:
+
+```json
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "stableId": "static-site-deployment",
+      "workflow": "Done",
+      "availability": "PrivatePreview"
+    }
+  ]
+}
+```
+
+The example shows one entry; a real export must include every current public
+roadmap ID exactly once (currently 58). `workflow` accepts `Backlog`,
+`InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
+`PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
+display labels. Supporting future availability enums does not move any item to
+that stage. Unknown fields at either level, invalid enums, duplicate IDs, missing
+IDs, unknown IDs, and draft-only IDs fail closed. Internal-only items, issue links,
+engineering notes, owners, and target quarters must never enter the export.
+Additions/removals require a separate editorial and membership review, not an
+import. This is a status-alignment tool, not a way to copy internal roadmap prose.
+
+After obtaining an explicitly reviewed sanitized file outside the repository:
+
+```bash
+# Read-only: reports each workflow/availability difference and exits nonzero on drift.
+npm run roadmap:check -- /path/to/reviewed-export.json
+
+# Explicit local update only; use the actual review date, never a delivery estimate.
+npm run roadmap:import -- /path/to/reviewed-export.json --review-date YYYY-MM-DD
+
+# Compare content with the checked-in reviewed snapshot, also run in CI.
+npm run roadmap:check
+```
+
+Import updates only workflow/availability plus public-safe review provenance for
+changed items, then saves the sanitized snapshot to
+`docs/roadmap-reviewed-export.json`. Inspect both diffs and separately review
+whether existing customer wording still describes the bounded capability
+accurately. Prose and public links are never imported or promoted automatically.
+Prior rationale is retained as explicitly superseded historical context.
+Existing completion dates are preserved; a newly Done item without a known date
+gets the supplied **review confirmation date**, explicitly not its original release
+date. A future review date is rejected. An unchanged item is not rewritten or
+given a new date. Private preview remains development/test access, not production
+support, a new release, or a GA promise.
+
+The consistency check only knows the reviewed file it receives (or the committed
+snapshot by default). It cannot discover later internal changes without another
+reviewed export. Commit the reviewed content and snapshot together through the
+normal review process; importing does not commit, push, deploy, or publish them.
+
+### Public capability scope
 
 The refreshed scope is aligned with the public
 [feature-status page](https://builder.appservice.azure.com/docs/resources/feature-status/)
@@ -711,12 +802,17 @@ not a released customer workflow. Positive-minimum
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
 
-Azure Policy integration is In progress / Not yet available for broader coverage.
+Azure Policy integration and its built-in catalog sub-scope share planning and
+are both In progress / Not yet available. The integration keeps roadmap #36
+(`azure-policy-support`); the catalog keeps #41 (`azure-policy-built-ins`).
+Reciprocal related-scope links explain the relationship without duplicating an
+independent integration or retiring the broader customer capability. Both retain
+their original discussion/engagement keys; feedback is not deleted or combined.
 The generic built-in Require a tag on resources policy can deny resource writes
 with missing tags; this limited enforcement is documented and observed.
 Broader service-specific policy coverage remains under qualification, not broad compliance assurance
-or a shipped Builder-specific policy pack. The separate built-in Azure Policy
-inventory/catalog is Backlog / Not yet available; definitions, scenarios, effects,
+or a shipped Builder-specific policy pack. The built-in Azure Policy
+inventory/catalog remains unavailable; definitions, scenarios, effects,
 aliases, assignability, and documentation still need delivery and qualification.
 Microsoft Defender for Cloud, Application Insights integration, and native
 persistent application storage are also Backlog / Not yet available;
@@ -726,8 +822,38 @@ replica snapshots, and blob-backed static hosting do not deliver those features.
 Billing is In progress / Not yet available because a billing-model study is
 underway, not because charging has started. Billing model, meters, pricing,
 and transition remain undecided; the existing preview offer is unchanged.
-These six additions have no completion dates, public ETAs, pricing commitments,
+These governance, diagnostics, storage, and billing scopes have no completion dates, public ETAs, pricing commitments,
 or promised future free or paid terms.
+
+The six November 10 additions are regional expansion (#49,
+`next-production-region-batch`), sovereign-cloud support (#50,
+`sovereign-cloud-support`), air-gapped-cloud support (#51,
+`air-gapped-cloud-support`), first-class Azure managed connectors (#52,
+`managed-connector-integration`), a public-preview portal experience (#53,
+`public-preview-portal-ux`), and a Visual Studio Code extension (#54,
+`vscode-extension`). Regional expansion and the VS Code extension are In progress;
+the other four are Backlog. All six are Not yet available. Names, operations,
+clouds, regions, distribution, and supported coverage remain subject to
+qualification; no region list, connector catalog, extension listing, event launch,
+or delivery date is promised. The public-preview portal goal does not change the
+current portal's private-preview availability. First-class managed connectors are
+distinct from named nonsecret service-connection settings. Internal-only work is
+not part of public membership or the sanitized snapshot.
+
+The November 11 additions are stack management (#55, `stack-management`),
+zone redundancy (#56, `zone-redundancy`), multi-region resilience (#57,
+`multi-region-resilience`), and the Builder documentation MCP server (#58,
+`builder-docs-mcp`). The first three are Backlog; the documentation MCP pilot is
+In progress. All four are Not yet available. Stack definitions, operations,
+resilience architecture, regional coverage, and recovery behavior remain
+unqualified; no SLA, failover, replication, or delivery guarantee is added.
+Multi-region resilience is distinct from regional service expansion.
+The MCP scope is intended anonymous, read-only search and reading of already-public
+Builder docs for coding agents through the Model Context Protocol: a standalone
+development/test pilot, not Builder-managed MCP hosting, app administration, or
+private documentation access. It does not announce an endpoint, supported routing,
+official availability, or a launch date. Internal automation remains excluded from
+public roadmap membership and the reviewed export.
 
 Azure Activity Log already records sampled resource create, update, delete, and
 policy-denial events. Verify the events needed for an audit control and allow
@@ -783,6 +909,31 @@ customer private endpoint/Private Link experience; placement, approval, DNS,
 public-access controls, regions, and limits remain undefined. Neither implies
 automatic outbound connectivity or private management-endpoint access. No SKU,
 pricing, or support guarantee has been selected.
+
+Next.js App Router standalone is item #48 (`nextjs-app-router-standalone`),
+In progress / Not yet available, without an ETA or completion date.
+The [canonical sample](https://github.com/AzureAppService/app-service-builder-nextjs)
+includes the [merged standalone asset-packaging correction](https://github.com/AzureAppService/app-service-builder-nextjs/pull/4)
+and uses Next.js 16.4.4 with React/DOM 19.3.1. A separate bounded authenticated ARM
+ZIP experiment in westus2 used build Node.js 24.20.0 / serving Node.js 24.22.1.
+It demonstrated SSR, dynamic App Router routes, GET handlers, hydration/client
+navigation, JS/CSS/public images, decoded optimized PNG/WebP, redirects, not-found
+responses, and one proxy matcher. Code update, captured build/runtime
+configuration, retained-artifact redeployment, and original-version rollback
+also passed within that experiment. Server Action POSTs returned HTTP 500 in every phase.
+This is newer evidence, not the earlier sample trial or unrestricted lifecycle
+qualification. Request headers/cause were not recaptured; the older host mismatch
+does not identify the responsible hop, serving ring, or image. No origin-check
+exception or platform fix is included. ARM ZIP does not verify GitHub source
+acquisition or push workflows. Runtime/ingress ownership, the exact version,
+feature, and region contract, a Server Actions fix or explicitly approved
+exclusion, dependency-advisory triage, and a maintained requalification gate
+remain outstanding. Restart/crash recovery, Pages Router/static export,
+ISR/revalidation, streaming/cache guarantees, Edge/custom servers, general proxy
+behavior, other regions/versions, and production remain unqualified. The
+implemented standalone path is partially qualified, not official support; local
+CI and bounded hosted checks do not override current not-ready guidance or promote
+generic combined hosting and generated-configuration onboarding.
 
 The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL database-primitive, and Azure
 Activity Logs cards describe planned customer features without public ETAs.

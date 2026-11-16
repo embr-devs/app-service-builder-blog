@@ -59,7 +59,8 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 28px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+body > main { flex: 1; width: 100%; }
 ::selection { background: var(--violet-soft); color: var(--violet-hover); }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -217,7 +218,7 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 .topic-count { color: var(--muted); font-size: 11px; font-weight: 400; display: flex; align-items: center; gap: 18px; }
 .empty-editorial { padding-block: 40px; color: var(--muted); }
 
-.site-footer { max-width: 1328px; margin: 56px auto 0; padding: 0 48px; }
+.site-footer { width: 100%; max-width: 1328px; margin: 56px auto 0; padding: 0 48px; }
 .footer-main { border-top: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; }
 .footer-brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
 .footer-main p { font-size: 13px; color: var(--muted); }

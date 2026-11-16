@@ -22,3 +22,19 @@ test("the footer keeps one separator without a trailing line on the last homepag
   assert.doesNotMatch(footerMain[1], /border-bottom/);
   assert.match(home, /\.home-journal \.journal-list \.post-card:last-child \{ border-bottom: 0;/);
 });
+
+test("short pages fill the viewport with a growing main and a full-width footer in normal flow", async () => {
+  const global = await readFile(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  const body = global.match(/(?:^|\n)body \{([^}]*)\}/)?.[1];
+  const main = global.match(/body > main \{([^}]*)\}/)?.[1];
+  const footer = global.match(/\.site-footer \{([^}]*)\}/)?.[1];
+  assert.ok(body && main && footer);
+  assert.match(body, /display: flex;/);
+  assert.match(body, /flex-direction: column;/);
+  assert.match(body, /min-height: 100vh;/);
+  assert.match(body, /min-height: 100dvh;/);
+  assert.match(main, /flex: 1;/);
+  assert.match(main, /width: 100%;/);
+  assert.match(footer, /width: 100%;/);
+  assert.doesNotMatch(footer, /position:\s*(fixed|absolute)/);
+});
