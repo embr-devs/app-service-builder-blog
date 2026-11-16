@@ -18,15 +18,15 @@ const snapshot = () => ({ schemaVersion: 1, items: [
   { stableId: "example-done", workflow: "Done", availability: "PrivatePreview" },
 ] });
 
-test("committed reviewed snapshot matches all 58 public records and accepted status totals", async () => {
+test("committed reviewed snapshot matches all 64 public records and accepted status totals", async () => {
   const content = JSON.parse(await readFile(new URL("../src/content/roadmap.json", import.meta.url), "utf8"));
   const value = JSON.parse(await readFile(new URL("../docs/roadmap-reviewed-export.json", import.meta.url), "utf8"));
   assert.deepEqual(getDrift(value, content), []);
-  assert.equal(value.items.length, 58);
+  assert.equal(value.items.length, 64);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [19, 15, 24]);
+    value.items.filter(item => item.workflow === workflow).length), [20, 17, 27]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
-    value.items.filter(item => item.availability === availability).length), [20, 38, 0, 0]);
+    value.items.filter(item => item.availability === availability).length), [20, 44, 0, 0]);
   assert.deepEqual(value.items.find(item => item.stableId === "azure-resources"),
     { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable" });
   assert.deepEqual(value.items.find(item => item.stableId === "scale-to-zero"),
@@ -38,7 +38,7 @@ test("committed reviewed snapshot matches all 58 public records and accepted sta
   }
   const outdated = structuredClone(value);
   outdated.items = outdated.items.filter(item => !["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"].includes(item.stableId));
-  assert.equal(outdated.items.length, 54);
+  assert.equal(outdated.items.length, 60);
   assert.throws(() => validateExport(outdated, content), /every public ID/);
   const missing = structuredClone(value);
   missing.items = missing.items.filter(item => item.stableId !== "vscode-extension");
@@ -46,6 +46,15 @@ test("committed reviewed snapshot matches all 58 public records and accepted sta
   const unexpected = structuredClone(value);
   unexpected.items.push({ stableId: "unapproved-scope", workflow: "Backlog", availability: "NotYetAvailable" });
   assert.throws(() => validateExport(unexpected, content), /unknown or nonpublic/);
+  for (const stableId of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"]) {
+    assert.deepEqual(value.items.find(item => item.stableId === stableId),
+      { stableId, workflow: stableId === "stable-outbound-ip-addresses" ? "Done" : "Backlog", availability: "NotYetAvailable" });
+  }
+  assert.equal(content.find(item => item.id === "stable-outbound-ip-addresses").completedDate, undefined);
+  const previous = structuredClone(value);
+  previous.items = previous.items.filter(item => !["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"].includes(item.stableId));
+  assert.equal(previous.items.length, 58);
+  assert.throws(() => validateExport(previous, content), /every public ID/);
 });
 
 test("strict export allows only sanitized fields and complete known public membership", () => {
@@ -120,8 +129,8 @@ test("review preserves curated fields, IDs, provisional flags, dates and histori
     assert.equal(reviewed[0][key], roadmap[0][key], key);
   }
   assert.equal(reviewed[0].workflow, "Done");
-  assert.equal(reviewed[0].completedDate, "2026-11-09");
-  assert.match(reviewed[0].rationale, /completion date records this review confirmation, not the original release date/);
+  assert.equal(reviewed[0].completedDate, undefined);
+  assert.match(reviewed[0].rationale, /Completion date not recorded; this review date is not a completion or release date/);
   assert.match(reviewed[0].rationale, /does not broaden the documented capability scope/);
   assert.ok(reviewed[0].rationale.endsWith(roadmap[0].rationale));
   assert.deepEqual(reviewed[1], roadmap[1]);
@@ -160,7 +169,7 @@ test("CLI check is read-only, invalid imports never write, and imports persist a
     await writeFile(input, JSON.stringify(snapshot()));
     await runReview(["import", input, "--review-date", "2026-11-09"], directory);
     assert.deepEqual(JSON.parse(await readFile(saved, "utf8")), snapshot());
-    assert.equal(JSON.parse(await readFile(content, "utf8"))[0].completedDate, "2026-11-09");
+    assert.equal(JSON.parse(await readFile(content, "utf8"))[0].completedDate, undefined);
     assert.deepEqual(await runReview(["check"], directory), []);
     assert.deepEqual(await runReview(["check", input], directory), []);
     for (const args of [[], ["apply"], ["check", input, "--write"], ["import", input], ["import"]]) {

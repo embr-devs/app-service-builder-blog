@@ -649,9 +649,11 @@ The November 10, 2026 reviewed status alignment preserves all 48 existing IDs an
 adds six approved customer-facing scopes numbered 49-54. The November 11, 2026
 review adds stack management, zone redundancy, multi-region resilience, and a
 documentation MCP server as items 55-58 without changing existing records.
-All 58 items are nonprovisional:
-nineteen Done, fifteen In progress, and twenty-four Backlog.
-Twenty are available in Private preview; thirty-eight are Not yet
+The November 16, 2026 current-state review adds six customer-facing scopes
+numbered 59-64 and retains the existing preview availability unchanged.
+All 64 items are nonprovisional:
+twenty Done, seventeen In progress, and twenty-seven Backlog.
+Twenty are available in Private preview; forty-four are Not yet
 available. Private preview is for development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -697,7 +699,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 58). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -727,8 +729,8 @@ whether existing customer wording still describes the bounded capability
 accurately. Prose and public links are never imported or promoted automatically.
 Prior rationale is retained as explicitly superseded historical context.
 Existing completion dates are preserved; a newly Done item without a known date
-gets the supplied **review confirmation date**, explicitly not its original release
-date. A future review date is rejected. An unchanged item is not rewritten or
+remains undated. The review date is recorded only as review provenance, never
+assigned as a completion or release date. A future review date is rejected. An unchanged item is not rewritten or
 given a new date. Private preview remains development/test access, not production
 support, a new release, or a GA promise.
 
@@ -833,6 +835,23 @@ private documentation access. It does not announce an endpoint, supported routin
 official availability, or a launch date. Internal automation remains excluded from
 public roadmap membership and the reviewed export.
 
+The November 16 additions cover creating and connecting an external service (#59),
+custom error pages (#60), custom stopped-app pages (#61), contextual UI feedback
+(#62), selected UI accessibility remediation (#63), and stable outbound source
+addresses for downstream allowlists (#64). The first five are Backlog; outbound
+addresses are engineering Done but Not yet available. All six remain unavailable.
+No actual completion date is recorded for outbound addresses, and its review date
+is not used as a completion or shipment date. Supported address lifecycle, traffic,
+regional scope, and discoverability still require qualification; no dedicated,
+permanent, single-IP, or architecture guarantee is made.
+The create-and-connect experience is distinct from existing-resource connection
+settings and managed connectors; the service catalog and lifecycle are undecided.
+Visitor-facing error and stopped-app pages are separate scopes without runtime
+fixes, automatic resume, or changed scaling semantics. Contextual feedback does
+not assume screenshots, replay, or identity collection and is distinct from public
+feature voting. Selected accessibility remediation is not all-product conformance
+or certification. No delivery dates or new availability are promised.
+
 Azure Activity Log already records sampled resource create, update, delete, and
 policy-denial events. Verify the events needed for an audit control and allow
 for delayed arrival. Management events do not prove a healthy serving deployment
@@ -848,9 +867,14 @@ unverified.
 
 The initial Azure CLI extension retains item #32 (`azure-cli-integration`);
 later native built-in Azure CLI commands have item #42
-(`azure-cli-native-commands`). Both remain Backlog / Not yet available, without
+(`azure-cli-native-commands`). The extension is In progress; native commands remain Backlog.
+Both are Not yet available, without
 completion dates or public ETAs. Extension delivery does not complete the native
 commands, and neither item changes the dedicated Builder CLI or PowerShell scope.
+Azure PowerShell integration is also In progress / Not yet available. The reviewed
+public workflow vocabulary deliberately maps blocked planning work to In progress
+without exposing private blockers or implying availability. Both Policy scopes
+retain their shared public In progress state and separate discussion identities.
 
 Static Web Apps migration tooling is item #43 (`static-web-apps-migration`);
 hosted functions are item #44 (`hosted-functions`). Both are Backlog / Not yet
@@ -932,8 +956,10 @@ Source alignment alone does not remove provisional labels. Review each item's
 scope, current work status, and availability before setting `provisional: false`.
 Retain the page-wide review notice while any visible item remains provisional.
 
-Done items require a completion date and are sorted newest completion first,
-with ID as a tie-breaker. The board shows at most ten matching Done items;
+Done items may omit an unknown completion date; never substitute a review date.
+Known completion dates sort newest first, followed by undated Done items, with
+ID as a tie-breaker. Undated history rows say "Completion date not recorded."
+The board shows at most ten matching Done items;
 search/availability filtering happens before that cap. `/roadmap/completed.html`
 shows the full history as a compact chronological list, with summaries, availability,
 completion dates, and discussion links. Its search and availability filters apply to

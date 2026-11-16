@@ -15,7 +15,7 @@ const { item } = Astro.props;
     </div>
     <div class="completed-row-meta">
       <span class="availability-label" data-release={availabilityKey(item.data.availability)}>{item.data.availability}{item.data.provisional && " (provisional)"}</span>
-      <p>Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time></p>
+      {item.data.completedDate ? <p>Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time></p> : <p>Completion date not recorded</p>}
     </div>
     <ArticleEngagement slug={item.id} kind="roadmap" />
   </article>

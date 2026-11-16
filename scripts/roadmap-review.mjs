@@ -80,14 +80,12 @@ export function applyReview(value, roadmap, reviewDate) {
     if (item.completedDate && item.completedDate > reviewDate) {
       throw new Error(`Review date predates the existing completion confirmation for ${item.id}.`);
     }
-    const newlyConfirmed = change.after.workflow === "Done" && !item.completedDate;
-    const completion = newlyConfirmed
-      ? " The completion date records this review confirmation, not the original release date."
+    const completion = change.after.workflow === "Done" && !item.completedDate
+      ? " Completion date not recorded; this review date is not a completion or release date."
       : "";
     return {
       ...item,
       ...change.after,
-      ...(newlyConfirmed ? { completedDate: reviewDate } : {}),
       rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow} / ${change.after.availability}. This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
     };
   });
