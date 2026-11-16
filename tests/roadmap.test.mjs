@@ -59,25 +59,25 @@ test("all 64 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.ok(item.title && item.summary && item.description && item.rationale);
     assert.equal(item.provisional, false);
     if (["static-site-deployment", "web-app-deployment", "api-deployment", "full-stack-deployment", "github-repositories", "builder-portal", "deployment-history", "build-logs", "cpu-memory-autoscaling"].includes(item.id)) {
-      assert.equal(item.availability, "Private preview");
+      assert.equal(item.availability, "Public preview");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, "2026-10-12");
     } else if (["azure-resources", "scale-to-zero"].includes(item.id)) {
       assert.equal(item.workflow, item.id === "azure-resources" ? "In progress" : "Backlog");
-      assert.equal(item.availability, item.id === "azure-resources" ? "Not yet available" : "Private preview");
+      assert.equal(item.availability, item.id === "azure-resources" ? "Not yet available" : "Public preview");
       assert.equal(item.completedDate, "2026-11-09");
       assert.match(item.rationale, /Reviewed status alignment on 2026-11-10/);
       assert.match(item.rationale, /supersedes earlier workflow and availability statements/);
     } else if (["command-line", "github-copilot", "rollback-recovery"].includes(item.id)) {
-      assert.equal(item.availability, "Private preview");
+      assert.equal(item.availability, "Public preview");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, "2026-11-09");
       assert.match(item.rationale, /completion date records this review confirmation, not the original release date/);
       assert.match(item.rationale, /does not broaden the documented capability scope/);
     } else if (["github-sign-in", "entra-sign-in", "managed-identity", "zip-source-deployment", "http-autoscaling", "runtime-log-export", "portal-templates"].includes(item.id)) {
-      assert.equal(item.availability, "Private preview");
+      assert.equal(item.availability, "Public preview");
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, "2026-10-31");
       assert.match(item.rationale, /confirmation|confirmed/);
@@ -111,7 +111,7 @@ test("all 64 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [27, 17, 20]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [44, 20, 0, 0]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [44, 0, 20, 0]);
 });
 
 test("new customer scopes are distinct, bounded, and do not publish internal-only planning or launch promises", () => {
@@ -220,7 +220,7 @@ test("Next.js App Router standalone has its own in-progress record without promo
   assert.match(item.description, /Next\.js App Router apps running as Node\.js standalone output, separate from generic static-plus-HTTP hosting and generated-configuration onboarding/);
   const fullStack = items.find(item => item.id === "full-stack-deployment");
   assert.equal(fullStack.workflow, "Done");
-  assert.equal(fullStack.availability, "Private preview");
+  assert.equal(fullStack.availability, "Public preview");
   assert.doesNotMatch(fullStack.description, /Next\.js/);
   const onboarding = items.find(item => item.id === "guided-setup");
   assert.equal(onboarding.workflow, "In progress");
@@ -272,7 +272,7 @@ test("November 4 detail confirmations retain original completion dates and priva
         : id === "azure-resources" ? "2026-11-09" : "2026-10-31", id);
       assert.match(item.rationale, /not (?:its |the )?original release date/, id);
     }
-    if (item.availability === "Private preview") {
+    if (item.availability === "Public preview") {
       assert.match(item.rationale, /development and test workloads, not production/, id);
     }
   }
@@ -307,7 +307,7 @@ test("source-aligned scope distinguishes unqualified onboarding, supported surfa
   assert.match(byId.get("application-secrets").description, /inline\/read-only/);
   for (const id of ["github-sign-in", "entra-sign-in"]) {
     assert.equal(byId.get(id).workflow, "Done");
-    assert.equal(byId.get(id).availability, "Private preview");
+    assert.equal(byId.get(id).availability, "Public preview");
     assert.match(byId.get(id).rationale, /shared built-in application authentication/);
     assert.match(byId.get(id).description, /managed[\s\S]*your own/i);
     assert.match(byId.get(id).description, /optional or required/i);
@@ -488,7 +488,7 @@ test("roadmap documentation reflects separately tracked capabilities and the upd
   const readme = await read("README.md");
   assert.match(readme, /All 64 items are nonprovisional/);
   assert.match(readme, /twenty Done, seventeen In progress, and twenty-seven Backlog/);
-  assert.match(readme, /Twenty are available in Private preview; forty-four are Not yet/);
+  assert.match(readme, /Twenty are staged for Public preview; forty-four remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);

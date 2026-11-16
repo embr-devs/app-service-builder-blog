@@ -675,25 +675,28 @@ The November 16, 2026 current-state review adds six customer-facing scopes
 numbered 59-64 and retains the existing preview availability unchanged.
 All 64 items are nonprovisional:
 twenty Done, seventeen In progress, and twenty-seven Backlog.
-Twenty are available in Private preview; forty-four are Not yet
-available. Private preview is for development and test workloads, not production
+Twenty are staged for Public preview; forty-four remain Not yet
+available. These availability switches are staged with the November 17 announcement
+in the publication PR, not activated on `main` before launch. The matching reviewed
+export carries the same launch-staged availability. Public preview is for
+development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
 unchanged items retain their earlier confirmations.
 The November 9 alignment marked all then-existing Private preview capabilities
 Done. The November 10 correction supersedes that interpretation for ARM resource
 management and scale-to-zero: ARM is In progress / Not yet available for the
-broader supported management experience, while scale-to-zero is Backlog /
-Private preview. Work status and availability are independent; documented bounded
-scale-to-zero access remains private preview even though further work is Backlog.
+broader supported management experience. That review recorded scale-to-zero as
+Backlog / Private preview; the launch changes only its availability to Public
+preview. Work status and availability are independent; further work remains Backlog.
 Both records retain their historical November 9 completion-confirmation dates,
 which are not original release dates or current completion claims. Neither appears
 in completed history while its current workflow is not Done.
 Existing bounded ARM/Bicep evidence and public guide links are retained; they do
 not establish availability of the broader management experience.
 The dedicated CLI, Copilot app canvas, and recovery retain their bounded
-Done / Private preview states. No public-preview or GA availability, expanded
-support promise, or future delivery date is added.
+Done workflow states, with availability staged for Public preview at launch.
+No GA availability, expanded capability scope, or future delivery date is added.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 

@@ -195,7 +195,7 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
 }
 for (const [id, workflow, availability] of [
   ["azure-resources", "In progress", "Not yet available"],
-  ["scale-to-zero", "Backlog", "Private preview"],
+  ["scale-to-zero", "Backlog", "Public preview"],
 ]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card?.includes(`data-workflow="${workflow}"`) && card.includes(`data-availability="${availability}"`),
