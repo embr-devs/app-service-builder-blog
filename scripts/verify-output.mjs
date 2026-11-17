@@ -169,7 +169,14 @@ for (const id of ["stack-management", "zone-redundancy", "multi-region-resilienc
 assert.match(board, /anonymous, read-only access/);
 assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
 assert.match(board, /Builder documentation MCP server is not available today/);
-for (const id of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"]) {
+assert.ok(!roadmap.some(item => item.id === "contextual-ui-feedback"), "Withdrawn item must remain nonpublic.");
+assert.ok(!JSON.stringify(searchEntries).includes("contextual-ui-feedback"), "Withdrawn item leaked into search/API membership.");
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  assert.ok(!html.includes("contextual-ui-feedback") && !html.includes("Send feedback from the task you are working on"),
+    `Withdrawn roadmap item leaked into ${file}`);
+}
+for (const id of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing reviewed current-state scope: ${id}`);
   assert.equal(item.availability, "Not yet available");

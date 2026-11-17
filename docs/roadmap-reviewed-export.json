@@ -19,7 +19,6 @@
     {"stableId":"builder-portal","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"builder-ui-accessibility-remediation","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"command-line","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"contextual-ui-feedback","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"cpu-memory-autoscaling","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"create-and-connect-external-services","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"custom-domains","workflow":"Backlog","availability":"NotYetAvailable"},

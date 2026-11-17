@@ -47,7 +47,7 @@ const publicGuides = new Set([
   "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 65 items have reviewed scope, confirmed states, unique permanent IDs, and public-safe content", () => {
+test("all 65 retained records preserve permanent IDs while only approved items are public", () => {
   assert.equal(items.length, 65);
   assert.equal(new Set(items.map(item => item.id)).size, 65);
   assert.equal(new Set(items.map(item => item.number)).size, 65);
@@ -119,10 +119,22 @@ test("all 65 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [25, 18, 22]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [44, 0, 21, 0]);
+  const published = items.filter(item => !item.draft);
+  assert.equal(published.length, 64);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [24, 18, 22]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [43, 0, 21, 0]);
 });
 
+test("withdrawn contextual feedback retains identity but is excluded from all public roadmap consumers", async () => {
+  const retained = items.find(item => item.id === "contextual-ui-feedback");
+  assert.equal(retained.number, 62);
+  assert.equal(retained.draft, true);
+  const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+  const exports = {};
+  runInNewContext(source, { exports, require: () => ({ getCollection: async () => items.map(item => ({ id: item.id, data: item })) }) });
+  assert.ok(!(await exports.getRoadmap()).some(item => item.id === retained.id));
+  assert.equal(exports.roadmapDiscussionKey(retained.id), "/roadmap/contextual-ui-feedback.html");
+});
 test("new customer scopes are distinct, bounded, and do not publish internal-only planning or launch promises", () => {
   for (const [index, id] of permanentIds.slice(48, 54).entries()) {
     const item = items.find(item => item.id === id);
@@ -517,9 +529,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 65 items are nonprovisional/);
-  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-five Backlog/);
-  assert.match(readme, /Twenty-one are staged for Public preview; forty-four remain Not yet/);
+  assert.match(readme, /All 64 public items are nonprovisional/);
+  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-four Backlog/);
+  assert.match(readme, /Twenty-one are staged for Public preview; forty-three remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);

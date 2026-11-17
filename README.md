@@ -676,9 +676,13 @@ numbered 59-64 and retains the existing preview availability unchanged.
 The subsequent November 16 correction records managed connectors (#52) as Done
 with current Private preview access, staged for Public preview in the launch PR.
 It also adds RayFin integration (#65) as In progress / Not yet available.
-All 65 items are nonprovisional:
-twenty-two Done, eighteen In progress, and twenty-five Backlog.
-Twenty-one are staged for Public preview; forty-four remain Not yet
+There are 65 retained identities; withdrawn item #62 is nonpublic and its number
+and discussion identity remain reserved, never deleted or reused. It is marked
+`draft: true`, excluded from rendering, search, API membership, and the reviewed
+export. Strict imports reject attempts to restore that nonpublic key.
+All 64 public items are nonprovisional:
+twenty-two Done, eighteen In progress, and twenty-four Backlog.
+Twenty-one are staged for Public preview; forty-three remain Not yet
 available. These availability switches are staged with the November 17 announcement
 in the publication PR, not activated on `main` before launch. The matching reviewed
 export carries the same launch-staged availability. Public preview is for
@@ -728,7 +732,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 65). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -873,10 +877,10 @@ official availability, or a launch date. Internal automation remains excluded fr
 public roadmap membership and the reviewed export.
 
 The November 16 additions cover creating and connecting an external service (#59),
-custom error pages (#60), custom stopped-app pages (#61), contextual UI feedback
-(#62), selected UI accessibility remediation (#63), and stable outbound source
-addresses for downstream allowlists (#64). The first five are Backlog; outbound
-addresses are engineering Done but Not yet available. All six remain unavailable.
+custom error pages (#60), custom stopped-app pages (#61), selected UI accessibility
+remediation (#63), and stable outbound source addresses for downstream allowlists
+(#64). The first four public scopes are Backlog; outbound
+addresses are engineering Done but Not yet available. These five remain unavailable.
 No actual completion date is recorded for outbound addresses, and its review date
 is not used as a completion or shipment date. Supported address lifecycle, traffic,
 regional scope, and discoverability still require qualification; no dedicated,
@@ -884,9 +888,8 @@ permanent, single-IP, or architecture guarantee is made.
 The create-and-connect experience is distinct from existing-resource connection
 settings and managed connectors; the service catalog and lifecycle are undecided.
 Visitor-facing error and stopped-app pages are separate scopes without runtime
-fixes, automatic resume, or changed scaling semantics. Contextual feedback does
-not assume screenshots, replay, or identity collection and is distinct from public
-feature voting. Selected accessibility remediation is not all-product conformance
+fixes, automatic resume, or changed scaling semantics.
+Selected accessibility remediation is not all-product conformance
 or certification. No delivery dates or new availability are promised.
 
 RayFin integration (#65, `rayfin-integration`) is In progress / Not yet available.
