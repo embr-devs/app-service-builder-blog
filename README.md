@@ -677,12 +677,18 @@ numbered 59-64 and retains the existing preview availability unchanged.
 The subsequent November 16 correction records managed connectors (#52) as Done
 with current Private preview access, staged for Public preview in the launch PR.
 It also adds RayFin integration (#65) as In progress / Not yet available.
-All 65 items are nonprovisional:
-twenty-two Done, eighteen In progress, and twenty-five Backlog.
-Twenty-one are staged for Public preview; forty-four remain Not yet
-available. These availability switches are staged with the November 17 announcement
-in the publication PR, not activated on `main` before launch. The matching reviewed
-export carries the same launch-staged availability. Public preview is for
+There are 65 retained identities; withdrawn items #53, #62, and #64 are nonpublic and
+their numbers and discussion identities remain reserved, never deleted or reused.
+They are marked `draft: true`, excluded from rendering, search, API membership,
+and the reviewed export. Strict imports reject attempts to restore those
+nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not planned;
+its retained record is historical, not a current completion or availability claim.
+All 62 public items are nonprovisional:
+twenty-three Done, seventeen In progress, and twenty-two Backlog.
+Twenty-four are in Public preview; thirty-eight remain Not yet
+available. The November 17 owner confirmation also records stopped-app page
+customization (#61) as Done / Public preview without inventing a completion date.
+The matching reviewed export carries the same current availability. Public preview is for
 development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -729,7 +735,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 65). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 62). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -787,8 +793,16 @@ selects an attached identity; without that selector it requires system-assigned
 identity. Export remains environment-enabled and ARM-only, with a customer-owned
 workspace, custom table, DCE/DCR, ingestion role, and network access. Verify newly
 arrived records: this contract refresh is not a new end-to-end export test.
-Live Portal streaming remains unavailable. Planned replica-aware CLI log snapshots
-are bounded reads, not continuous streams or a newly published CLI capability.
+Runtime-log inspection (#15, `runtime-logs`) is Done / Public preview for the
+accepted replica-aware baseline: bounded CLI snapshots, following a selected
+replica, and Portal streaming up to five instances. Snapshots can select one or all
+replicas; follow supports one replica, not all replicas or JSON, for up to ten
+minutes and may end sooner. Following or reconnecting may miss or repeat
+lines; this is not a lossless, complete log history. Distinct stdout/stderr
+attribution, complete process-output capture, and qualification of a particular
+deployed build are not established by that acceptance; further qualification
+remains open. Log Analytics export remains separate. No completion date was
+supplied, and the review date is not used as a completion or release date.
 
 Creation's Access step offers identity and visitor-authentication setup before
 first deployment, including an opt-in tenant sign-in preset. Both choices can be
@@ -805,10 +819,15 @@ separately from source authorization, builds, and runtime deployment. Bicep
 strong-typing guarantee. What-if predictions can include computed/omitted-field
 noise, so review intended writable settings and subsequent readback.
 ZIP source deployment does not complete first-class GitHub Actions integration,
-and inline Portal template forks do not complete no-YAML onboarding. Planned review
-and commit of exact generated `builder.yaml` content remains under qualification,
-including repository-ownership, source-revision, and existing-file guards; it is
-not a released customer workflow. Positive-minimum
+and inline Portal template forks do not complete no-YAML onboarding. Guided setup
+(#7) remains In progress, with Public preview availability confirmed on November 17
+for detected-layout configuration generation and persistence in supported GitHub
+repositories without `builder.yaml`, with Settings review. Explicit manifests
+remain authoritative and ambiguous repository shapes fail. Review and commit of
+exact generated content, including repository-ownership, source-revision, and
+existing-file guards, and end-to-end shared-preview qualification remain unfinished.
+This is not universal no-configuration or Next.js support, a fresh hosted
+qualification result, or a completion/release date. Positive-minimum
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
 
@@ -841,14 +860,16 @@ The six November 10 additions are regional expansion (#49,
 `air-gapped-cloud-support`), first-class Azure managed connectors (#52,
 `managed-connector-integration`), a public-preview portal experience (#53,
 `public-preview-portal-ux`), and a Visual Studio Code extension (#54,
-`vscode-extension`). Regional expansion and the VS Code extension are In progress;
-sovereign, air-gapped, and public-preview portal work remain Backlog. Managed
+`vscode-extension`). Item #53 was subsequently withdrawn from public membership;
+its retained record is historical, not a current public planning commitment.
+Regional expansion and the VS Code extension are In progress;
+sovereign and air-gapped work remain Backlog. Managed
 connectors were subsequently confirmed Done with Private preview access and are
-staged for Public preview with the announcement. The other five remain Not yet
+staged for Public preview with the announcement. The other four public scopes remain Not yet
 available. Names, operations,
 clouds, regions, distribution, and supported coverage remain subject to
 qualification; no region list, connector catalog, extension listing, event launch,
-or delivery date is promised. The public-preview portal goal does not change the
+or delivery date is promised. Withdrawing item #53 does not change the
 current portal's separately tracked availability. First-class managed connectors are
 actual supported Connector Namespace integrations through Builder Connections,
 distinct from named nonsecret service-connection settings. Namespace and connection
@@ -874,20 +895,17 @@ official availability, or a launch date. Internal automation remains excluded fr
 public roadmap membership and the reviewed export.
 
 The November 16 additions cover creating and connecting an external service (#59),
-custom error pages (#60), custom stopped-app pages (#61), contextual UI feedback
-(#62), selected UI accessibility remediation (#63), and stable outbound source
-addresses for downstream allowlists (#64). The first five are Backlog; outbound
-addresses are engineering Done but Not yet available. All six remain unavailable.
-No actual completion date is recorded for outbound addresses, and its review date
-is not used as a completion or shipment date. Supported address lifecycle, traffic,
-regional scope, and discoverability still require qualification; no dedicated,
-permanent, single-IP, or architecture guarantee is made.
+custom error pages (#60), custom stopped-app pages (#61), and selected UI
+accessibility remediation (#63). The November 17 confirmation records bounded
+visitor-facing stopped-app customization as Done / Public preview; its completion
+date is unknown and omitted. This is separate from other error-page coverage and
+does not imply automatic wake or changed stop/start or scale-to-zero behavior.
+The other three scopes remain Backlog / Not yet available.
 The create-and-connect experience is distinct from existing-resource connection
 settings and managed connectors; the service catalog and lifecycle are undecided.
 Visitor-facing error and stopped-app pages are separate scopes without runtime
-fixes, automatic resume, or changed scaling semantics. Contextual feedback does
-not assume screenshots, replay, or identity collection and is distinct from public
-feature voting. Selected accessibility remediation is not all-product conformance
+fixes, automatic resume, or changed scaling semantics.
+Selected accessibility remediation is not all-product conformance
 or certification. No delivery dates or new availability are promised.
 
 RayFin integration (#65, `rayfin-integration`) is In progress / Not yet available.
@@ -986,8 +1004,8 @@ The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL databa
 Activity Logs cards describe planned customer features without public ETAs.
 Generic ARM requests and customer-owned database connections do not establish
 delivery of those integrations; narrow management-event samples do not establish
-comprehensive audit support. Configuration-file onboarding remains under qualification
-and not ready for use. Copilot support still refers to the app canvas, and Azure
+comprehensive audit support. Configuration-file onboarding has bounded Public preview
+availability while broader qualification remains unfinished. Copilot support still refers to the app canvas, and Azure
 resource management to ARM rather than Azure portal integration.
 Customer runtime metrics, custom domains, first-class service connections,
 managed secrets, pull-request previews, Enterprise Managed Users, and Key Vault

@@ -169,27 +169,50 @@ for (const id of ["stack-management", "zone-redundancy", "multi-region-resilienc
 assert.match(board, /anonymous, read-only access/);
 assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
 assert.match(board, /Builder documentation MCP server is not available today/);
-for (const id of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"]) {
+for (const [id, title] of [
+  ["public-preview-portal-ux", "Prepare the Builder portal experience for public preview"],
+  ["contextual-ui-feedback", "Send feedback from the task you are working on"],
+  ["stable-outbound-ip-addresses", "Use predictable outbound addresses for downstream allowlists"],
+]) {
+  assert.ok(!roadmap.some(item => item.id === id), `Withdrawn item must remain nonpublic: ${id}`);
+  assert.ok(!JSON.stringify(searchEntries).includes(id), `Withdrawn item leaked into search/API membership: ${id}`);
+  for (const file of htmlFiles) {
+    const html = await readFile(file, "utf8");
+    assert.ok(!html.includes(id) && !html.includes(title), `Withdrawn roadmap item leaked into ${file}`);
+  }
+}
+for (const id of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "builder-ui-accessibility-remediation"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing reviewed current-state scope: ${id}`);
-  assert.equal(item.availability, "Not yet available");
-  assert.equal(item.workflow, id === "stable-outbound-ip-addresses" ? "Done" : "Backlog");
+  assert.equal(item.availability, id === "custom-stopped-app-pages" ? "Public preview" : "Not yet available");
+  assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : "Backlog");
   assert.equal(item.completedDate, undefined);
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card && !card.includes("data-completed="), `Fabricated completion date: ${id}`);
   const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url === withBasePath(`/roadmap.html?item=${id}#feature-${id}`, base));
   assert.equal(entry?.title, `#${item.number} ${item.title}`);
 }
-const undatedRow = history.match(/<li\b[^>]*data-id="stable-outbound-ip-addresses"[^>]*>[\s\S]*?<\/li>/)?.[0];
+const undatedRow = history.match(/<li\b[^>]*data-id="custom-stopped-app-pages"[^>]*>[\s\S]*?<\/li>/)?.[0];
 assert.ok(undatedRow?.includes("Completion date not recorded"), "Unknown completion must be explicit.");
 assert.ok(!undatedRow.includes("<time") && !undatedRow.includes("data-completed="), "Undated completion must not fabricate a timestamp.");
-const historyIds = [...history.matchAll(/\bdata-id="([^"]+)"/g)].map(match => match[1]);
-assert.equal(historyIds.at(-1), "stable-outbound-ip-addresses", "Undated completion must follow dated history.");
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "public-preview-portal-ux", "vscode-extension", "rayfin-integration"]) {
+const historyCards = [...history.matchAll(/<li\b[^>]*data-id="[^"]+"[^>]*>/g)].map(match => match[0]);
+const firstUndated = historyCards.findIndex(card => !card.includes("data-completed="));
+assert.ok(firstUndated >= 0 && historyCards.slice(firstUndated).every(card => !card.includes("data-completed=")),
+  "Undated completions must follow dated history.");
+const runtimeLogs = roadmap.find(item => item.id === "runtime-logs");
+assert.equal(runtimeLogs?.workflow, "Done");
+assert.equal(runtimeLogs?.availability, "Public preview");
+assert.equal(runtimeLogs?.completedDate, undefined);
+const runtimeRow = history.match(/<li\b[^>]*data-id="runtime-logs"[^>]*>[\s\S]*?<\/li>/)?.[0];
+assert.ok(runtimeRow?.includes("Completion date not recorded") && !runtimeRow.includes("<time"),
+  "Accepted runtime logs must appear in history without an invented completion date.");
+assert.match(board, /following or reconnecting may miss or repeat lines/);
+assert.match(board, /does not establish distinct stdout\/stderr attribution, complete process-output capture, or qualification of a particular deployed build/);
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
-  assert.ok(card.includes('data-availability="Not yet available"'), `Planned integration must remain unavailable: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-availability="${id === "guided-setup" ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
@@ -238,9 +261,12 @@ assert.match(board, /identity-only update can redeploy retained build output wit
 assert.match(board, /Creation access setup can be skipped and configured later/);
 assert.match(board, /does not assert required sign-in by default for every new app/);
 assert.match(board, /BCP081[\s\S]*does not establish strong typing or property-schema validation/);
-assert.match(board, /replica-aware bounded snapshot, not a continuous stream/);
-assert.match(board, /not included in the published Builder CLI/);
-assert.match(board, /not part of the released onboarding experience/);
+assert.match(board, /Follow supports one replica, not all replicas or JSON, for up to ten minutes and may end sooner/);
+assert.match(board, /Portal streams up to five instances/);
+assert.match(board, /supported GitHub repositories without builder\.yaml, then review it in Settings/);
+assert.match(board, /Explicit manifests remain authoritative; ambiguous repository shapes fail/);
+assert.match(board, /safeguards and end-to-end shared-preview qualification remain unfinished/);
+assert.match(board, /not a new hosted qualification result or completion of the broader onboarding journey/);
 assert.match(board, /named nonsecret connection settings for Azure Blob Storage, Foundry, and PostgreSQL/);
 assert.match(board, /Azure Activity Log already records sampled Builder ARM resource create, update, delete, and policy-denial events/);
 assert.match(board, /Require a tag on resources policy can deny a Builder app resource update when its required tag is missing/);
