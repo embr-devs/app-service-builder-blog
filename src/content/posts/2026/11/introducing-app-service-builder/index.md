@@ -5,25 +5,12 @@ date: 2026-11-17
 author: jordan-selig
 tags: [getting-started, developer-experience]
 featured: true
-draft: true
+draft: false
 demo: false
 image:
   src: ./media/announcement-cover.svg
   alt: "Introducing Azure App Service Builder, with the original blue-and-violet Builder logo centered on a pale violet announcement cover."
 ---
-
-<!--
-Editorial checklist before publication:
-- November 17, 2026 is the author-confirmed planned launch date, not an automatic publication schedule.
-- Preserve draft: true until launch approval and the remaining placeholders are resolved.
-- Confirm public-preview launch readiness, supported runtimes, and resource limits. Existing published release notes and roadmap still describe private preview.
-- Author confirmed launch availability in West US 2, open to all Azure subscriptions, and the documentation/regions destinations. Ensure the separate documentation PR has landed before publication.
-- Verify the sandbox architecture, isolation, and cross-product infrastructure claims with approved primary sources.
-- Confirm launch support for the Builder CLI and app canvas in each named coding client.
-- Approve the free-preview duration and pricing/billing language; it is not verified by this import.
-- Refresh the captured preview walkthrough against the launch UI; supply approved customer quotes/attributions, or remove those slots.
-- The portal URL and feedback through its navigation bar are confirmed. Verify any direct quickstart/limits links before adding them.
--->
 
 Writing an application is getting faster. Getting it into users' hands should be just as straightforward. Yet developers and architects still spend too much time choosing infrastructure, connecting deployment tools, and managing the handoffs between code and cloud. Whether an application is written by a developer or built alongside an AI coding agent, the next step should focus on the application, not on assembling the platform around it.
 
@@ -57,7 +44,7 @@ The initial experience focuses on static sites, HTTP web applications, and APIs,
 
 Simpler deployment should not mean losing visibility or control. Build and deployment records help you understand what happened, while version history lets you return to an eligible retained version as you iterate. You can make a change, deploy it, check the result, and keep iterating.
 
-Here is that workflow with a small [Vite sample](https://github.com/seligj95/app-service-builder-vite/tree/b7b87d5e76b0f552001a8f2771e6e6df41a5f388). These screenshots show an existing preview deployment, with completed steps rather than a live progress recording.
+Here's a simple [Vite app](https://github.com/AzureAppService/app-service-builder-vite) deployed with App Service Builder - from source code to a running application.
 
 **Start with the source.** The repository contains the application and its `builder.yaml`. In this example, the manifest describes a static component, a Node.js build environment, and the `dist` output directory.
 
@@ -67,11 +54,11 @@ Here is that workflow with a small [Vite sample](https://github.com/seligj95/app
 
 ![Builder's deployment details show Succeeded, with creation, deployment, build, resource preparation, health checks, and making the application live all marked Completed.](./media/deployment-steps.webp)
 
-**Open the app.** The running sample serves a simple greeting and a health-check link.
+**Explore the sample app.** The sample displays a configurable greeting, documentation links, and a **Check app health** button that checks its static health file, not Azure services.
 
-![The deployed sample displays App Service Builder / vite-static, Hello from Vite, and a Health check link.](./media/running-app.webp)
+![The Vite and TypeScript sample displays Hello from Vite, documentation links, a Check app health button, and instructions to customize the greeting.](./media/vite-sample.png)
 
-<!-- Screenshots captured November 3, 2026, from an existing preview app. Review against the launch UI before publication. -->
+<!-- Source and deployment screenshots captured November 3, 2026, from an existing preview workflow. Review against the launch UI before publication. -->
 
 ## From AI-assisted development to a running app
 
@@ -91,11 +78,11 @@ Builder is designed for new applications where a streamlined code-to-app workflo
 
 ## What we are hearing from early users
 
-Early-access users are testing Builder now, and their feedback is helping shape the experience.
+Early-access users are testing Builder now, and their feedback is helping shape the experience. Their perspectives highlight both what makes the path from code to a running app simpler and where we can go further.
 
-> **EARLY-ACCESS CUSTOMER QUOTE:** Add an approved quote about moving an existing repository or AI-built app into a running Azure application. Attribution: name, title, organization, with permission.
+> "I built a weather app with a backend and authentication using App Service Builder, and what really stood out was the simplicity: from GitHub to a running app in Azure with just a few clicks and no IDE required. That's a powerful experience. Looking ahead, I'd love to see even deeper integration with Microsoft Entra, making it not only easy to deploy applications, but also easy to run them securely."
 
-> **OPTIONAL SECOND CUSTOMER QUOTE:** Add an approved perspective on the developer workflow, iteration, or Azure fit. Include measured results only if the customer approves them and the evidence supports them.
+**Peter Paul Kirschner, Software Architect & Founder @ KYANIS**
 
 ## Public Preview: what to expect
 

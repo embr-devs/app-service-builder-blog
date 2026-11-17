@@ -274,7 +274,7 @@ image:
 ---
 ```
 
-This frontmatter illustrates the first article's draft metadata. For another post,
+This frontmatter illustrates a new article's draft metadata. For another post,
 add or reuse its approved author in `src/data/authors.ts`, confirm the publication
 date, and keep `demo: false` for real writing. Set `draft: false` only after
 editorial and publication approval; a future date does not schedule publication.
@@ -307,15 +307,37 @@ editorial and publication approval; a future date does not schedule publication.
 - MDX supports richer article markup, including semantic callouts.
 
 The seeded demo articles and demo author have been removed. The first real post,
-`src/content/posts/2026/11/introducing-app-service-builder/index.md`, is an unpublished draft
-credited to Jordan Selig with a planned launch date of **November 17, 2026**.
-It preserves the author's Word draft, with the existing roadmap and request-board
-links resolved. Visuals, approved quotes, availability details, and final launch
-destinations remain clearly marked for completion. An editorial checklist at the
-top records launch claims requiring confirmation; importing the draft does not
-verify or announce public-preview availability.
+`src/content/posts/2026/11/introducing-app-service-builder/index.md`, is credited to
+Jordan Selig with a planned launch date of **November 17, 2026**. Its publication
+PR sets `draft: false` and preserves `featured: true`, making it the homepage's
+featured article and including it in the archive, topics, search, and published
+article API manifest on the next build and deployment after merge. The date does
+not delay publication: hold the PR until the intended release.
 
-Until a real article is approved, production shows an empty article collection.
+The early-user section includes the author-supplied testimonial attributed to
+Peter Paul Kirschner, Software Architect & Founder @ KYANIS, without quote
+placeholders. The repository-only editorial checklist below
+still requires launch-claim approvals, documentation
+readiness, and walkthrough review. Do not merge the publication PR until those
+items are resolved. Neither a passing build nor this visibility change verifies
+public-preview availability. The currently deployed site stays unchanged until
+the publication change is merged, built, and deployed.
+
+#### Launch editorial checklist before merging the publication PR
+
+Hold the publication PR until launch approval and the remaining editorial items are
+resolved. Keep this checklist here, not in article HTML comments, which are
+included in the generated public page.
+
+- November 17, 2026 is the author-confirmed planned launch date, not an automatic publication schedule.
+- Confirm public-preview launch readiness, supported runtimes, and resource limits. Existing published release notes and roadmap still describe private preview.
+- Author confirmed launch availability in West US 2, open to all Azure subscriptions, and the documentation/regions destinations. Ensure the separate documentation PR has landed before publication.
+- Verify the sandbox architecture, isolation, and cross-product infrastructure claims with approved primary sources.
+- Confirm launch support for the Builder CLI and app canvas in each named coding client.
+- Approve the free-preview duration and pricing/billing language; it is not verified by the article import.
+- Refresh the captured preview walkthrough against the launch UI.
+- The portal URL and feedback through its navigation bar are confirmed. Verify any direct quickstart/limits links before adding them.
+
 Reviewed roadmap entries and release notes remain available independently.
 Legacy illustrations stay available as reusable concept artwork. Demo labeling
 and noindex support remain for explicitly synthetic content, but output
@@ -651,27 +673,33 @@ review adds stack management, zone redundancy, multi-region resilience, and a
 documentation MCP server as items 55-58 without changing existing records.
 The November 16, 2026 current-state review adds six customer-facing scopes
 numbered 59-64 and retains the existing preview availability unchanged.
-All 64 items are nonprovisional:
-twenty Done, seventeen In progress, and twenty-seven Backlog.
-Twenty are available in Private preview; forty-four are Not yet
-available. Private preview is for development and test workloads, not production
+The subsequent November 16 correction records managed connectors (#52) as Done
+with current Private preview access, staged for Public preview in the launch PR.
+It also adds RayFin integration (#65) as In progress / Not yet available.
+All 65 items are nonprovisional:
+twenty-one Done, eighteen In progress, and twenty-six Backlog.
+Twenty-one are staged for Public preview; forty-four remain Not yet
+available. These availability switches are staged with the November 17 announcement
+in the publication PR, not activated on `main` before launch. The matching reviewed
+export carries the same launch-staged availability. Public preview is for
+development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
 unchanged items retain their earlier confirmations.
 The November 9 alignment marked all then-existing Private preview capabilities
 Done. The November 10 correction supersedes that interpretation for ARM resource
 management and scale-to-zero: ARM is In progress / Not yet available for the
-broader supported management experience, while scale-to-zero is Backlog /
-Private preview. Work status and availability are independent; documented bounded
-scale-to-zero access remains private preview even though further work is Backlog.
+broader supported management experience. That review recorded scale-to-zero as
+Backlog / Private preview; the launch changes only its availability to Public
+preview. Work status and availability are independent; further work remains Backlog.
 Both records retain their historical November 9 completion-confirmation dates,
 which are not original release dates or current completion claims. Neither appears
 in completed history while its current workflow is not Done.
 Existing bounded ARM/Bicep evidence and public guide links are retained; they do
 not establish availability of the broader management experience.
 The dedicated CLI, Copilot app canvas, and recovery retain their bounded
-Done / Private preview states. No public-preview or GA availability, expanded
-support promise, or future delivery date is added.
+Done workflow states, with availability staged for Public preview at launch.
+No GA availability, expanded capability scope, or future delivery date is added.
 New unreviewed items should remain provisional; their conservative availability
 placeholders are not verified access information or delivery commitments.
 
@@ -699,7 +727,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 65). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -812,12 +840,20 @@ The six November 10 additions are regional expansion (#49,
 `managed-connector-integration`), a public-preview portal experience (#53,
 `public-preview-portal-ux`), and a Visual Studio Code extension (#54,
 `vscode-extension`). Regional expansion and the VS Code extension are In progress;
-the other four are Backlog. All six are Not yet available. Names, operations,
+sovereign, air-gapped, and public-preview portal work remain Backlog. Managed
+connectors were subsequently confirmed Done with Private preview access and are
+staged for Public preview with the announcement. The other five remain Not yet
+available. Names, operations,
 clouds, regions, distribution, and supported coverage remain subject to
 qualification; no region list, connector catalog, extension listing, event launch,
 or delivery date is promised. The public-preview portal goal does not change the
-current portal's private-preview availability. First-class managed connectors are
-distinct from named nonsecret service-connection settings. Internal-only work is
+current portal's separately tracked availability. First-class managed connectors are
+actual supported Connector Namespace integrations through Builder Connections,
+distinct from named nonsecret service-connection settings. Namespace and connection
+setup, identity policies, and owner consent remain separate prerequisites; no
+turnkey provisioning, universal connector catalog, or released CLI command set is
+promised. No completion date was supplied for the connector correction.
+Internal-only work is
 not part of public membership or the sanitized snapshot.
 
 The November 11 additions are stack management (#55, `stack-management`),
@@ -851,6 +887,13 @@ fixes, automatic resume, or changed scaling semantics. Contextual feedback does
 not assume screenshots, replay, or identity collection and is distinct from public
 feature voting. Selected accessibility remediation is not all-product conformance
 or certification. No delivery dates or new availability are promised.
+
+RayFin integration (#65, `rayfin-integration`) is In progress / Not yet available.
+The supported Builder-hosted app workflow and app-host/authentication contract
+remain to be agreed. Server-side integration requires an explicitly supported
+audience and authorization contract; no completion date, delivery commitment, or
+automatic access is promised. Static Web Apps migration remains its existing
+unavailable roadmap scope, not additional public cards for implementation tasks.
 
 Azure Activity Log already records sampled resource create, update, delete, and
 policy-denial events. Verify the events needed for an audit control and allow
