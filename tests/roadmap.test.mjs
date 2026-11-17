@@ -107,6 +107,10 @@ test("all 65 retained records preserve permanent IDs while only approved items a
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.workflow, item.id === "builder-docs-mcp" ? "In progress" : "Backlog");
       assert.equal(item.completedDate, undefined);
+    } else if (item.id === "custom-stopped-app-pages") {
+      assert.equal(item.availability, "Public preview");
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.workflow, item.id === "stable-outbound-ip-addresses" ? "Done" : "Backlog");
@@ -120,20 +124,23 @@ test("all 65 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 64);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [24, 18, 22]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [43, 0, 21, 0]);
+  assert.equal(published.length, 63);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 18, 22]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [41, 0, 22, 0]);
 });
 
-test("withdrawn contextual feedback retains identity but is excluded from all public roadmap consumers", async () => {
-  const retained = items.find(item => item.id === "contextual-ui-feedback");
-  assert.equal(retained.number, 62);
-  assert.equal(retained.draft, true);
+test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
   const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const exports = {};
   runInNewContext(source, { exports, require: () => ({ getCollection: async () => items.map(item => ({ id: item.id, data: item })) }) });
-  assert.ok(!(await exports.getRoadmap()).some(item => item.id === retained.id));
-  assert.equal(exports.roadmapDiscussionKey(retained.id), "/roadmap/contextual-ui-feedback.html");
+  const published = await exports.getRoadmap();
+  for (const [id, number] of [["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64]]) {
+    const retained = items.find(item => item.id === id);
+    assert.equal(retained.number, number);
+    assert.equal(retained.draft, true);
+    assert.ok(!published.some(item => item.id === id));
+    assert.equal(exports.roadmapDiscussionKey(id), `/roadmap/${id}.html`);
+  }
 });
 test("new customer scopes are distinct, bounded, and do not publish internal-only planning or launch promises", () => {
   for (const [index, id] of permanentIds.slice(48, 54).entries()) {
@@ -205,17 +212,18 @@ test("current-state additions are bounded, undated and unavailable without expos
   for (const [index, id] of permanentIds.slice(58, 64).entries()) {
     const item = items.find(item => item.id === id);
     assert.equal(item.number, 59 + index);
-    assert.equal(item.availability, "Not yet available");
-    assert.equal(item.workflow, id === "stable-outbound-ip-addresses" ? "Done" : "Backlog");
+    assert.equal(item.availability, id === "custom-stopped-app-pages" ? "Public preview" : "Not yet available");
+    assert.equal(item.workflow, ["stable-outbound-ip-addresses", "custom-stopped-app-pages"].includes(id) ? "Done" : "Backlog");
     assert.equal(item.completedDate, undefined);
     assert.equal(item.publicLink, undefined);
-    assert.match(item.rationale, /reviewed on November 16, 2026/);
+    assert.match(item.rationale, id === "custom-stopped-app-pages" ? /reviewed on November 17, 2026/ : /reviewed on November 16, 2026/);
     assert.doesNotMatch(JSON.stringify(item), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Blocked|\b[a-f0-9]{40}\b/);
   }
   const byId = new Map(items.map(item => [item.id, item]));
   assert.match(byId.get("create-and-connect-external-services").description, /separate from connection settings[\s\S]*and from Azure managed-connector integration/);
   assert.match(byId.get("custom-error-pages").description, /not errors in the Builder portal[\s\S]*does not promise customization for every HTTP status code or resolve underlying runtime failures/);
   assert.match(byId.get("custom-stopped-app-pages").description, /separately from error-page customization[\s\S]*does not promise automatic resume or change app scaling or stop behavior/);
+  assert.match(byId.get("custom-stopped-app-pages").rationale, /Completion date not recorded; this review date is not a completion or release date/);
   assert.match(byId.get("contextual-ui-feedback").description, /separate from public feature-request cards and voting[\s\S]*screenshots, session replay, or identity collection are not assumed/);
   assert.match(byId.get("builder-ui-accessibility-remediation").description, /does not claim that every product surface conforms[\s\S]*or that a certification has been achieved/);
   assert.match(byId.get("stable-outbound-ip-addresses").description, /Engineering work is recorded as Done, but the capability is not available[\s\S]*does not promise a single, dedicated, or permanent IP address/);
@@ -529,9 +537,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 64 public items are nonprovisional/);
-  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-four Backlog/);
-  assert.match(readme, /Twenty-one are staged for Public preview; forty-three remain Not yet/);
+  assert.match(readme, /All 63 public items are nonprovisional/);
+  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-three Backlog/);
+  assert.match(readme, /Twenty-two are in Public preview; forty-one remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);
@@ -724,7 +732,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 25);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 24);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

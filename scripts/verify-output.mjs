@@ -169,29 +169,35 @@ for (const id of ["stack-management", "zone-redundancy", "multi-region-resilienc
 assert.match(board, /anonymous, read-only access/);
 assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
 assert.match(board, /Builder documentation MCP server is not available today/);
-assert.ok(!roadmap.some(item => item.id === "contextual-ui-feedback"), "Withdrawn item must remain nonpublic.");
-assert.ok(!JSON.stringify(searchEntries).includes("contextual-ui-feedback"), "Withdrawn item leaked into search/API membership.");
-for (const file of htmlFiles) {
-  const html = await readFile(file, "utf8");
-  assert.ok(!html.includes("contextual-ui-feedback") && !html.includes("Send feedback from the task you are working on"),
-    `Withdrawn roadmap item leaked into ${file}`);
+for (const [id, title] of [
+  ["contextual-ui-feedback", "Send feedback from the task you are working on"],
+  ["stable-outbound-ip-addresses", "Use predictable outbound addresses for downstream allowlists"],
+]) {
+  assert.ok(!roadmap.some(item => item.id === id), `Withdrawn item must remain nonpublic: ${id}`);
+  assert.ok(!JSON.stringify(searchEntries).includes(id), `Withdrawn item leaked into search/API membership: ${id}`);
+  for (const file of htmlFiles) {
+    const html = await readFile(file, "utf8");
+    assert.ok(!html.includes(id) && !html.includes(title), `Withdrawn roadmap item leaked into ${file}`);
+  }
 }
-for (const id of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"]) {
+for (const id of ["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "builder-ui-accessibility-remediation"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing reviewed current-state scope: ${id}`);
-  assert.equal(item.availability, "Not yet available");
-  assert.equal(item.workflow, id === "stable-outbound-ip-addresses" ? "Done" : "Backlog");
+  assert.equal(item.availability, id === "custom-stopped-app-pages" ? "Public preview" : "Not yet available");
+  assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : "Backlog");
   assert.equal(item.completedDate, undefined);
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card && !card.includes("data-completed="), `Fabricated completion date: ${id}`);
   const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url === withBasePath(`/roadmap.html?item=${id}#feature-${id}`, base));
   assert.equal(entry?.title, `#${item.number} ${item.title}`);
 }
-const undatedRow = history.match(/<li\b[^>]*data-id="stable-outbound-ip-addresses"[^>]*>[\s\S]*?<\/li>/)?.[0];
+const undatedRow = history.match(/<li\b[^>]*data-id="custom-stopped-app-pages"[^>]*>[\s\S]*?<\/li>/)?.[0];
 assert.ok(undatedRow?.includes("Completion date not recorded"), "Unknown completion must be explicit.");
 assert.ok(!undatedRow.includes("<time") && !undatedRow.includes("data-completed="), "Undated completion must not fabricate a timestamp.");
-const historyIds = [...history.matchAll(/\bdata-id="([^"]+)"/g)].map(match => match[1]);
-assert.equal(historyIds.at(-1), "stable-outbound-ip-addresses", "Undated completion must follow dated history.");
+const historyCards = [...history.matchAll(/<li\b[^>]*data-id="[^"]+"[^>]*>/g)].map(match => match[0]);
+const firstUndated = historyCards.findIndex(card => !card.includes("data-completed="));
+assert.ok(firstUndated >= 0 && historyCards.slice(firstUndated).every(card => !card.includes("data-completed=")),
+  "Undated completions must follow dated history.");
 for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "public-preview-portal-ux", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);

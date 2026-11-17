@@ -676,16 +676,18 @@ numbered 59-64 and retains the existing preview availability unchanged.
 The subsequent November 16 correction records managed connectors (#52) as Done
 with current Private preview access, staged for Public preview in the launch PR.
 It also adds RayFin integration (#65) as In progress / Not yet available.
-There are 65 retained identities; withdrawn item #62 is nonpublic and its number
-and discussion identity remain reserved, never deleted or reused. It is marked
-`draft: true`, excluded from rendering, search, API membership, and the reviewed
-export. Strict imports reject attempts to restore that nonpublic key.
-All 64 public items are nonprovisional:
-twenty-two Done, eighteen In progress, and twenty-four Backlog.
-Twenty-one are staged for Public preview; forty-three remain Not yet
-available. These availability switches are staged with the November 17 announcement
-in the publication PR, not activated on `main` before launch. The matching reviewed
-export carries the same launch-staged availability. Public preview is for
+There are 65 retained identities; withdrawn items #62 and #64 are nonpublic and
+their numbers and discussion identities remain reserved, never deleted or reused.
+They are marked `draft: true`, excluded from rendering, search, API membership,
+and the reviewed export. Strict imports reject attempts to restore those
+nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not planned;
+its retained record is historical, not a current completion or availability claim.
+All 63 public items are nonprovisional:
+twenty-two Done, eighteen In progress, and twenty-three Backlog.
+Twenty-two are in Public preview; forty-one remain Not yet
+available. The November 17 owner confirmation also records stopped-app page
+customization (#61) as Done / Public preview without inventing a completion date.
+The matching reviewed export carries the same current availability. Public preview is for
 development and test workloads, not production
 workloads or general availability. Availability does not imply completion.
 The content file is authoritative for each item's state and review date;
@@ -732,7 +734,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 63). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -877,14 +879,12 @@ official availability, or a launch date. Internal automation remains excluded fr
 public roadmap membership and the reviewed export.
 
 The November 16 additions cover creating and connecting an external service (#59),
-custom error pages (#60), custom stopped-app pages (#61), selected UI accessibility
-remediation (#63), and stable outbound source addresses for downstream allowlists
-(#64). The first four public scopes are Backlog; outbound
-addresses are engineering Done but Not yet available. These five remain unavailable.
-No actual completion date is recorded for outbound addresses, and its review date
-is not used as a completion or shipment date. Supported address lifecycle, traffic,
-regional scope, and discoverability still require qualification; no dedicated,
-permanent, single-IP, or architecture guarantee is made.
+custom error pages (#60), custom stopped-app pages (#61), and selected UI
+accessibility remediation (#63). The November 17 confirmation records bounded
+visitor-facing stopped-app customization as Done / Public preview; its completion
+date is unknown and omitted. This is separate from other error-page coverage and
+does not imply automatic wake or changed stop/start or scale-to-zero behavior.
+The other three scopes remain Backlog / Not yet available.
 The create-and-connect experience is distinct from existing-resource connection
 settings and managed connectors; the service catalog and lifecycle are undecided.
 Visitor-facing error and stopped-app pages are separate scopes without runtime
