@@ -37,13 +37,15 @@ test("the launch publication change retains release metadata and explicit pre-me
   assert.doesNotMatch(source, /\]\(#\)|^# /m);
 });
 
-test("the early-user section includes the supplied testimonial and attribution", async () => {
+test("the early-user section includes both supplied testimonials and attributions", async () => {
   const source = await readFile(new URL("../src/content/posts/2026/11/introducing-app-service-builder/index.md", import.meta.url), "utf8");
   const section = source.split("## What we are hearing from early users\n")[1]?.split("\n## ")[0];
   assert.ok(section, "The testimonial section must be present.");
   assert.ok(section.includes('> "I built a weather app with a backend and authentication using App Service Builder,'));
   assert.ok(section.includes("Looking ahead, I'd love to see even deeper integration with Microsoft Entra"));
   assert.ok(section.includes("Peter Paul Kirschner, Software Architect & Founder @ KYANIS"));
+  assert.ok(section.includes('> "Having been a huge fan of Static Web Apps over the last few years, App Service Builder provides even more options for deploying your applications! Being able to create, build, and deploy all from the command line with an AI agent makes it so much easier to prototype a new application - and the integration with GitHub means that it\'s always up to date! I can\'t wait to see where the team go with this!"'));
+  assert.ok(section.includes("**Stacy Cashmore, Omniplan Development B.V.**"));
 });
 
 test("the launch walkthrough links the deployed example and uses real colocated screenshots", async () => {

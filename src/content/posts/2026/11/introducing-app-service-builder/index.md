@@ -84,6 +84,10 @@ Early-access users are testing Builder now, and their feedback is helping shape 
 
 **Peter Paul Kirschner, Software Architect & Founder @ KYANIS**
 
+> "Having been a huge fan of Static Web Apps over the last few years, App Service Builder provides even more options for deploying your applications! Being able to create, build, and deploy all from the command line with an AI agent makes it so much easier to prototype a new application - and the integration with GitHub means that it's always up to date! I can't wait to see where the team go with this!"
+
+**Stacy Cashmore, Omniplan Development B.V.**
+
 ## Public Preview: what to expect
 
 This compute-focused public preview marks the first step toward our broader vision for an agent-first application experience. It is intended for development and test workloads, has no financially backed SLA, and is not recommended for production workloads. Supported regions, runtimes, workflows, and resource limits apply. Features and availability may change during Preview.

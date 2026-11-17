@@ -314,8 +314,9 @@ featured article and including it in the archive, topics, search, and published
 article API manifest on the next build and deployment after merge. The date does
 not delay publication: hold the PR until the intended release.
 
-The early-user section includes the author-supplied testimonial attributed to
-Peter Paul Kirschner, Software Architect & Founder @ KYANIS, without quote
+The early-user section includes the author-supplied testimonials attributed to
+Peter Paul Kirschner, Software Architect & Founder @ KYANIS, and
+Stacy Cashmore, Omniplan Development B.V., without quote
 placeholders. The repository-only editorial checklist below
 still requires launch-claim approvals, documentation
 readiness, and walkthrough review. Do not merge the publication PR until those
