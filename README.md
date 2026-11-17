@@ -683,8 +683,8 @@ and the reviewed export. Strict imports reject attempts to restore those
 nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not planned;
 its retained record is historical, not a current completion or availability claim.
 All 62 public items are nonprovisional:
-twenty-two Done, eighteen In progress, and twenty-two Backlog.
-Twenty-two are in Public preview; forty remain Not yet
+twenty-three Done, seventeen In progress, and twenty-two Backlog.
+Twenty-three are in Public preview; thirty-nine remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for
@@ -792,8 +792,16 @@ selects an attached identity; without that selector it requires system-assigned
 identity. Export remains environment-enabled and ARM-only, with a customer-owned
 workspace, custom table, DCE/DCR, ingestion role, and network access. Verify newly
 arrived records: this contract refresh is not a new end-to-end export test.
-Live Portal streaming remains unavailable. Planned replica-aware CLI log snapshots
-are bounded reads, not continuous streams or a newly published CLI capability.
+Runtime-log inspection (#15, `runtime-logs`) is Done / Public preview for the
+accepted replica-aware baseline: bounded CLI snapshots, following a selected
+replica, and Portal streaming up to five instances. Snapshots can select one or all
+replicas; follow supports one replica, not all replicas or JSON, for up to ten
+minutes and may end sooner. Following or reconnecting may miss or repeat
+lines; this is not a lossless, complete log history. Distinct stdout/stderr
+attribution, complete process-output capture, and qualification of a particular
+deployed build are not established by that acceptance; further qualification
+remains open. Log Analytics export remains separate. No completion date was
+supplied, and the review date is not used as a completion or release date.
 
 Creation's Access step offers identity and visitor-authentication setup before
 first deployment, including an opt-in tenant sign-in preset. Both choices can be

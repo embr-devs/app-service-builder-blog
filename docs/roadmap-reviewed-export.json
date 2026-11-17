@@ -51,7 +51,7 @@
     {"stableId":"rayfin-integration","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"rollback-recovery","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"runtime-log-export","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"runtime-logs","workflow":"InProgress","availability":"NotYetAvailable"},
+    {"stableId":"runtime-logs","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"scale-to-zero","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"service-connections","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"sovereign-cloud-support","workflow":"Backlog","availability":"NotYetAvailable"},

@@ -85,7 +85,11 @@ test("all 65 retained records preserve permanent IDs while only approved items a
       assert.match(item.rationale, /not (?:its |the )?original release date/);
       assert.match(item.rationale, /development and test workloads, not production/);
       assert.ok(item.publicLink);
-    } else if (["github-actions", "guided-setup", "runtime-logs", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
+    } else if (item.id === "runtime-logs") {
+      assert.equal(item.availability, "Public preview");
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, undefined);
+    } else if (["github-actions", "guided-setup", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
@@ -125,8 +129,8 @@ test("all 65 retained records preserve permanent IDs while only approved items a
   }
   const published = items.filter(item => !item.draft);
   assert.equal(published.length, 62);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [22, 18, 22]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [40, 0, 22, 0]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [22, 17, 23]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [39, 0, 23, 0]);
 });
 
 test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
@@ -314,13 +318,16 @@ test("November 4 detail confirmations retain original completion dates and priva
   for (const id of ids) {
     const item = items.find(item => item.id === id);
     assert.match(item.rationale, /reconfirmed[\s\S]*November 4, 2026/, id);
-    if (item.workflow === "Done") {
+    if (id === "runtime-logs") {
+      assert.equal(item.completedDate, undefined);
+      assert.match(item.rationale, /this review date is not a completion or release date/);
+    } else if (item.workflow === "Done") {
       assert.equal(item.completedDate, ["github-repositories", "builder-portal"].includes(id) ? "2026-10-12"
         : id === "azure-resources" ? "2026-11-09" : "2026-10-31", id);
       assert.match(item.rationale, /not (?:its |the )?original release date/, id);
     }
     if (item.availability === "Public preview") {
-      assert.match(item.rationale, /development and test workloads, not production/, id);
+      assert.match(item.rationale + item.description, /development and test workloads, not production/, id);
     }
   }
 });
@@ -430,12 +437,21 @@ test("runtime log export selects an attached UAMI without requiring a system-ass
   assert.match(logs.rationale, /does not establish a new end-to-end export qualification/);
 });
 
-test("planned runtime-log snapshots are bounded and not a shipped CLI or continuous stream", () => {
+test("accepted runtime logs expose bounded replica-aware inspection without claiming lossless output or exact-build qualification", () => {
   const live = items.find(item => item.id === "runtime-logs");
-  assert.match(live.description, /Planned CLI work targets a replica-aware bounded snapshot, not a continuous stream/);
-  assert.match(live.description, /under qualification and is not included in the published Builder CLI/);
-  assert.match(live.description, /Live Portal runtime-log streaming also remains unavailable/);
+  assert.equal(live.number, 15);
+  assert.equal(live.workflow, "Done");
+  assert.equal(live.availability, "Public preview");
+  assert.equal(live.completedDate, undefined);
+  assert.match(live.description, /bounded CLI snapshots and following output from a selected replica, plus Portal runtime-log streaming/);
+  assert.match(live.description, /Snapshots can select one or all replicas[\s\S]*one replica, not all replicas or JSON, for up to ten minutes and may end sooner[\s\S]*Portal streams up to five instances/);
+  assert.match(live.description, /following or reconnecting may miss or repeat lines and is not a lossless, complete log history or durable log store/);
+  assert.match(live.description, /does not establish distinct stdout\/stderr attribution, complete process-output capture, or qualification of a particular deployed build/);
   assert.match(live.description, /separate available roadmap item/);
+  assert.match(live.rationale, /Completion date not recorded; this review date is not a completion or release date/);
+  assert.match(live.rationale, /further qualification remains open/);
+  assert.match(live.rationale, /not a new independent hosted test/);
+  assert.match(live.rationale, /supersedes earlier planned\/unavailable statements/);
   assert.doesNotMatch(live.description, /\bbuilder\s+app\s+/);
 });
 
@@ -538,8 +554,8 @@ test("Azure CLI extension and later native commands are tracked separately witho
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
   assert.match(readme, /All 62 public items are nonprovisional/);
-  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-two Backlog/);
-  assert.match(readme, /Twenty-two are in Public preview; forty remain Not yet/);
+  assert.match(readme, /twenty-three Done, seventeen In progress, and twenty-two Backlog/);
+  assert.match(readme, /Twenty-three are in Public preview; thirty-nine remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);
