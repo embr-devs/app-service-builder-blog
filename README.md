@@ -677,7 +677,7 @@ The subsequent November 16 correction records managed connectors (#52) as Done
 with current Private preview access, staged for Public preview in the launch PR.
 It also adds RayFin integration (#65) as In progress / Not yet available.
 All 65 items are nonprovisional:
-twenty-one Done, eighteen In progress, and twenty-six Backlog.
+twenty-two Done, eighteen In progress, and twenty-five Backlog.
 Twenty-one are staged for Public preview; forty-four remain Not yet
 available. These availability switches are staged with the November 17 announcement
 in the publication PR, not activated on `main` before launch. The matching reviewed
@@ -690,11 +690,12 @@ The November 9 alignment marked all then-existing Private preview capabilities
 Done. The November 10 correction supersedes that interpretation for ARM resource
 management and scale-to-zero: ARM is In progress / Not yet available for the
 broader supported management experience. That review recorded scale-to-zero as
-Backlog / Private preview; the launch changes only its availability to Public
-preview. Work status and availability are independent; further work remains Backlog.
+Backlog / Private preview; the launch changed its availability to Public
+preview. The November 17 owner confirmation restores scale-to-zero to Done
+without changing its Public preview availability or bounded capability scope.
 Both records retain their historical November 9 completion-confirmation dates,
-which are not original release dates or current completion claims. Neither appears
-in completed history while its current workflow is not Done.
+which are not original release dates. Scale-to-zero now appears in completed
+history; ARM does not while its current workflow remains In progress.
 Existing bounded ARM/Bicep evidence and public guide links are retained; they do
 not establish availability of the broader management experience.
 The dedicated CLI, Copilot app canvas, and recovery retain their bounded

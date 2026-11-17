@@ -24,7 +24,7 @@ test("committed reviewed snapshot matches all 65 public records and accepted sta
   assert.deepEqual(getDrift(value, content), []);
   assert.equal(value.items.length, 65);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [21, 18, 26]);
+    value.items.filter(item => item.workflow === workflow).length), [22, 18, 25]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
     value.items.filter(item => item.availability === availability).length), [0, 44, 21, 0]);
   assert.deepEqual(value.items.find(item => item.stableId === "managed-connector-integration"),
@@ -35,7 +35,7 @@ test("committed reviewed snapshot matches all 65 public records and accepted sta
   assert.deepEqual(value.items.find(item => item.stableId === "azure-resources"),
     { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable" });
   assert.deepEqual(value.items.find(item => item.stableId === "scale-to-zero"),
-    { stableId: "scale-to-zero", workflow: "Backlog", availability: "PublicPreview" });
+    { stableId: "scale-to-zero", workflow: "Done", availability: "PublicPreview" });
   assert.ok(value.items.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.stableId)));
   for (const stableId of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
     assert.deepEqual(value.items.find(item => item.stableId === stableId),

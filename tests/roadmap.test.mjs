@@ -65,7 +65,7 @@ test("all 65 items have reviewed scope, confirmed states, unique permanent IDs, 
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, "2026-10-12");
     } else if (["azure-resources", "scale-to-zero"].includes(item.id)) {
-      assert.equal(item.workflow, item.id === "azure-resources" ? "In progress" : "Backlog");
+      assert.equal(item.workflow, item.id === "azure-resources" ? "In progress" : "Done");
       assert.equal(item.availability, item.id === "azure-resources" ? "Not yet available" : "Public preview");
       assert.equal(item.completedDate, "2026-11-09");
       assert.match(item.rationale, /Reviewed status alignment on 2026-11-10/);
@@ -119,7 +119,7 @@ test("all 65 items have reviewed scope, confirmed states, unique permanent IDs, 
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [26, 18, 21]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => items.filter(item => item.workflow === state).length), [25, 18, 22]);
   assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => items.filter(item => item.availability === state).length), [44, 0, 21, 0]);
 });
 
@@ -436,6 +436,10 @@ test("HTTP-demand scaling and explicit sleeping keep their independent limits an
   assert.match(http.description, /service manages[\s\S]*100 requests\/sec[\s\S]*no customer request-rate setting/);
   assert.match(http.description, /not a traffic quota or capacity guarantee/);
   const sleep = items.find(item => item.id === "scale-to-zero");
+  assert.equal(sleep.workflow, "Done");
+  assert.equal(sleep.availability, "Public preview");
+  assert.equal(sleep.completedDate, "2026-11-09");
+  assert.match(sleep.rationale, /Completion reconfirmed on November 17, 2026: Done \/ Public preview/);
   assert.match(sleep.description, /image-backed[\s\S]*minimum replica count to zero/);
   assert.match(sleep.description, /automatically enables the required HTTP activity rule/);
   assert.match(sleep.description, /five to six minutes[\s\S]*next request waits/);
@@ -514,7 +518,7 @@ test("Azure CLI extension and later native commands are tracked separately witho
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
   assert.match(readme, /All 65 items are nonprovisional/);
-  assert.match(readme, /twenty-one Done, eighteen In progress, and twenty-six Backlog/);
+  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-five Backlog/);
   assert.match(readme, /Twenty-one are staged for Public preview; forty-four remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
@@ -708,7 +712,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 26);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 25);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 
