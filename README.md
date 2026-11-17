@@ -676,15 +676,15 @@ numbered 59-64 and retains the existing preview availability unchanged.
 The subsequent November 16 correction records managed connectors (#52) as Done
 with current Private preview access, staged for Public preview in the launch PR.
 It also adds RayFin integration (#65) as In progress / Not yet available.
-There are 65 retained identities; withdrawn items #62 and #64 are nonpublic and
+There are 65 retained identities; withdrawn items #53, #62, and #64 are nonpublic and
 their numbers and discussion identities remain reserved, never deleted or reused.
 They are marked `draft: true`, excluded from rendering, search, API membership,
 and the reviewed export. Strict imports reject attempts to restore those
 nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not planned;
 its retained record is historical, not a current completion or availability claim.
-All 63 public items are nonprovisional:
-twenty-two Done, eighteen In progress, and twenty-three Backlog.
-Twenty-two are in Public preview; forty-one remain Not yet
+All 62 public items are nonprovisional:
+twenty-two Done, eighteen In progress, and twenty-two Backlog.
+Twenty-two are in Public preview; forty remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for
@@ -734,7 +734,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 63). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 62). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
@@ -846,14 +846,16 @@ The six November 10 additions are regional expansion (#49,
 `air-gapped-cloud-support`), first-class Azure managed connectors (#52,
 `managed-connector-integration`), a public-preview portal experience (#53,
 `public-preview-portal-ux`), and a Visual Studio Code extension (#54,
-`vscode-extension`). Regional expansion and the VS Code extension are In progress;
-sovereign, air-gapped, and public-preview portal work remain Backlog. Managed
+`vscode-extension`). Item #53 was subsequently withdrawn from public membership;
+its retained record is historical, not a current public planning commitment.
+Regional expansion and the VS Code extension are In progress;
+sovereign and air-gapped work remain Backlog. Managed
 connectors were subsequently confirmed Done with Private preview access and are
-staged for Public preview with the announcement. The other five remain Not yet
+staged for Public preview with the announcement. The other four public scopes remain Not yet
 available. Names, operations,
 clouds, regions, distribution, and supported coverage remain subject to
 qualification; no region list, connector catalog, extension listing, event launch,
-or delivery date is promised. The public-preview portal goal does not change the
+or delivery date is promised. Withdrawing item #53 does not change the
 current portal's separately tracked availability. First-class managed connectors are
 actual supported Connector Namespace integrations through Builder Connections,
 distinct from named nonsecret service-connection settings. Namespace and connection

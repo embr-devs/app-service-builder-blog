@@ -170,6 +170,7 @@ assert.match(board, /anonymous, read-only access/);
 assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
 assert.match(board, /Builder documentation MCP server is not available today/);
 for (const [id, title] of [
+  ["public-preview-portal-ux", "Prepare the Builder portal experience for public preview"],
   ["contextual-ui-feedback", "Send feedback from the task you are working on"],
   ["stable-outbound-ip-addresses", "Use predictable outbound addresses for downstream allowlists"],
 ]) {
@@ -198,7 +199,7 @@ const historyCards = [...history.matchAll(/<li\b[^>]*data-id="[^"]+"[^>]*>/g)].m
 const firstUndated = historyCards.findIndex(card => !card.includes("data-completed="));
 assert.ok(firstUndated >= 0 && historyCards.slice(firstUndated).every(card => !card.includes("data-completed=")),
   "Undated completions must follow dated history.");
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "public-preview-portal-ux", "vscode-extension", "rayfin-integration"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "runtime-logs", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
   assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "runtime-logs", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);

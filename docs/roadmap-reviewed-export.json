@@ -47,7 +47,6 @@
     {"stableId":"portal-templates","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"postgres-db-primitive","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"private-endpoint-support","workflow":"Backlog","availability":"NotYetAvailable"},
-    {"stableId":"public-preview-portal-ux","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"pull-request-previews","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"rayfin-integration","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"rollback-recovery","workflow":"Done","availability":"PublicPreview"},

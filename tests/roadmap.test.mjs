@@ -124,9 +124,9 @@ test("all 65 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 63);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 18, 22]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [41, 0, 22, 0]);
+  assert.equal(published.length, 62);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [22, 18, 22]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [40, 0, 22, 0]);
 });
 
 test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
@@ -134,7 +134,7 @@ test("withdrawn items retain identities but are excluded from all public roadmap
   const exports = {};
   runInNewContext(source, { exports, require: () => ({ getCollection: async () => items.map(item => ({ id: item.id, data: item })) }) });
   const published = await exports.getRoadmap();
-  for (const [id, number] of [["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64]]) {
+  for (const [id, number] of [["public-preview-portal-ux", 53], ["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64]]) {
     const retained = items.find(item => item.id === id);
     assert.equal(retained.number, number);
     assert.equal(retained.draft, true);
@@ -537,9 +537,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 63 public items are nonprovisional/);
-  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-three Backlog/);
-  assert.match(readme, /Twenty-two are in Public preview; forty-one remain Not yet/);
+  assert.match(readme, /All 62 public items are nonprovisional/);
+  assert.match(readme, /twenty-two Done, eighteen In progress, and twenty-two Backlog/);
+  assert.match(readme, /Twenty-two are in Public preview; forty remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);
