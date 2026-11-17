@@ -684,7 +684,7 @@ nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not plann
 its retained record is historical, not a current completion or availability claim.
 All 62 public items are nonprovisional:
 twenty-three Done, seventeen In progress, and twenty-two Backlog.
-Twenty-three are in Public preview; thirty-nine remain Not yet
+Twenty-four are in Public preview; thirty-eight remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for
@@ -818,10 +818,15 @@ separately from source authorization, builds, and runtime deployment. Bicep
 strong-typing guarantee. What-if predictions can include computed/omitted-field
 noise, so review intended writable settings and subsequent readback.
 ZIP source deployment does not complete first-class GitHub Actions integration,
-and inline Portal template forks do not complete no-YAML onboarding. Planned review
-and commit of exact generated `builder.yaml` content remains under qualification,
-including repository-ownership, source-revision, and existing-file guards; it is
-not a released customer workflow. Positive-minimum
+and inline Portal template forks do not complete no-YAML onboarding. Guided setup
+(#7) remains In progress, with Public preview availability confirmed on November 17
+for detected-layout configuration generation and persistence in supported GitHub
+repositories without `builder.yaml`, with Settings review. Explicit manifests
+remain authoritative and ambiguous repository shapes fail. Review and commit of
+exact generated content, including repository-ownership, source-revision, and
+existing-file guards, and end-to-end shared-preview qualification remain unfinished.
+This is not universal no-configuration or Next.js support, a fresh hosted
+qualification result, or a completion/release date. Positive-minimum
 HTTP autoscaling is separate from explicit image-backed scale-to-zero, whose idle
 window is provider-owned and whose sleeping can interrupt active work.
 
@@ -998,8 +1003,8 @@ The Azure CLI extension and native commands, Azure PowerShell, PostgreSQL databa
 Activity Logs cards describe planned customer features without public ETAs.
 Generic ARM requests and customer-owned database connections do not establish
 delivery of those integrations; narrow management-event samples do not establish
-comprehensive audit support. Configuration-file onboarding remains under qualification
-and not ready for use. Copilot support still refers to the app canvas, and Azure
+comprehensive audit support. Configuration-file onboarding has bounded Public preview
+availability while broader qualification remains unfinished. Copilot support still refers to the app canvas, and Azure
 resource management to ARM rather than Azure portal integration.
 Customer runtime metrics, custom domains, first-class service connections,
 managed secrets, pull-request previews, Enterprise Managed Users, and Key Vault

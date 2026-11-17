@@ -33,7 +33,7 @@
     {"stableId":"github-copilot","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"github-repositories","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"github-sign-in","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"guided-setup","workflow":"InProgress","availability":"NotYetAvailable"},
+    {"stableId":"guided-setup","workflow":"InProgress","availability":"PublicPreview"},
     {"stableId":"hosted-functions","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"http-autoscaling","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"key-vault-secrets","workflow":"Backlog","availability":"NotYetAvailable"},
