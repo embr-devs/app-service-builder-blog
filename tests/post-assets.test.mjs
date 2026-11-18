@@ -69,7 +69,9 @@ ${jsx}`);
     assert.equal(social.status, 0, social.stdout + social.stderr);
     const output = join(root, "dist");
     const search = JSON.parse(await readFile(join(output, "search-index.json"), "utf8"));
-    assert.deepEqual(publishedPostSlugs(search), ["introducing-app-service-builder", "layout-md", "layout-mdx"]);
+    assert.deepEqual(publishedPostSlugs(search), [
+      "introducing-app-service-builder", "is-builder-right-for-this-app", "layout-md", "layout-mdx",
+    ]);
     for (const slug of ["layout-md", "layout-mdx"]) {
       const html = await readFile(join(output, "posts", `${slug}.html`), "utf8");
       assert.ok(html.includes(`data-term="/posts/${slug}.html"`));
@@ -114,6 +116,28 @@ ${jsx}`);
     assert.doesNotMatch(launch, /noindex|class="draft-preview-notice"|Editorial checklist before merging/);
     assert.ok(launch.includes('data-term="/posts/introducing-app-service-builder.html"'));
     assert.ok(launch.includes('data-slug="introducing-app-service-builder"'));
+    const fitSlug = "is-builder-right-for-this-app";
+    const fitUrl = `${base}posts/${fitSlug}.html`;
+    const fit = await readFile(join(output, "posts", `${fitSlug}.html`), "utf8");
+    for (const html of [home, archive]) assert.ok(html.includes(`href="${fitUrl}"`));
+    for (const topic of ["getting-started", "engineering"]) {
+      const html = await readFile(join(output, "topics", `${topic}.html`), "utf8");
+      assert.ok(html.includes(`href="${fitUrl}"`), `The fit guide must appear in ${topic}.`);
+    }
+    assert.match(fit, /<h1[^>]*>Is Builder right for this app\? Build it, try it, find your fit<\/h1>/);
+    assert.doesNotMatch(fit, /noindex|class="draft-preview-notice"|Editorial draft|preview environments/i);
+    assert.ok(fit.includes('data-term="/posts/is-builder-right-for-this-app.html"'));
+    assert.ok(fit.includes('data-slug="is-builder-right-for-this-app"'));
+    assert.ok(fit.includes('href="https://github.com/microsoft/azure-app-service-builder/issues/new?template=02-feature-request.yml"'));
+    const fitBody = fit.split('<article class="article-body">')[1].split("</article>")[0];
+    const fitImages = [...fitBody.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+    assert.equal(fitImages.length, 2, "Publish both the hero and the decision flow.");
+    assert.ok(fitImages.some(tag => tag.includes('alt="Decision flow:')));
+    for (const tag of fitImages) {
+      const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
+      assert.ok(src?.startsWith(`${base}_astro/`), `Incorrect fit-guide image URL: ${src}`);
+      assert.ok((await stat(join(output, withoutBasePath(src, base)))).isFile());
+    }
     assert.match(home, /class="journal-feature-art"[^>]*>\s*<img[^>]*src="[^"]*_astro\//);
     assert.match(archive, /class="post-art[^"]*"[^>]*>\s*<img[^>]*src="[^"]*_astro\//);
     const verify = run([join(root, "scripts/verify-output.mjs")], env);
