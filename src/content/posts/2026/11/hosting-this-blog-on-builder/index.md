@@ -47,6 +47,13 @@ we build and let that experience inform what needs to improve.
 As new Builder features become available, we'll keep adding relevant
 capabilities to the blog application and sharing what we learn here.
 
+One possible future enhancement is moving the blog's database to a
+platform-managed PostgreSQL option on Builder, if and when one is available
+and meets our needs. The
+[PostgreSQL database primitive roadmap item](/roadmap.html?item=postgres-db-primitive#feature-postgres-db-primitive)
+tracks related work; its provisioning, lifecycle and operational ownership
+are still being qualified.
+
 The architecture below shows what that trust rests on for this app. It is a
 specific working use case, not a claim that every workload has been qualified;
 the preview guidance at the end still applies.
