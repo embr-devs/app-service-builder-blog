@@ -1,21 +1,16 @@
 ---
 title: "How this blog runs on App Service Builder"
 summary: "A static reading experience, a small Node API, and an external database: the architecture behind this blog, including what Builder hosts and what the app still owns."
-date: 2026-11-16
+date: 2026-11-18
 author: jordan-selig
 tags: [engineering, developer-experience]
 featured: false
-draft: true
+draft: false
 demo: false
 image:
   src: ./media/cover.svg
   alt: "A reading window branches into a static document and an API window, with a separate database below the API."
 ---
-
-<!-- Editorial status and remaining author decisions are recorded in the review PR.
-Date remains a provisional drafting-date placeholder. Keep draft: true until
-explicit publication approval. Architecture is grounded in source and repository
-operating notes, not a fresh inspection of cloud runtime configuration. -->
 
 This blog is also a Builder app. Astro generates its static pages; a small Node
 API handles article views and feature-request votes, with PostgreSQL storing
