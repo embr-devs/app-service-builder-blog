@@ -2,14 +2,14 @@
 title: "Connect services and troubleshoot running apps"
 date: "2026-11-18"
 periodStart: "2026-11-12"
-availability: "Private preview"
+availability: "Public preview"
 summary: "Configure managed-identity connections, stream runtime logs, open a Portal console, and recover retained builds. Review the updated idle-scaling behavior."
 draft: false
 ---
 
 App Service Builder adds named service connections and more ways to troubleshoot a running app from the Portal. This update also improves build-output recovery and changes the default scaling behavior.
 
-App Service Builder remains **Preview for development and test workloads**.
+App Service Builder entered **Public Preview on November 17, 2026**. The current [Preview guidance](https://builder.appservice.azure.com/docs/resources/preview/) still limits use to development and test workloads.
 
 ## Review the updated idle-scaling behavior
 
