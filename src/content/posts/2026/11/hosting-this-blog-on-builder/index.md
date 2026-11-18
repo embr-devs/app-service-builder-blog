@@ -44,6 +44,9 @@ an article, deploying a change and connecting the API to its database put real
 application needs into the workflow. That is the point of dogfooding: use what
 we build and let that experience inform what needs to improve.
 
+As new Builder features become available, we'll keep adding relevant
+capabilities to the blog application and sharing what we learn here.
+
 The architecture below shows what that trust rests on for this app. It is a
 specific working use case, not a claim that every workload has been qualified;
 the preview guidance at the end still applies.
@@ -53,7 +56,12 @@ the preview guidance at the end still applies.
 ![Real Builder portal architecture view: the app branches to a ready static site and a ready web API at /api, with a dashed connection from the API to an active PostgreSQL profile. The default app URL is fully redacted.](./media/builder-portal-architecture.png)
 
 The portal shows the static and web components and the PostgreSQL dependency
-added through Connections. The default app URL is redacted in this capture.
+added through Connections. We've redacted the default app URL because we want
+readers to use the blog's public
+[builder.appservice.azure.com/blog/](https://builder.appservice.azure.com/blog/)
+address. Front Door provides that public entry point and routes requests to
+the Builder app.
+
 The **Active** connection badge reflects configuration state; it is not a
 substitute for testing the API's actual database operations.
 
