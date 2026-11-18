@@ -17,21 +17,13 @@ Date remains a provisional drafting-date placeholder. Keep draft: true until
 explicit publication approval. Architecture is grounded in source and repository
 operating notes, not a fresh inspection of cloud runtime configuration. -->
 
-This blog is also a Builder app. The pages you read, the article view counts
-and the feature-request votes make it a useful example of an application that
-is mostly static, but not entirely.
+This blog is also a Builder app. Astro generates its static pages; a small Node
+API handles article views and feature-request votes, with PostgreSQL storing
+that changing data.
 
-An article can be generated once and read many times. A view count or a vote
-has to change after the page ships. Putting both behind one application URL
-does not mean they need the same implementation.
-
-This blog separates those jobs. Astro generates the reading experience as static
-HTML. A small Node API handles article views and feature-request votes.
-PostgreSQL stores that changing data. Builder hosts the static frontend and HTTP
-backend; the database is a separately managed dependency.
-
-That boundary is the useful part of this design. A reader should not need a
-working database just to read an article.
+Builder hosts the frontend and API; the database is managed separately.
+Keeping those jobs distinct means a reader does not need a working database
+just to read an article.
 
 ## Why we chose Builder
 
@@ -39,10 +31,9 @@ We want to dogfood our own product, so hosting the Builder blog on Builder was
 the logical choice. We trust Builder to run this blog, and running it publicly
 is a practical way to prove that it works for this application.
 
-It also gives us a reason to use the product beyond a one-off demo. Publishing
-an article, deploying a change and connecting the API to its database put real
-application needs into the workflow. That is the point of dogfooding: use what
-we build and let that experience inform what needs to improve.
+Publishing articles, deploying changes and connecting the database put real
+needs into the workflow, beyond a one-off demo. We use what we build and let
+that experience inform what needs to improve.
 
 As new Builder features become available, we'll keep adding relevant
 capabilities to the blog application and sharing what we learn here.
@@ -54,26 +45,20 @@ and meets our needs. The
 tracks related work; its provisioning, lifecycle and operational ownership
 are still being qualified.
 
-The architecture below shows what that trust rests on for this app. It is a
-specific working use case, not a claim that every workload has been qualified;
-the preview guidance at the end still applies.
-
 ## The app in Builder's architecture view
 
 ![Real Builder portal architecture view: the app branches to a ready static site and a ready web API at /api, with a dashed connection from the API to an active PostgreSQL profile. The default app URL is fully redacted.](./media/builder-portal-architecture.png)
 
-The portal shows the static and web components and the PostgreSQL dependency
-added through Connections. We've redacted the default app URL because we want
-readers to use the blog's public
+The portal shows the components and PostgreSQL dependency added through
+Connections. We've redacted the default URL to direct readers to the public
 [builder.appservice.azure.com/blog/](https://builder.appservice.azure.com/blog/)
-address. Front Door provides that public entry point and routes requests to
-the Builder app.
+address, where Front Door routes requests to the Builder app.
 
 The **Active** connection badge reflects configuration state; it is not a
 substitute for testing the API's actual database operations.
 
-Front Door, the content build and the GitHub/Giscus integrations sit outside
-that portal view. The fuller diagram below adds those relationships.
+The fuller diagram adds Front Door, builds and the separate GitHub/Giscus
+integrations, which sit outside that portal view.
 
 ## A closer look at the architecture
 
@@ -92,10 +77,8 @@ neither uses the app's managed identity to access PostgreSQL.
 
 ## Keep reading off the database path
 
-Articles are Markdown or MDX in Git, with shared author profiles and a small set
-of registered topics. The build produces article pages, an archive, topic pages,
-search data and local assets. The browser does not query PostgreSQL to fetch
-the article body.
+Markdown or MDX in Git builds into article pages, archives, topics, search data
+and assets. The article body is served without a database query.
 
 Dynamic features are progressive additions. If the view API fails, the page says
 that views are unavailable instead of presenting a fabricated zero. If voting
@@ -103,15 +86,14 @@ fails, feature descriptions and their GitHub discussion links remain useful.
 Comments use Giscus, and the public issue feeds come from GitHub; neither is a
 database feature that Builder supplies automatically.
 
-Static generation also makes publication an explicit source decision. In this
-site, a post marked `draft: true` is excluded from production output. A future
-date is not a scheduler. The development-only preview can render drafts without
-making them public.
+Posts marked `draft: true` are excluded from production output. Dates do not
+schedule publication; development-only preview renders drafts without making
+them public.
 
 ## Describe two outputs, not two unrelated apps
 
-The blog uses Builder's [static-plus-HTTP app shape](https://builder.appservice.azure.com/docs/guides/builder-yaml/).
-This is the relevant manifest structure, with the application name omitted:
+Here is the blog's [static-plus-HTTP manifest](https://builder.appservice.azure.com/docs/guides/builder-yaml/),
+with the application name omitted:
 
 ```yaml
 components:
@@ -133,21 +115,20 @@ components:
       healthCheckStatusCodes: [200]
 ```
 
-This is an implementation excerpt, not a standalone template: the two named npm
-scripts are part of this app. The static script generates the site and stages
-`dist` beneath Builder's build destination. The API script packages the Node
-server, its runtime dependencies and the published-article allowlist.
+These scripts belong to this repository, so this is not a standalone template.
+The static script stages the generated `dist` beneath Builder's build
+destination; the API script packages the server, dependencies and
+published-article allowlist.
 
 The [manifest contract](https://builder.appservice.azure.com/docs/guides/builder-yaml/#separate-source-build-output-and-public-urls)
-distinguishes source directories, build output and URL paths. `path: /api` is a
-route, not a directory to copy. A successful frontend build also says nothing
-about whether the API can start or reach its database.
+distinguishes source directories, output and URL paths: `path: /api` is a route,
+not a directory. A successful frontend build does not prove API startup or
+database access.
 
 ## Passwordless still means permissions
 
-Only the server-side API imports the database adapter. The blog's current
-deployment notes describe a named PostgreSQL connection in Builder's
-**Connections** feature. It supplies the existing API's settings at runtime:
+Only the server-side API imports the database adapter. The blog's named
+PostgreSQL connection in Builder's **Connections** feature supplies:
 
 | Connection setting | API environment variable | What it identifies |
 | --- | --- | --- |
@@ -155,11 +136,9 @@ deployment notes describe a named PostgreSQL connection in Builder's
 | Database | `PGDATABASE` | The blog's existing application database |
 | User | `PGUSER` | A restricted database role mapped to the app identity |
 
-These are connection settings, not a database password. The API's
-`PG_AUTH_MODE` setting selects managed-identity authentication, and its
-server-side adapter uses the app's system-assigned identity to obtain a
-PostgreSQL token. Moving the three settings into a named connection does not
-require rewriting the SQL queries or changing where the API reads them.
+With `PG_AUTH_MODE=managed-identity`, the adapter uses the app's system-assigned
+identity to obtain a PostgreSQL token, not a stored database password. Moving
+these settings into a named connection required no SQL changes.
 
 That does not make database access automatic. The external server needs Entra
 authentication, a database role mapped to the app principal, appropriate
@@ -168,10 +147,9 @@ not a PostgreSQL table grant. Builder's
 [managed-identity guidance](https://builder.appservice.azure.com/docs/guides/managed-identity/)
 describes the app identity; the destination still owns its access rules.
 
-The adapter checks remote TLS certificates and obtains a usable token for new
-physical database connections. If identity authentication fails, it reports an
-error instead of quietly falling back to a stored password. Token refresh and
-connection-pool behavior matter beyond the first successful query.
+The adapter verifies remote TLS certificates and obtains tokens for new
+physical database connections. Identity failures are errors, never silent
+password fallbacks; token refresh matters beyond the first query.
 
 The [connection contract](https://builder.appservice.azure.com/docs/guides/connect-to-services/)
 keeps those settings at server runtime rather than passing connection-owned
@@ -179,19 +157,14 @@ values into component builds. Ordinary app variables have their own behavior;
 do not treat every setting as runtime-only. Database details and credentials
 must never be embedded in Astro-generated browser assets.
 
-Builder records the connection; the app still owns its SDK calls and data
-access. It does not provision this PostgreSQL server, create the database role
-or test a query merely by saving the connection. Those responsibilities remain
-separate from the convenience of having the dependency represented in the app.
+Saving the connection does not provision PostgreSQL, create database roles or
+test a query. The app still owns its SDK calls and data access.
 
 ## The public path is a separate routing decision
 
-Readers access the blog at
-[builder.appservice.azure.com/blog/](https://builder.appservice.azure.com/blog/).
-The app's physical component mounts remain `/` and `/api`.
-A separately configured Front Door route proxies the public blog prefix to
-that layout. This is not a custom-domain capability automatically enabled
-for Builder apps.
+Front Door proxies the public `/blog/` prefix to the app's `/` and `/api`
+component mounts. This separately configured route is not a custom-domain
+capability automatically enabled for Builder apps.
 
 The site must also generate prefix-aware URLs. Its build-time `BLOG_BASE_PATH`
 is `/blog/`, while `SITE_URL` is the public origin without that path. Navigation,
@@ -205,7 +178,7 @@ the browser's public origin. Routing and origin policy are separate contracts.
 
 ## Verify the boundaries separately
 
-The useful verification is a small matrix, not a homepage screenshot:
+Verify each boundary, not just the homepage:
 
 | Boundary | Check | What a failure suggests |
 | --- | --- | --- |
@@ -215,14 +188,11 @@ The useful verification is a small matrix, not a homepage screenshot:
 | Optional integrations | Confirm GitHub/Giscus failure does not hide article text | App-owned fallback behavior |
 | Publication | Confirm an unpublished slug has no production page | Content-selection regression |
 
-A health response is not proof of every table privilege or every user
-interaction. For a state-changing feature, use an authorized test operation
-and verify the expected data result rather than treating a healthy process
-as evidence that every write path works.
+Health does not prove every table privilege or interaction. For state-changing
+features, verify an authorized test operation's data result.
 
-The tradeoff is deliberate: static reading stays simple, while the API,
-database and edge route introduce distinct operational responsibilities.
-Builder hosts the application outputs; the app still owns its data model,
+Static reading stays simple; the API, database and edge route bring distinct
+operational responsibilities. Builder hosts the outputs; the app owns its data,
 authorization, integrations and failure experience.
 
 Finally, public accessibility is not production qualification. Builder's
@@ -231,12 +201,10 @@ limits the service to development and test workloads, without a financially
 backed SLA. This blog is a concrete architecture example, not an exception to
 those limits.
 
-If your app has the same shape, start with the
+To try this pattern, start with the
 [frontend-plus-API samples](https://builder.appservice.azure.com/docs/samples/#combine-a-frontend-and-api)
-and make the boundaries explicit: which files are static, which requests need
-server code, where durable data lives, and what should still work when an
-optional dependency is unavailable. That is the pattern to take from this
-blog, whether you are building a publication, a dashboard or a small tool.
+and identify what is static, what needs server code, where durable data lives
+and what should work when an optional dependency fails.
 
 We'd love to see you build something similar on Builder for your own content.
 If you already have a personal blog running somewhere else, a separate
