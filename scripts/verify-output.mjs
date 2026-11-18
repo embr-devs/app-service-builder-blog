@@ -212,7 +212,7 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
   assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
-  assert.ok(card.includes(`data-availability="${id === "guided-setup" ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
+  assert.ok(card.includes(`data-availability="${["guided-setup", "service-connections"].includes(id) ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
@@ -267,7 +267,12 @@ assert.match(board, /supported GitHub repositories without builder\.yaml, then r
 assert.match(board, /Explicit manifests remain authoritative; ambiguous repository shapes fail/);
 assert.match(board, /safeguards and end-to-end shared-preview qualification remain unfinished/);
 assert.match(board, /not a new hosted qualification result or completion of the broader onboarding journey/);
-assert.match(board, /named nonsecret connection settings for Azure Blob Storage, Foundry, and PostgreSQL/);
+assert.match(board, /core named-connection configuration baseline is mostly delivered in Public preview/);
+assert.match(board, /eleven enabled profiles, but an enabled configuration or a successful save does not establish qualified service operations/);
+assert.match(board, /More services and proper Preview-environment support remain in progress/);
+assert.match(board, /protected-credential, and released CLI qualification/);
+assert.match(board, /released-package qualification is not assumed/);
+assert.match(board, /Static browser frontends do not receive server-side values/);
 assert.match(board, /Azure Activity Log already records sampled Builder ARM resource create, update, delete, and policy-denial events/);
 assert.match(board, /Require a tag on resources policy can deny a Builder app resource update when its required tag is missing/);
 assert.match(board, /Broader service-specific policy coverage remains under qualification/);

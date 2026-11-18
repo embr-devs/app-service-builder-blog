@@ -90,7 +90,7 @@ test("all 65 retained records preserve permanent IDs while only approved items a
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, undefined);
     } else if (["github-actions", "guided-setup", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
-      assert.equal(item.availability, item.id === "guided-setup" ? "Public preview" : "Not yet available");
+      assert.equal(item.availability, ["guided-setup", "service-connections"].includes(item.id) ? "Public preview" : "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
@@ -130,7 +130,7 @@ test("all 65 retained records preserve permanent IDs while only approved items a
   const published = items.filter(item => !item.draft);
   assert.equal(published.length, 62);
   assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [22, 17, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 0, 24, 0]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [37, 0, 25, 0]);
 });
 
 test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
@@ -465,14 +465,27 @@ test("accepted runtime logs expose bounded replica-aware inspection without clai
   assert.doesNotMatch(live.description, /\bbuilder\s+app\s+/);
 });
 
-test("planned service connections remain nonsecret configuration rather than a shipped integration or secret service", () => {
+test("Connections exposes a bounded preview baseline while service expansion and qualification remain in progress", () => {
   const item = items.find(item => item.id === "service-connections");
-  assert.match(item.description, /named nonsecret connection settings for Azure Blob Storage, Foundry, and PostgreSQL/);
-  assert.match(item.description, /versioned configuration[\s\S]*mapped to app environment variables[\s\S]*optional managed-identity selection/);
-  assert.match(item.description, /planned work under qualification, not an available customer workflow/);
-  assert.match(item.description, /Portal wizard and CLI experiences, automatic permission grants, and secure credential handling are not delivered/);
-  assert.match(item.description, /Customers still own the destination service, permissions, and network reachability/);
+  assert.equal(item.number, 22);
+  assert.equal(item.workflow, "In progress");
+  assert.equal(item.availability, "Public preview");
+  assert.equal(item.completedDate, undefined);
+  assert.match(item.description, /mostly delivered in Public preview[\s\S]*runtime-only application settings/);
+  assert.match(item.description, /Azure Blob Storage, Foundry inference, and PostgreSQL with system-assigned and user-assigned identities/);
+  assert.match(item.description, /bounded named-connection Application Insights ingestion/);
+  assert.match(item.description, /eleven enabled profiles[\s\S]*successful save does not establish qualified service operations/);
+  assert.match(item.description, /More services and proper Preview-environment support remain in progress/);
+  assert.match(item.description, /retained-version, lifecycle, authorization, diagnostics, protected-credential, and released CLI qualification/);
+  assert.match(item.description, /does not qualify production workloads, every operation, or an SLA/);
+  assert.match(item.description, /still require explicit setup; there is no automatic provisioning or universal permission grant/);
+  assert.match(item.description, /released-package qualification is not assumed/);
+  assert.match(item.description, /Static browser frontends do not receive server-side values/);
   assert.match(item.description, /does not mean Builder provisions or operates a built-in database, cache, or storage service/);
+  assert.match(item.rationale, /supersedes earlier unavailable-baseline statements below only for the accepted bounded scope/);
+  assert.match(item.rationale, /not a completion or release date/);
+  assert.match(item.rationale, /not mark the remaining work complete or assert a fresh independent hosted test/);
+  assert.doesNotMatch(item.description, /planned work under qualification, not an available customer workflow/);
 });
 
 test("HTTP-demand scaling and explicit sleeping keep their independent limits and risks", () => {
@@ -564,7 +577,7 @@ test("roadmap documentation reflects separately tracked capabilities and the upd
   const readme = await read("README.md");
   assert.match(readme, /All 62 public items are nonprovisional/);
   assert.match(readme, /twenty-three Done, seventeen In progress, and twenty-two Backlog/);
-  assert.match(readme, /Twenty-four are in Public preview; thirty-eight remain Not yet/);
+  assert.match(readme, /Twenty-five are in Public preview; thirty-seven remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);

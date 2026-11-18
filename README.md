@@ -702,7 +702,7 @@ nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not plann
 its retained record is historical, not a current completion or availability claim.
 All 62 public items are nonprovisional:
 twenty-three Done, seventeen In progress, and twenty-two Backlog.
-Twenty-four are in Public preview; thirty-eight remain Not yet
+Twenty-five are in Public preview; thirty-seven remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for
@@ -938,12 +938,21 @@ for delayed arrival. Management events do not prove a healthy serving deployment
 or a complete source-build/activation/request history. The broader Activity Logs
 card remains Backlog / Not yet available for comprehensive audit/lifecycle coverage.
 
-Service connections remain In progress / Not yet available. Intended scope is
-named nonsecret settings for Azure Blob Storage, Foundry, and PostgreSQL in
-versioned configuration, with environment-variable mapping and optional identity
-selection. This does not deliver a wizard, CLI workflow, automatic grants, secure
-credential store, or a Builder-managed database; customer availability remains
-unverified.
+Service connections (#22) remain In progress, with the mostly delivered core
+named-connection configuration baseline available in Public preview. Hosted
+managed-identity operations are qualified for Azure Blob Storage, Foundry inference,
+and PostgreSQL with system-assigned and user-assigned identities, plus bounded
+named-connection Application Insights ingestion. Eleven enabled profiles are
+configurations, not qualification of all service operations. More services and
+proper Preview-environment support remain unfinished, as do retained-version,
+lifecycle, authorization, diagnostics, protected-credential, and released CLI
+qualification. A Production-environment check does not qualify production workloads,
+every operation, or an SLA. Destination resources, identities, network reachability,
+permissions, database principals, and SDK credentials require explicit setup;
+Connections does not automatically provision services or grant universal access.
+Commands require a CLI release containing them, not assumed package qualification.
+Settings are runtime-only; static browser frontends do not receive server-side
+values. No completion/release date or new independent hosted test is asserted.
 
 The initial Azure CLI extension retains item #32 (`azure-cli-integration`);
 later native built-in Azure CLI commands have item #42
@@ -1024,7 +1033,7 @@ delivery of those integrations; narrow management-event samples do not establish
 comprehensive audit support. Configuration-file onboarding has bounded Public preview
 availability while broader qualification remains unfinished. Copilot support still refers to the app canvas, and Azure
 resource management to ARM rather than Azure portal integration.
-Customer runtime metrics, custom domains, first-class service connections,
+Customer runtime metrics, custom domains,
 managed secrets, pull-request previews, Enterprise Managed Users, and Key Vault
 remain unpromoted. Secret-handling design completion is not feature delivery;
 Key Vault remains an evaluation, not a promised integration. Replica snapshots

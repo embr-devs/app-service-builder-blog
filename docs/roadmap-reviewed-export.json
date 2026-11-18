@@ -53,7 +53,7 @@
     {"stableId":"runtime-log-export","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"runtime-logs","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"scale-to-zero","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"service-connections","workflow":"InProgress","availability":"NotYetAvailable"},
+    {"stableId":"service-connections","workflow":"InProgress","availability":"PublicPreview"},
     {"stableId":"sovereign-cloud-support","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"stack-management","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"static-site-deployment","workflow":"Done","availability":"PublicPreview"},
