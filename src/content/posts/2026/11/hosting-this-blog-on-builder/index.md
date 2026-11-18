@@ -237,3 +237,13 @@ and make the boundaries explicit: which files are static, which requests need
 server code, where durable data lives, and what should still work when an
 optional dependency is unavailable. That is the pattern to take from this
 blog, whether you are building a publication, a dashboard or a small tool.
+
+We'd love to see you build something similar on Builder for your own content.
+If you already have a personal blog running somewhere else, a separate
+development/test copy is a great place to start testing Builder today.
+Keep your current blog serving readers while you try its source, build output,
+pages and images on Builder.
+
+Start with the content and add an API or external database only if your blog
+needs one. Use this blog as a concrete example of the pattern, make a small
+change of your own, and see how the workflow fits the way you want to publish.
