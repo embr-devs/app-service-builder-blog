@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1480" viewBox="0 0 1200 1480" fill="none" role="img" aria-labelledby="architecture-title architecture-desc">
+  <title id="architecture-title">The blog's build, request and data paths</title>
+  <desc id="architecture-desc">Fourteen nodes show GitHub source, advisory validation, static build with draft exclusion, API packaging, reader, Front Door, Astro output, Node API, health, connection settings, managed identity, external PostgreSQL, public GitHub feeds and Giscus comments. Solid arrows show build or request paths; dashed arrows show configuration, identity and external integrations. Connection settings and identity are inputs to the API, not database proxies.</desc>
+  <path fill="#F0ECF8" d="M0 0h1200v1480H0z"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#202636">
+    <text x="30" y="46" font-size="36" font-weight="600">How this blog fits together</text>
+    <text x="30" y="360" font-size="26">Source and build</text>
+    <text x="30" y="476" font-size="26">Readers and application outputs</text>
+    <text x="330" y="1080" font-size="26">Data access</text>
+  </g>
+  <path d="M30 390h1140M30 680h1140" stroke="#947CB8" opacity=".3"/>
+  <g stroke="#442679" stroke-width="2" stroke-linejoin="round">
+    <path d="M270 185h60M150 130V90h600v40M150 240v60h900v-60M750 240v280M1050 240v200H900v350h-30"/>
+    <path d="M270 575h60m240-25h60M570 605h20v200h40M870 825h180v295M750 860v60"/>
+    <path d="M320 179l10 6-10 6M744 120l6 10 6-10M1044 250l6-10 6 10M744 510l6 10 6-10M880 784l-10 6 10 6M320 569l10 6-10 6M620 544l10 6-10 6M620 799l10 6-10 6M1044 1110l6 10 6-10M744 910l6 10 6-10" fill="#442679"/>
+  </g>
+  <g stroke="#947CB8" stroke-width="2" stroke-dasharray="7 6" stroke-linejoin="round">
+    <path d="M570 1175h40V845h20M870 795h20v380h-20M630 775H300v400h-30M150 630v80H15v675h15"/>
+  </g>
+  <g stroke="#947CB8" stroke-width="2" fill="#FFFFFF">
+    <rect data-node="source" x="30" y="130" width="240" height="110" rx="10"/>
+    <rect data-node="validation" x="330" y="130" width="240" height="110" rx="10"/>
+    <rect data-node="static-build" x="630" y="130" width="240" height="110" rx="10"/>
+    <rect data-node="api-package" x="930" y="130" width="240" height="110" rx="10"/>
+    <rect data-node="reader" x="30" y="520" width="240" height="110" rx="10"/>
+    <rect data-node="front-door" x="330" y="520" width="240" height="110" rx="10"/>
+    <rect data-node="static-site" x="630" y="520" width="240" height="110" rx="10"/>
+    <rect data-node="node-api" x="630" y="750" width="240" height="110" rx="10"/>
+    <rect data-node="health" x="630" y="920" width="240" height="90" rx="10"/>
+    <rect data-node="connection" x="330" y="1120" width="240" height="110" rx="10" fill="#E7DDF4"/>
+    <rect data-node="identity" x="630" y="1120" width="240" height="110" rx="10" fill="#DACBEE"/>
+    <rect data-node="postgresql" x="930" y="1120" width="240" height="110" rx="10"/>
+    <rect data-node="github-feeds" x="30" y="1120" width="240" height="110" rx="10"/>
+    <rect data-node="giscus" x="30" y="1330" width="240" height="110" rx="10"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#202636" text-anchor="middle">
+    <text x="150" y="176" font-weight="600">GitHub source<tspan x="150" dy="34" font-size="24" font-weight="400">Posts + builder.yaml</tspan></text>
+    <text x="450" y="176" font-weight="600">GitHub Actions<tspan x="450" dy="34" font-size="24" font-weight="400">Advisory validation</tspan></text>
+    <text x="750" y="176" font-weight="600">Static build<tspan x="750" dy="34" font-size="24" font-weight="400">Exclude draft posts</tspan></text>
+    <text x="1050" y="176" font-weight="600">API package<tspan x="1050" dy="34" font-size="24" font-weight="400">Runtime + allowlist</tspan></text>
+    <text x="150" y="566" font-weight="600">Reader browser<tspan x="150" dy="34" font-size="24" font-weight="400">Pages + API requests</tspan></text>
+    <text x="450" y="566" font-weight="600">Front Door<tspan x="450" dy="34" font-size="24" font-weight="400">Public /blog/ route</tspan></text>
+    <text x="750" y="566" font-weight="600">Astro static site<tspan x="750" dy="34" font-size="24" font-weight="400">/ + assets + search</tspan></text>
+    <text x="750" y="796" font-weight="600">Node API<tspan x="750" dy="34" font-size="24" font-weight="400">/api views + votes</tspan></text>
+    <text x="750" y="950" font-weight="600">/api/health<tspan x="750" dy="32" font-size="24" font-weight="400">Database check</tspan></text>
+    <text x="450" y="1164" font-size="26" font-weight="600">Builder connection<tspan x="450" dy="34" font-size="24" font-weight="400">PostgreSQL settings</tspan></text>
+    <text x="750" y="1164" font-weight="600">Managed identity<tspan x="750" dy="34" font-size="24" font-weight="400">Token for the API</tspan></text>
+    <text x="1050" y="1164" font-weight="600">PostgreSQL<tspan x="1050" dy="34" font-size="24" font-weight="400">External database</tspan></text>
+    <text x="150" y="1164" font-weight="600">Public GitHub<tspan x="150" dy="34" font-size="24" font-weight="400">Issues + totals</tspan></text>
+    <text x="150" y="1374" font-weight="600">Giscus + GitHub<tspan x="150" dy="34" font-size="24" font-weight="400">Discussions</tspan></text>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#442679">
+    <text x="920" y="480">Deploy API</text>
+    <text x="420" y="845">/api/*</text>
+    <text x="915" y="950" font-size="22">SQL over</text><text x="915" y="980" font-size="22">verified TLS</text>
+    <text x="330" y="1276">Dashed: configuration, identity and external integrations.</text>
+    <text x="330" y="1320">Settings + identity feed the API; the API calls PostgreSQL.</text>
+    <text x="330" y="1390">Giscus loads in the browser, separately from the Node API.</text>
+  </g>
+</svg>

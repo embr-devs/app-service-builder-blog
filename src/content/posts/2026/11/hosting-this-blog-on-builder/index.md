@@ -33,6 +33,48 @@ backend; the database is a separately managed dependency.
 That boundary is the useful part of this design. A reader should not need a
 working database just to read an article.
 
+## Why we chose Builder
+
+We want to dogfood our own product, so hosting the Builder blog on Builder was
+the logical choice. We trust Builder to run this blog, and running it publicly
+is a practical way to prove that it works for this application.
+
+It also gives us a reason to use the product beyond a one-off demo. Publishing
+an article, deploying a change and connecting the API to its database put real
+application needs into the workflow. That is the point of dogfooding: use what
+we build and let that experience inform what needs to improve.
+
+The architecture below shows what that trust rests on for this app. It is a
+specific working use case, not a claim that every workload has been qualified;
+the preview guidance at the end still applies.
+
+## The app in Builder's architecture view
+
+![Real Builder portal architecture view: the app branches to a ready static site and a ready web API at /api, with a dashed connection from the API to an active PostgreSQL profile. The default app URL is fully redacted.](./media/builder-portal-architecture.png)
+
+The portal shows the static and web components and the PostgreSQL dependency
+added through Connections. The default app URL is redacted in this capture.
+The **Active** connection badge reflects configuration state; it is not a
+substitute for testing the API's actual database operations.
+
+Front Door, the content build and the GitHub/Giscus integrations sit outside
+that portal view. The fuller diagram below adds those relationships.
+
+## A closer look at the architecture
+
+![Detailed blog architecture: GitHub source feeds advisory validation, a draft-filtering static build and an API package. A reader reaches the Astro site at / and Node API at /api through the separate Front Door /blog route. The API has a database-checking health route, receives runtime settings from a named PostgreSQL connection, obtains a token with managed identity and connects to external PostgreSQL over verified TLS. Public GitHub feeds and browser-loaded Giscus comments are separate integrations.](./media/blog-architecture.svg)
+
+The reading path is **browser to Front Door to static pages**. Stateful requests
+take **browser to Front Door to the Node API**, which uses the named connection
+for settings and its managed identity for authentication to PostgreSQL.
+The API's `/api/health` route checks database reachability.
+
+GitHub source also has a separate build path: unpublished articles are filtered
+out of the static build, and the API package receives the published-article
+allowlist. GitHub validation is advisory, not a deployment gate. Public GitHub
+feeds reach the API separately, while Giscus loads in the reader's browser;
+neither uses the app's managed identity to access PostgreSQL.
+
 ## Keep reading off the database path
 
 Articles are Markdown or MDX in Git, with shared author profiles and a small set

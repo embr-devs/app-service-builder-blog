@@ -1,0 +1,1058 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "copilot",
+  "elements": [
+    {
+      "id": "source",
+      "type": "rectangle",
+      "x": 30.0,
+      "y": 130.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "source-text"
+        }
+      ]
+    },
+    {
+      "id": "source-text",
+      "type": "text",
+      "x": 40.0,
+      "y": 140.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "GitHub source\nPosts + builder.yaml",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "source",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "validation",
+      "type": "rectangle",
+      "x": 330.0,
+      "y": 130.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "validation-text"
+        }
+      ]
+    },
+    {
+      "id": "validation-text",
+      "type": "text",
+      "x": 340.0,
+      "y": 140.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "GitHub Actions\nAdvisory validation",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "validation",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "static-build",
+      "type": "rectangle",
+      "x": 630.0,
+      "y": 130.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "static-build-text"
+        }
+      ]
+    },
+    {
+      "id": "static-build-text",
+      "type": "text",
+      "x": 640.0,
+      "y": 140.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Static build\nExclude draft posts",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "static-build",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "api-package",
+      "type": "rectangle",
+      "x": 930.0,
+      "y": 130.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "api-package-text"
+        }
+      ]
+    },
+    {
+      "id": "api-package-text",
+      "type": "text",
+      "x": 940.0,
+      "y": 140.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "API package\nRuntime + allowlist",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "api-package",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "reader",
+      "type": "rectangle",
+      "x": 30.0,
+      "y": 520.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "reader-text"
+        }
+      ]
+    },
+    {
+      "id": "reader-text",
+      "type": "text",
+      "x": 40.0,
+      "y": 530.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Reader browser\nPages + API requests",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "reader",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "front-door",
+      "type": "rectangle",
+      "x": 330.0,
+      "y": 520.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "front-door-text"
+        }
+      ]
+    },
+    {
+      "id": "front-door-text",
+      "type": "text",
+      "x": 340.0,
+      "y": 530.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Front Door\nPublic /blog/ route",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "front-door",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "static-site",
+      "type": "rectangle",
+      "x": 630.0,
+      "y": 520.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "static-site-text"
+        }
+      ]
+    },
+    {
+      "id": "static-site-text",
+      "type": "text",
+      "x": 640.0,
+      "y": 530.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Astro static site\n/ + assets + search",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "static-site",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "node-api",
+      "type": "rectangle",
+      "x": 630.0,
+      "y": 750.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "node-api-text"
+        }
+      ]
+    },
+    {
+      "id": "node-api-text",
+      "type": "text",
+      "x": 640.0,
+      "y": 760.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Node API\n/api views + votes",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "node-api",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "health",
+      "type": "rectangle",
+      "x": 630.0,
+      "y": 920.0,
+      "width": 240.0,
+      "height": 90.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "health-text"
+        }
+      ]
+    },
+    {
+      "id": "health-text",
+      "type": "text",
+      "x": 640.0,
+      "y": 930.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "/api/health\nDatabase check",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "health",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "connection",
+      "type": "rectangle",
+      "x": 330.0,
+      "y": 1120.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#E7DDF4",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "connection-text"
+        }
+      ]
+    },
+    {
+      "id": "connection-text",
+      "type": "text",
+      "x": 340.0,
+      "y": 1130.0,
+      "width": 220.0,
+      "height": 130.0,
+      "text": "Builder connection\nPostgreSQL settings",
+      "fontSize": 26.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "connection",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "identity",
+      "type": "rectangle",
+      "x": 630.0,
+      "y": 1120.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#DACBEE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "identity-text"
+        }
+      ]
+    },
+    {
+      "id": "identity-text",
+      "type": "text",
+      "x": 640.0,
+      "y": 1130.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Managed identity\nToken for the API",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "identity",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "postgresql",
+      "type": "rectangle",
+      "x": 930.0,
+      "y": 1120.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "postgresql-text"
+        }
+      ]
+    },
+    {
+      "id": "postgresql-text",
+      "type": "text",
+      "x": 940.0,
+      "y": 1130.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "PostgreSQL\nExternal database",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "postgresql",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "github-feeds",
+      "type": "rectangle",
+      "x": 30.0,
+      "y": 1120.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "github-feeds-text"
+        }
+      ]
+    },
+    {
+      "id": "github-feeds-text",
+      "type": "text",
+      "x": 40.0,
+      "y": 1130.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Public GitHub\nIssues + totals",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "github-feeds",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "giscus",
+      "type": "rectangle",
+      "x": 30.0,
+      "y": 1330.0,
+      "width": 240.0,
+      "height": 110.0,
+      "strokeColor": "#947CB8",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "type": "text",
+          "id": "giscus-text"
+        }
+      ]
+    },
+    {
+      "id": "giscus-text",
+      "type": "text",
+      "x": 40.0,
+      "y": 1340.0,
+      "width": 220.0,
+      "height": 140.0,
+      "text": "Giscus + GitHub\nDiscussions",
+      "fontSize": 28.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "containerId": "giscus",
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "edge-1",
+      "type": "arrow",
+      "x": 270.0,
+      "y": 185.0,
+      "width": 60.0,
+      "height": 0.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-2",
+      "type": "arrow",
+      "x": 150.0,
+      "y": 130.0,
+      "width": 600.0,
+      "height": 40.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -40.0
+        ],
+        [
+          600.0,
+          -40.0
+        ],
+        [
+          600.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-3",
+      "type": "arrow",
+      "x": 150.0,
+      "y": 240.0,
+      "width": 900.0,
+      "height": 60.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          60.0
+        ],
+        [
+          900.0,
+          60.0
+        ],
+        [
+          900.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-4",
+      "type": "arrow",
+      "x": 750.0,
+      "y": 240.0,
+      "width": 0.0,
+      "height": 280.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          280.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-5",
+      "type": "arrow",
+      "x": 1050.0,
+      "y": 240.0,
+      "width": 180.0,
+      "height": 550.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          200.0
+        ],
+        [
+          -150.0,
+          200.0
+        ],
+        [
+          -150.0,
+          550.0
+        ],
+        [
+          -180.0,
+          550.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-6",
+      "type": "arrow",
+      "x": 270.0,
+      "y": 575.0,
+      "width": 60.0,
+      "height": 0.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-7",
+      "type": "arrow",
+      "x": 570.0,
+      "y": 550.0,
+      "width": 60.0,
+      "height": 0.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-8",
+      "type": "arrow",
+      "x": 570.0,
+      "y": 605.0,
+      "width": 60.0,
+      "height": 200.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          200.0
+        ],
+        [
+          60.0,
+          200.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-9",
+      "type": "arrow",
+      "x": 870.0,
+      "y": 825.0,
+      "width": 180.0,
+      "height": 295.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          180.0,
+          0.0
+        ],
+        [
+          180.0,
+          295.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-10",
+      "type": "arrow",
+      "x": 750.0,
+      "y": 860.0,
+      "width": 0.0,
+      "height": 60.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          60.0
+        ]
+      ],
+      "strokeColor": "#442679",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "edge-11",
+      "type": "line",
+      "x": 570.0,
+      "y": 1175.0,
+      "width": 60.0,
+      "height": 330.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          40.0,
+          0.0
+        ],
+        [
+          40.0,
+          -330.0
+        ],
+        [
+          60.0,
+          -330.0
+        ]
+      ],
+      "strokeColor": "#947CB8",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "endArrowhead": null
+    },
+    {
+      "id": "edge-12",
+      "type": "line",
+      "x": 870.0,
+      "y": 795.0,
+      "width": 20.0,
+      "height": 380.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          380.0
+        ],
+        [
+          0.0,
+          380.0
+        ]
+      ],
+      "strokeColor": "#947CB8",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "endArrowhead": null
+    },
+    {
+      "id": "edge-13",
+      "type": "line",
+      "x": 630.0,
+      "y": 775.0,
+      "width": 360.0,
+      "height": 400.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -330.0,
+          0.0
+        ],
+        [
+          -330.0,
+          400.0
+        ],
+        [
+          -360.0,
+          400.0
+        ]
+      ],
+      "strokeColor": "#947CB8",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "endArrowhead": null
+    },
+    {
+      "id": "edge-14",
+      "type": "line",
+      "x": 150.0,
+      "y": 630.0,
+      "width": 135.0,
+      "height": 755.0,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          80.0
+        ],
+        [
+          -135.0,
+          80.0
+        ],
+        [
+          -135.0,
+          755.0
+        ],
+        [
+          -120.0,
+          755.0
+        ]
+      ],
+      "strokeColor": "#947CB8",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "endArrowhead": null
+    },
+    {
+      "id": "note-0",
+      "type": "text",
+      "x": 30.0,
+      "y": 10.0,
+      "width": 593.1999999999999,
+      "height": 90.0,
+      "text": "How this blog fits together",
+      "fontSize": 36.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-1",
+      "type": "text",
+      "x": 30.0,
+      "y": 334.0,
+      "width": 259.6,
+      "height": 65.0,
+      "text": "Source and build",
+      "fontSize": 26.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-2",
+      "type": "text",
+      "x": 30.0,
+      "y": 450.0,
+      "width": 493.59999999999997,
+      "height": 65.0,
+      "text": "Readers and application outputs",
+      "fontSize": 26.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-3",
+      "type": "text",
+      "x": 330.0,
+      "y": 1054.0,
+      "width": 649.6,
+      "height": 65.0,
+      "text": "Data access",
+      "fontSize": 26.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-18",
+      "type": "text",
+      "x": 920.0,
+      "y": 456.0,
+      "width": 154.0,
+      "height": 60.0,
+      "text": "Deploy API",
+      "fontSize": 24.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-19",
+      "type": "text",
+      "x": 420.0,
+      "y": 821.0,
+      "width": 96.39999999999999,
+      "height": 60.0,
+      "text": "/api/*",
+      "fontSize": 24.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-20",
+      "type": "text",
+      "x": 915,
+      "y": 926.0,
+      "width": 125.19999999999999,
+      "height": 55,
+      "text": "SQL over",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-21",
+      "type": "text",
+      "x": 915,
+      "y": 956.0,
+      "width": 182.79999999999998,
+      "height": 55,
+      "text": "verified TLS",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-22",
+      "type": "text",
+      "x": 330.0,
+      "y": 1252.0,
+      "width": 810.0,
+      "height": 60.0,
+      "text": "Dashed: configuration, identity and external integrations.",
+      "fontSize": 24.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-23",
+      "type": "text",
+      "x": 330.0,
+      "y": 1296.0,
+      "width": 810.0,
+      "height": 60.0,
+      "text": "Settings + identity feed the API; the API calls PostgreSQL.",
+      "fontSize": 24.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    },
+    {
+      "id": "note-24",
+      "type": "text",
+      "x": 330.0,
+      "y": 1366.0,
+      "width": 810.0,
+      "height": 60.0,
+      "text": "Giscus loads in the browser, separately from the Node API.",
+      "fontSize": 24.0,
+      "fontFamily": 2,
+      "strokeColor": "#000000"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F0ECF8"
+  }
+}
