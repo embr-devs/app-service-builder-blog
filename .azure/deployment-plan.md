@@ -1,5 +1,31 @@
 # Builder deployment plan
 
+## November 17 PostgreSQL named connection
+
+Status: Deployed and verified.
+
+The user approved moving the API's PostgreSQL settings from manual variables to
+Builder's Connections feature, so the dependency appears in Builder's
+architecture view. The published Builder CLI has no `connections` command, so
+the user approved the documented ARM contract instead.
+
+- Baseline: active version `ver_20261117_7877326cecb2`.
+- Deleted manual variables `PGHOST`, `PGDATABASE`, and `PGUSER` with
+  `builder app version-config variables delete`. Builder rejects duplicate
+  connection-output names.
+- Saved connection `postgres` with an ETag-guarded ARM PATCH
+  (`2026-09-01-preview`) to `properties.versionConfiguration.connections`:
+  destination `asb-blog-pg-3e993fae`, `SystemAssigned` identity, host,
+  database `blog`, and user `blog_counter_mi`, mapped to the same variable
+  names.
+- Deployed current configuration: `ver_20261118_163786edd278`,
+  `dep_20261118_163786edd278`.
+- Verified public and origin `/api/health` (200), article view reads, and
+  feature-vote reads, with no runtime errors. API code, database roles/grants,
+  firewall, `PG_AUTH_MODE`, `SITE_URL`, and `BLOG_BASE_PATH` are unchanged.
+- No Key Vault exists or is used. Managed identity leaves no database secret to
+  store.
+
 ## November 3 public blog path cutover
 
 Status: Deployed and verified.

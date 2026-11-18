@@ -462,8 +462,11 @@ have bounded body sizes/timeouts/concurrency and a 120-request/minute limit per
 API replica, not a distributed per-visitor firewall. Errors show **Views
 unavailable**, never a fabricated zero, and don't block reading or comments.
 
-The API uses `PGHOST`, `PGDATABASE`, `PGUSER`, and `SITE_URL` from Builder
-variables. `PG_AUTH_MODE` explicitly selects `password` (the backward-compatible
+The API reads `PGHOST`, `PGDATABASE`, `PGUSER`, `PG_AUTH_MODE`, and `SITE_URL`
+from its runtime environment. On the deployed app, the three `PG*` connection
+settings come from the Builder named connection `postgres` (see
+[Passwordless database access](#passwordless-database-access)); `PG_AUTH_MODE`,
+`SITE_URL`, and `BLOG_BASE_PATH` remain manual Builder variables. `PG_AUTH_MODE` explicitly selects `password` (the backward-compatible
 default) or `managed-identity`. Password mode also requires `PGPASSWORD`.
 Managed-identity mode uses the app's **system-assigned identity**, not a
 developer login, client secret, or `AZURE_CLIENT_ID` selection. It never falls
@@ -489,6 +492,20 @@ and active runtime configuration. PostgreSQL password authentication and the
 existing password login remain available for other authorized access; the API
 does not use them.
 
+Since November 17, 2026, the database settings use Builder's **Connections**
+feature instead of manual variables. The named connection `postgres` targets the
+`asb-blog-pg-3e993fae` Flexible Server resource, selects the app's
+`SystemAssigned` identity, and maps host, database `blog`, and user
+`blog_counter_mi` to `PGHOST`, `PGDATABASE`, and `PGUSER`. Builder delivers
+these runtime-only, so the API code is unchanged, and the dependency appears in
+Builder's architecture view. The connection records configuration only: it does
+not create database roles, grant privileges, open the firewall, or test access.
+Manual variables with the same names are rejected, so don't re-add them. The
+installed Builder CLI has no `connections` command yet; edit the connection in
+the Builder Portal or through the documented ETag-guarded ARM
+`properties.versionConfiguration.connections` list, then deploy a new version.
+Reactivating a version from before the migration restores the manual variables.
+
 Enable the app identity and complete its deployment, enable Entra authentication
 on the existing PostgreSQL server, configure a human/group Entra administrator,
 and map the **app principal object ID** to a non-administrator PostgreSQL role.
@@ -513,8 +530,8 @@ package pins a supported SDK release and a narrow MSAL `uuid` override to avoid
 known dependency advisories; its SDK token-acquisition/refresh test covers that
 combination.
 
-During transition, an explicit rollback sets `PG_AUTH_MODE=password` and
-`PGUSER=blog_counter` with a valid `PGPASSWORD` through authorized Builder
+During transition, an explicit rollback sets `PG_AUTH_MODE=password`, changes the
+connection's user mapping to `blog_counter`, and supplies a valid `PGPASSWORD` through authorized Builder
 configuration, then deploys a new version. After password cleanup, changing the
 mode alone is not a rollback: a valid credential must deliberately be restored.
 Retained versions have frozen configuration and may still contain previous
@@ -522,8 +539,8 @@ secret settings; review a version before selecting it for rollback.
 
 App deletion/recreation produces a new system-assigned principal, so its
 database mapping must be recreated deliberately. Identity does not bypass the
-database firewall or provide private networking. Key Vault integration remains
-separate work.
+database firewall or provide private networking. The app does not use Key Vault:
+managed identity leaves no database secret to store.
 
 The PostgreSQL schema is `api/schema.sql`. Deployment setup uses a separate
 administrator; runtime role `blog_counter` can update counters and prune receipts
