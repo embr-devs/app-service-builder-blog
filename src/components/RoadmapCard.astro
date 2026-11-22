@@ -1,6 +1,6 @@
 ---
 import ArticleEngagement from "./ArticleEngagement.astro";
-import { availabilityKey, roadmapUrl, type RoadmapItem } from "../lib/roadmap";
+import { availabilityKey, roadmapUrl, estimatedEta, type RoadmapItem } from "../lib/roadmap";
 interface Props { item: RoadmapItem; hidden?: boolean }
 const { item, hidden = false } = Astro.props;
 ---
@@ -11,6 +11,7 @@ const { item, hidden = false } = Astro.props;
   </div>
   <h3><a href={roadmapUrl(item.id)}>{item.data.title}</a></h3>
   <p>{item.data.summary}</p>
+  {estimatedEta(item) && <p class="roadmap-date">Estimated ETA: {estimatedEta(item)} (calendar year; subject to change)</p>}
   {item.data.completedDate && item.data.workflow === "Done" && <p class="roadmap-date">Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time></p>}
   <ArticleEngagement slug={item.id} kind="roadmap" />
 </article>

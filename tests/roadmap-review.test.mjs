@@ -30,10 +30,10 @@ test("committed reviewed snapshot matches all 63 public records and rejects reta
   assert.deepEqual(value.items.find(item => item.stableId === "github-enterprise-cloud"),
     { stableId: "github-enterprise-cloud", workflow: "Backlog", availability: "NotYetAvailable" });
   assert.deepEqual(value.items.find(item => item.stableId === "service-connections"),
-    { stableId: "service-connections", workflow: "InProgress", availability: "PublicPreview" });
+    { stableId: "service-connections", workflow: "InProgress", availability: "PublicPreview", estimatedQuarter: "2026-Q4" });
   assert.equal(content.find(item => item.id === "service-connections").completedDate, undefined);
   assert.deepEqual(value.items.find(item => item.stableId === "guided-setup"),
-    { stableId: "guided-setup", workflow: "InProgress", availability: "PublicPreview" });
+    { stableId: "guided-setup", workflow: "InProgress", availability: "PublicPreview", estimatedQuarter: "2026-Q4" });
   assert.equal(content.find(item => item.id === "guided-setup").completedDate, undefined);
   assert.deepEqual(value.items.find(item => item.stableId === "runtime-logs"),
     { stableId: "runtime-logs", workflow: "Done", availability: "PublicPreview" });
@@ -49,16 +49,17 @@ test("committed reviewed snapshot matches all 63 public records and rejects reta
   assert.deepEqual(value.items.find(item => item.stableId === "managed-connector-integration"),
     { stableId: "managed-connector-integration", workflow: "Done", availability: "PublicPreview" });
   assert.deepEqual(value.items.find(item => item.stableId === "rayfin-integration"),
-    { stableId: "rayfin-integration", workflow: "InProgress", availability: "NotYetAvailable" });
+    { stableId: "rayfin-integration", workflow: "InProgress", availability: "NotYetAvailable", estimatedQuarter: "2026-Q4" });
   assert.equal(content.find(item => item.id === "managed-connector-integration").completedDate, undefined);
   assert.deepEqual(value.items.find(item => item.stableId === "azure-resources"),
-    { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable" });
+    { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable", estimatedQuarter: "2026-Q4" });
   assert.deepEqual(value.items.find(item => item.stableId === "scale-to-zero"),
     { stableId: "scale-to-zero", workflow: "Done", availability: "PublicPreview" });
   assert.ok(value.items.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.stableId)));
   for (const stableId of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
     assert.deepEqual(value.items.find(item => item.stableId === stableId),
-      { stableId, workflow: stableId === "builder-docs-mcp" ? "InProgress" : "Backlog", availability: "NotYetAvailable" });
+      { stableId, workflow: stableId === "builder-docs-mcp" ? "InProgress" : "Backlog", availability: "NotYetAvailable",
+        ...(stableId === "stack-management" ? { estimatedQuarter: "2027-Q1" } : {}) });
   }
   const outdated = structuredClone(value);
   outdated.items = outdated.items.filter(item => !["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"].includes(item.stableId));
@@ -72,7 +73,8 @@ test("committed reviewed snapshot matches all 63 public records and rejects reta
   assert.throws(() => validateExport(unexpected, content), /unknown or nonpublic/);
   for (const stableId of ["create-and-connect-external-services", "custom-error-pages", "builder-ui-accessibility-remediation"]) {
     assert.deepEqual(value.items.find(item => item.stableId === stableId),
-      { stableId, workflow: "Backlog", availability: "NotYetAvailable" });
+      { stableId, workflow: "Backlog", availability: "NotYetAvailable",
+        ...(stableId === "builder-ui-accessibility-remediation" ? { estimatedQuarter: "2026-Q4" } : {}) });
   }
   assert.deepEqual(value.items.find(item => item.stableId === "custom-stopped-app-pages"),
     { stableId: "custom-stopped-app-pages", workflow: "Done", availability: "PublicPreview" });
@@ -93,7 +95,7 @@ test("strict export allows only sanitized fields and complete known public membe
     value => { value.items[0].targetQuarter = "not-allowed"; },
     value => { value.items[0].engineeringNotes = "not-allowed"; },
     value => { value.schemaVersion = "1"; },
-    value => { value.schemaVersion = 2; },
+    value => { value.schemaVersion = 3; },
     value => { value.items = {}; },
     value => { value.items[0] = null; },
     value => { delete value.items[0].availability; },
@@ -134,6 +136,30 @@ test("future availability stages are explicit enums, not implicitly assigned", (
     value.items[0].workflow = workflow;
     validateExport(value, roadmap);
   }
+});
+
+test("version 2 validates reviewed calendar estimates, detects timing drift and clears TBD without changing availability", () => {
+  const value = snapshot();
+  value.schemaVersion = 2;
+  value.items[0].workflow = "InProgress";
+  value.items[0].estimatedQuarter = "2027-Q1";
+  const result = applyReview(value, roadmap, "2026-11-22");
+  assert.equal(result[0].estimatedQuarter, "2027-Q1");
+  assert.equal(result[0].workflow, "In progress");
+  assert.equal(result[0].availability, "Private preview");
+  assert.equal(result[0].completedDate, undefined);
+  assert.deepEqual(getDrift(value, result), []);
+  assert.throws(() => validateExport(snapshot(), result), /version 2/);
+  delete value.items[0].estimatedQuarter;
+  assert.equal(getDrift(value, result).length, 1);
+  assert.equal(applyReview(value, result, "2026-11-22")[0].estimatedQuarter, undefined);
+  for (const quarter of ["TBD", "Q1", "FY2027-Q1", "2027-Q0", "2027-Q5", null, 2027]) {
+    value.items[0].estimatedQuarter = quarter;
+    assert.throws(() => validateExport(value, roadmap), /calendar-year/);
+  }
+  value.items[0].estimatedQuarter = "2027-Q1";
+  value.items[0].owner = "private";
+  assert.throws(() => validateExport(value, roadmap), /exactly/);
 });
 
 test("drift compares translated states by stable ID, regardless of export order", () => {

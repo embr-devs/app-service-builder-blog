@@ -21,8 +21,11 @@ function exactFields(value, fields, label) {
 
 export function validateExport(value, roadmap) {
   exactFields(value, ["schemaVersion", "items"], "Reviewed export");
-  if (value.schemaVersion !== 1 || !Array.isArray(value.items)) {
-    throw new Error("Reviewed export requires schemaVersion 1 and an items array.");
+  if (![1, 2].includes(value.schemaVersion) || !Array.isArray(value.items)) {
+    throw new Error("Reviewed export requires schemaVersion 1 or 2 and an items array.");
+  }
+  if (value.schemaVersion === 1 && roadmap.some(item => item.estimatedQuarter)) {
+    throw new Error("Existing estimated quarters require a version 2 reviewed export.");
   }
   const known = new Set();
   for (const item of roadmap) {
@@ -32,7 +35,13 @@ export function validateExport(value, roadmap) {
   const publicIds = new Set(roadmap.filter(item => !item.draft).map(item => item.id));
   const seen = new Set();
   for (const item of value.items) {
-    exactFields(item, ["stableId", "workflow", "availability"], "Export item");
+    const fields = ["stableId", "workflow", "availability"];
+    if (value.schemaVersion === 2 && item && Object.hasOwn(item, "estimatedQuarter")) fields.push("estimatedQuarter");
+    exactFields(item, fields, "Export item");
+    if (Object.hasOwn(item, "estimatedQuarter") && (typeof item.estimatedQuarter !== "string"
+      || !/^20\d{2}-Q[1-4]$/.test(item.estimatedQuarter))) {
+      throw new Error("estimatedQuarter must be a calendar-year YYYY-Q1 through YYYY-Q4 estimate; omit TBD.");
+    }
     if (typeof item.stableId !== "string" || !publicIds.has(item.stableId)) {
       throw new Error("Export contains an unknown or nonpublic stableId; membership changes require separate review.");
     }
@@ -58,10 +67,12 @@ export function getDrift(value, roadmap) {
     const reviewed = exported.get(item.id);
     const workflow = workflowLabels[reviewed.workflow];
     const availability = availabilityLabels[reviewed.availability];
-    return item.workflow === workflow && item.availability === availability ? [] : [{
+    const timing = value.schemaVersion === 2 ? { estimatedQuarter: reviewed.estimatedQuarter } : {};
+    return item.workflow === workflow && item.availability === availability
+      && (value.schemaVersion === 1 || item.estimatedQuarter === reviewed.estimatedQuarter) ? [] : [{
       id: item.id,
-      before: { workflow: item.workflow, availability: item.availability },
-      after: { workflow, availability },
+      before: { workflow: item.workflow, availability: item.availability, ...(value.schemaVersion === 2 ? { estimatedQuarter: item.estimatedQuarter } : {}) },
+      after: { workflow, availability, ...timing },
     }];
   });
 }
@@ -86,14 +97,14 @@ export function applyReview(value, roadmap, reviewDate) {
     return {
       ...item,
       ...change.after,
-      rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow} / ${change.after.availability}. This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
+      rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow} / ${change.after.availability}.${value.schemaVersion === 2 ? " Estimated ETA is a calendar-year planning estimate subject to change, not a release commitment; an unset estimate does not promise timing." : ""} This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
     };
   });
 }
 
 const formatRoadmap = items => `[\n${items.map(item => `  ${JSON.stringify(item)}`).join(",\n")}\n]\n`;
-const formatExport = value => `{\n  "schemaVersion": 1,\n  "items": [\n${value.items.map(item =>
-  `    ${JSON.stringify({ stableId: item.stableId, workflow: item.workflow, availability: item.availability })}`).join(",\n")}\n  ]\n}\n`;
+const formatExport = value => `{\n  "schemaVersion": ${value.schemaVersion},\n  "items": [\n${value.items.map(item =>
+  `    ${JSON.stringify(item)}`).join(",\n")}\n  ]\n}\n`;
 
 export async function runReview(args, directory = root) {
   const [mode, input, ...options] = args;
@@ -112,9 +123,12 @@ export async function runReview(args, directory = root) {
   const drift = getDrift(value, roadmap);
   for (const change of drift) {
     console.log(`${change.id}: ${change.before.workflow} / ${change.before.availability} -> ${change.after.workflow} / ${change.after.availability}`);
+    if (value.schemaVersion === 2 && change.before.estimatedQuarter !== change.after.estimatedQuarter) {
+      console.log(`  Estimated ETA: ${change.before.estimatedQuarter ?? "unset"} -> ${change.after.estimatedQuarter ?? "unset"} (calendar year; subject to change)`);
+    }
   }
   if (mode === "check" && drift.length) {
-    throw new Error(`${drift.length} roadmap status/availability mismatch(es); review before importing.`);
+    throw new Error(`${drift.length} roadmap status/availability/estimate mismatch(es); review before importing.`);
   }
   if (mode === "import") {
     const reviewed = applyReview(value, roadmap, options[1]);

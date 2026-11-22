@@ -7,6 +7,9 @@ export const availabilities = ["Not yet available", "Private preview", "Public p
 export const availabilityKey = (value: string) => value.toLowerCase().replaceAll(" ", "-");
 export const roadmapUrl = (id: string) => sitePath(`/roadmap.html?item=${id}#feature-${id}`);
 export const roadmapDiscussionKey = (id: string) => `/roadmap/${id}.html`;
+export const estimatedEta = (item: RoadmapItem) => item.data.workflow !== "Done" && item.data.estimatedQuarter
+  ? `${item.data.estimatedQuarter.slice(5)} ${item.data.estimatedQuarter.slice(0, 4)}`
+  : undefined;
 export async function getRoadmap() {
   const items = await getCollection("roadmap");
   const numbers = new Set<number>();

@@ -123,7 +123,8 @@ test("all 66 retained records preserve permanent IDs while only approved items a
     } else {
       assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
     }
-    const { publicLink, ...copy } = item;
+    const { publicLink, estimatedQuarter, ...copy } = item;
+    if (estimatedQuarter) assert.match(estimatedQuarter, /^20\d{2}-Q[1-4]$/);
     if (publicLink) assert.ok(publicGuides.has(publicLink), `Unreviewed public guide: ${publicLink}`);
     assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
@@ -170,7 +171,7 @@ test("new customer scopes are distinct, bounded, and do not publish internal-onl
     assert.equal(item.completedDate, undefined);
     assert.equal(item.publicLink, undefined);
     assert.match(item.rationale, /confirmed[\s\S]*November 10, 2026/);
-    assert.doesNotMatch(JSON.stringify(item), /Ignite|Marketplace|Build GA|\bQ[1-4]\b|Commitment|\/issues\/|\b20\d\d-\d\d-\d\d\b/);
+    assert.doesNotMatch(JSON.stringify({ title: item.title, summary: item.summary, description: item.description }), /Ignite|Marketplace|Build GA|\bQ[1-4]\b|Commitment|\/issues\/|\b20\d\d-\d\d-\d\d\b/);
   }
   assert.match(items.find(item => item.id === "next-production-region-batch").description, /next regions[\s\S]*remain to be confirmed[\s\S]*No region list, launch date, or production-workload support is promised/);
   assert.match(items.find(item => item.id === "public-preview-portal-ux").description, /existing portal remains a separate available private-preview capability[\s\S]*does not open public-preview access/);
@@ -206,7 +207,7 @@ test("resilience and stack scopes remain bounded and the docs MCP pilot is unava
     assert.equal(item.completedDate, undefined);
     assert.equal(item.publicLink, undefined);
     assert.match(item.rationale, /confirmed[\s\S]*November 11, 2026/);
-    assert.doesNotMatch(JSON.stringify(item), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Ignite|Marketplace|\b[a-f0-9]{40}\b/);
+    assert.doesNotMatch(JSON.stringify(item, (key, value) => key === "estimatedQuarter" ? undefined : value), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Ignite|Marketplace|\b[a-f0-9]{40}\b/);
   }
   const stack = items.find(item => item.id === "stack-management");
   assert.match(stack.description, /supported operations, and lifecycle behavior remain to be defined and qualified/);
@@ -234,7 +235,7 @@ test("current-state additions are bounded, undated and unavailable without expos
     assert.equal(item.completedDate, undefined);
     assert.equal(item.publicLink, undefined);
     assert.match(item.rationale, id === "custom-stopped-app-pages" ? /reviewed on November 17, 2026/ : /reviewed on November 16, 2026/);
-    assert.doesNotMatch(JSON.stringify(item), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Blocked|\b[a-f0-9]{40}\b/);
+    assert.doesNotMatch(JSON.stringify(item, (key, value) => key === "estimatedQuarter" ? undefined : value), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Blocked|\b[a-f0-9]{40}\b/);
   }
   const byId = new Map(items.map(item => [item.id, item]));
   assert.match(byId.get("create-and-connect-external-services").description, /separate from connection settings[\s\S]*and from Azure managed-connector integration/);
@@ -812,6 +813,21 @@ test("completion sorting depends on completion dates and stable IDs, not edits o
   const result = exports.completedItems([undated, make("z", "2026-10-08"), make("b", "2026-10-09"), make("a", "2026-10-09"), make("moved", "2026-10-10", "In progress")]);
   assert.deepEqual(Array.from(result, item => item.id), ["a", "b", "z", "undated"]);
   assert.match(await read("src/components/RoadmapHistoryRow.astro"), /item\.data\.completedDate \?[\s\S]*Completion date not recorded/);
+});
+
+test("estimated ETAs use calendar quarters independently of availability and are hidden for completed work", async () => {
+  const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+  const exports = {};
+  runInNewContext(source, { exports, require: () => ({}) });
+  const item = { data: { workflow: "In progress", availability: "Public preview", estimatedQuarter: "2027-Q2" } };
+  assert.equal(exports.estimatedEta(item), "Q2 2027");
+  assert.equal(exports.estimatedEta({ data: { ...item.data, workflow: "Done" } }), undefined);
+  assert.equal(exports.estimatedEta({ data: { workflow: "Backlog" } }), undefined);
+  for (const path of ["src/components/RoadmapCard.astro", "src/components/RoadmapDetails.astro"]) {
+    const template = await read(path);
+    assert.match(template, /Estimated ETA:/);
+    assert.match(template, /calendar year; subject to change/);
+  }
 });
 
 test("related roadmap scopes require existing public targets without changing discussion identity", async () => {

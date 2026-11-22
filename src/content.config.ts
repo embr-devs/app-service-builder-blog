@@ -50,6 +50,7 @@ const roadmap = defineCollection({
       !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date, "Invalid completion date.").optional(),
     publicLink: z.url({ protocol: /^https$/ }).optional(),
     relatedItem: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
+    estimatedQuarter: z.string().regex(/^20\d{2}-Q[1-4]$/).optional(),
   }),
 });
 

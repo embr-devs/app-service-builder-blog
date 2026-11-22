@@ -134,7 +134,7 @@ const history = await readFile(resolve(root, "roadmap/completed.html"), "utf8");
 const done = roadmap.filter(item => item.workflow === "Done");
 for (const [html, items] of [[board, roadmap], [history, done]]) {
   assert.equal([...html.matchAll(/\bdata-roadmap-card(?:\s|>)/g)].length, items.length, "Generated roadmap item count changed.");
-  assert.doesNotMatch(html, /msft\.ghe\.com|coreai-microsoft|coreai\/embr|dev\.azure\.com|teams\.microsoft|loop\.cloud|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i,
+  assert.doesNotMatch(html.replace(/\bQ[1-4] 20\d{2}\b/g, "reviewed calendar estimate"), /msft\.ghe\.com|coreai-microsoft|coreai\/embr|dev\.azure\.com|teams\.microsoft|loop\.cloud|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i,
     "Public roadmap output must not contain private deployment evidence, billing targets, or prices.");
   for (const item of items) {
     assert.ok(html.includes(`data-id="${item.id}"`), `Missing roadmap card: ${item.id}`);
@@ -153,6 +153,17 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
   }
 }
 assert.ok(roadmap.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.id)), "Internal-only work entered public membership.");
+for (const item of roadmap) {
+  const card = board.match(new RegExp(`<article\\b[^>]*data-id="${item.id}"[^>]*>[\\s\\S]*?</article>`))?.[0];
+  assert.ok(card, `Missing ETA verification card: ${item.id}`);
+  if (item.estimatedQuarter && item.workflow !== "Done") {
+    const label = `${item.estimatedQuarter.slice(5)} ${item.estimatedQuarter.slice(0, 4)}`;
+    assert.ok(card.includes(`Estimated ETA: ${label}`) && card.includes("calendar year; subject to change"),
+      `Missing reviewed estimated ETA: ${item.id}`);
+  } else {
+    assert.ok(!card.includes("Estimated ETA:"), `Unset or completed ETA must be hidden: ${item.id}`);
+  }
+}
 for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing approved public scope: ${id}`);

@@ -737,7 +737,7 @@ placeholders are not verified access information or delivery commitments.
 
 The public blog keeps its own customer-facing titles, summaries, descriptions,
 public guide links, permanent IDs/numbers, provisional flags, votes, and discussion
-keys. Only workflow and availability are aligned from a manually reviewed,
+keys. Workflow, availability, and optional estimated calendar quarters are aligned from a manually reviewed,
 sanitized JSON export. There is no private repository connection in the site
 runtime, build, or public CI, and no automatic publication.
 
@@ -757,13 +757,20 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 62). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 63). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
 that stage. Unknown fields at either level, invalid enums, duplicate IDs, missing
 IDs, unknown IDs, and draft-only IDs fail closed. Internal-only items, issue links,
-engineering notes, owners, and target quarters must never enter the export.
+engineering notes, and owners must never enter the export. Version 2 additionally
+allows only optional `estimatedQuarter`, such as `"2027-Q1"`, on each item.
+These are calendar-year estimates from reviewed canonical Target quarter values,
+not fiscal quarters, availability stages, or delivery commitments. Omit TBD.
+An omitted estimate in version 2 clears an earlier estimate; legacy version 1
+is rejected when local estimates exist, so stale transfers cannot erase them.
+Cards and details label noncompleted estimates as **Estimated ETA**, subject to
+change. Done cards hide estimates and retain their actual completion history.
 Additions/removals require a separate editorial and membership review, not an
 import. This is a status-alignment tool, not a way to copy internal roadmap prose.
 
@@ -780,7 +787,7 @@ npm run roadmap:import -- /path/to/reviewed-export.json --review-date YYYY-MM-DD
 npm run roadmap:check
 ```
 
-Import updates only workflow/availability plus public-safe review provenance for
+Import updates only workflow/availability, version 2 estimates, and public-safe review provenance for
 changed items, then saves the sanitized snapshot to
 `docs/roadmap-reviewed-export.json`. Inspect both diffs and separately review
 whether existing customer wording still describes the bounded capability
