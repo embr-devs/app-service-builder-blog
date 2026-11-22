@@ -416,7 +416,8 @@ test("creation access and GitHub source recovery do not claim new universal sign
   assert.match(source.description, /restore your saved GitHub connection after a reload[\s\S]*Change account/);
   assert.match(source.description, /full inventory[\s\S]*refreshing installation access preserves the selected repository and branch/);
   assert.match(source.description, /Changing the creation region preserves GitHub source and template selections/);
-  assert.match(source.description, /does not enable automatic deployment on every push; use explicit deployment/);
+  assert.match(source.description, /Pushes to the connected branch deploy automatically by default; you can turn automatic deployments off in Deployment Settings/);
+  assert.doesNotMatch(source.description, /does not enable automatic deployment|use explicit deployment in this preview/);
 });
 
 test("ARM template support keeps type and what-if limits separate from builds and runtime activation", () => {
