@@ -28,9 +28,10 @@ const permanentIds = [
   "stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp",
   "create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages",
   "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses",
-  "rayfin-integration",
+  "rayfin-integration", "github-enterprise-cloud",
 ];
 const publicGuides = new Set([
+  "https://github.com/microsoft/azure-app-service-builder/issues/29",
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
   "https://builder.appservice.azure.com/docs/guides/managed-identity/",
   "https://builder.appservice.azure.com/docs/guides/authentication/",
@@ -47,12 +48,12 @@ const publicGuides = new Set([
   "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 65 retained records preserve permanent IDs while only approved items are public", () => {
-  assert.equal(items.length, 65);
-  assert.equal(new Set(items.map(item => item.id)).size, 65);
-  assert.equal(new Set(items.map(item => item.number)).size, 65);
+test("all 66 retained records preserve permanent IDs while only approved items are public", () => {
+  assert.equal(items.length, 66);
+  assert.equal(new Set(items.map(item => item.id)).size, 66);
+  assert.equal(new Set(items.map(item => item.number)).size, 66);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 65 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 66 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -128,11 +129,23 @@ test("all 65 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 62);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [22, 17, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [37, 0, 25, 0]);
+  assert.equal(published.length, 63);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 17, 23]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 0, 25, 0]);
 });
 
+test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
+  const item = items.find(item => item.id === "github-enterprise-cloud");
+  assert.equal(item.number, 66);
+  assert.equal(item.workflow, "Backlog");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.publicLink, "https://github.com/microsoft/azure-app-service-builder/issues/29");
+  assert.match(item.description, /GitHub Enterprise Cloud[\s\S]*\*\.ghe\.com/);
+  assert.match(item.description, /Existing github\.com repository support does not establish support/);
+  assert.match(item.description, /does not promise GitHub Enterprise Server support/);
+  assert.doesNotMatch(JSON.stringify(item), /msft\.ghe\.com|2685|\bQ[1-4]\b|\b20\d\d-\d\d-\d\d\b/);
+});
 test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
   const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
   const exports = {};
@@ -575,9 +588,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 62 public items are nonprovisional/);
-  assert.match(readme, /twenty-three Done, seventeen In progress, and twenty-two Backlog/);
-  assert.match(readme, /Twenty-five are in Public preview; thirty-seven remain Not yet/);
+  assert.match(readme, /All 63 public items are nonprovisional/);
+  assert.match(readme, /twenty-three Done, seventeen In progress, and twenty-three Backlog/);
+  assert.match(readme, /Twenty-five are in Public preview; thirty-eight remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);
@@ -770,7 +783,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 24);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 25);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

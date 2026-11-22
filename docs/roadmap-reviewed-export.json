@@ -31,6 +31,7 @@
     {"stableId":"full-stack-deployment","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"github-actions","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"github-copilot","workflow":"Done","availability":"PublicPreview"},
+    {"stableId":"github-enterprise-cloud","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"github-repositories","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"github-sign-in","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"guided-setup","workflow":"InProgress","availability":"PublicPreview"},
