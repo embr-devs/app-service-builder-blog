@@ -769,8 +769,9 @@ These are calendar-year estimates from reviewed canonical Target quarter values,
 not fiscal quarters, availability stages, or delivery commitments. Omit TBD.
 An omitted estimate in version 2 clears an earlier estimate; legacy version 1
 is rejected when local estimates exist, so stale transfers cannot erase them.
-Cards and details label noncompleted estimates as **Estimated ETA**, subject to
-change. Done cards hide estimates and retain their actual completion history.
+Cards and details label noncompleted estimates as **ETA**. A page-level disclosure
+explains that calendar-quarter ETAs are subject to change and are not commitments;
+availability is separate. Done cards hide estimates and retain their actual completion history.
 Additions/removals require a separate editorial and membership review, not an
 import. This is a status-alignment tool, not a way to copy internal roadmap prose.
 

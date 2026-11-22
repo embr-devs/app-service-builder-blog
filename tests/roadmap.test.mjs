@@ -825,9 +825,10 @@ test("estimated ETAs use calendar quarters independently of availability and are
   assert.equal(exports.estimatedEta({ data: { workflow: "Backlog" } }), undefined);
   for (const path of ["src/components/RoadmapCard.astro", "src/components/RoadmapDetails.astro"]) {
     const template = await read(path);
-    assert.match(template, /Estimated ETA:/);
-    assert.match(template, /calendar year; subject to change/);
+    assert.match(template, /ETA:/);
+    assert.doesNotMatch(template, /Estimated ETA|subject to change/);
   }
+  assert.match(await read("src/pages/roadmap.astro"), /ETAs use calendar-year quarters, are subject to change, and are not commitments/);
 });
 
 test("related roadmap scopes require existing public targets without changing discussion identity", async () => {

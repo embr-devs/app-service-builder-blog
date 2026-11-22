@@ -9,7 +9,7 @@ const { item, panel = false, showComments = true } = Astro.props;
   <h2 id={panel ? "roadmap-panel-heading" : undefined}>{item.data.title}</h2>
   <p class="article-deck">{item.data.summary}</p>
   <div class="roadmap-detail-state"><span>Work status: <strong>{item.data.workflow}</strong></span><span class="availability-label" data-release={availabilityKey(item.data.availability)}>{item.data.availability}{item.data.provisional && " (provisional)"}</span></div>
-  {estimatedEta(item) && <p>Estimated ETA: <strong>{estimatedEta(item)}</strong> (calendar year; subject to change). This is a planning estimate, not a release commitment or availability promise.</p>}
+  {estimatedEta(item) && <p>ETA: <strong>{estimatedEta(item)}</strong></p>}
 </header>
 <article class="roadmap-detail-body">
   {item.data.provisional && <aside class="roadmap-review"><strong>Provisional planning item.</strong> Status and availability await confirmation. “Not yet available” is a conservative placeholder, not verified access information. This is not a delivery or release commitment.</aside>}

@@ -158,11 +158,13 @@ for (const item of roadmap) {
   assert.ok(card, `Missing ETA verification card: ${item.id}`);
   if (item.estimatedQuarter && item.workflow !== "Done") {
     const label = `${item.estimatedQuarter.slice(5)} ${item.estimatedQuarter.slice(0, 4)}`;
-    assert.ok(card.includes(`Estimated ETA: ${label}`) && card.includes("calendar year; subject to change"),
+    assert.ok(card.includes(`ETA: ${label}`),
       `Missing reviewed estimated ETA: ${item.id}`);
   } else {
-    assert.ok(!card.includes("Estimated ETA:"), `Unset or completed ETA must be hidden: ${item.id}`);
+    assert.ok(!card.includes("ETA:"), `Unset or completed ETA must be hidden: ${item.id}`);
   }
+  assert.ok(!board.includes("Estimated ETA"), "ETA must not have a redundant Estimated prefix.");
+  assert.match(board, /ETAs use calendar-year quarters, are subject to change, and are not commitments/);
 }
 for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
   const item = roadmap.find(item => item.id === id);

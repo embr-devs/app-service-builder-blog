@@ -97,7 +97,7 @@ export function applyReview(value, roadmap, reviewDate) {
     return {
       ...item,
       ...change.after,
-      rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow} / ${change.after.availability}.${value.schemaVersion === 2 ? " Estimated ETA is a calendar-year planning estimate subject to change, not a release commitment; an unset estimate does not promise timing." : ""} This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
+      rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow} / ${change.after.availability}.${value.schemaVersion === 2 ? " ETA is a calendar-year planning estimate subject to change, not a release commitment; an unset estimate does not promise timing." : ""} This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
     };
   });
 }
@@ -124,7 +124,7 @@ export async function runReview(args, directory = root) {
   for (const change of drift) {
     console.log(`${change.id}: ${change.before.workflow} / ${change.before.availability} -> ${change.after.workflow} / ${change.after.availability}`);
     if (value.schemaVersion === 2 && change.before.estimatedQuarter !== change.after.estimatedQuarter) {
-      console.log(`  Estimated ETA: ${change.before.estimatedQuarter ?? "unset"} -> ${change.after.estimatedQuarter ?? "unset"} (calendar year; subject to change)`);
+      console.log(`  ETA: ${change.before.estimatedQuarter ?? "unset"} -> ${change.after.estimatedQuarter ?? "unset"} (calendar year; subject to change)`);
     }
   }
   if (mode === "check" && drift.length) {
