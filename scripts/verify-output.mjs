@@ -225,7 +225,7 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
   assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
-  assert.ok(card.includes(`data-availability="${["guided-setup", "service-connections"].includes(id) ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
+  assert.ok(card.includes(`data-availability="${id === "pull-request-previews" ? "Private preview" : ["guided-setup", "service-connections"].includes(id) ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
@@ -260,7 +260,8 @@ assert.match(board, /Coming soon does not establish available migration tooling 
 assert.match(board, /Hosted functions are not available today/);
 assert.match(board, /does not promise exact Static Web Apps parity, automatic migration of Static Web Apps functions, support for background triggers, or a shipped Azure Functions integration/);
 assert.match(board, /creating, updating, and cleaning up previews with the pull-request lifecycle, with an intended stable URL for each preview/);
-assert.match(board, /Ephemeral previews are not available today/);
+assert.match(board, /Ephemeral previews are in Private preview/);
+assert.doesNotMatch(board, /Ephemeral previews are not available today/);
 assert.match(board, /Persistent-environment grouping is not available today/);
 assert.match(board, /does not promise deployment slots, platform-managed traffic splitting, automatic promotion, A\/B routing, or shared state between apps/);
 for (const id of ["pull-request-previews", "persistent-environment-grouping"]) {

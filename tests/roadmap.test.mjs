@@ -91,7 +91,8 @@ test("all 66 retained records preserve permanent IDs while only approved items a
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, undefined);
     } else if (["github-actions", "guided-setup", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
-      assert.equal(item.availability, ["guided-setup", "service-connections"].includes(item.id) ? "Public preview" : "Not yet available");
+      assert.equal(item.availability, item.id === "pull-request-previews" ? "Private preview"
+        : ["guided-setup", "service-connections"].includes(item.id) ? "Public preview" : "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
@@ -132,7 +133,7 @@ test("all 66 retained records preserve permanent IDs while only approved items a
   const published = items.filter(item => !item.draft);
   assert.equal(published.length, 63);
   assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 17, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 0, 25, 0]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [37, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -592,7 +593,7 @@ test("roadmap documentation reflects separately tracked capabilities and the upd
   const readme = await read("README.md");
   assert.match(readme, /All 63 public items are nonprovisional/);
   assert.match(readme, /twenty-three Done, seventeen In progress, and twenty-three Backlog/);
-  assert.match(readme, /Twenty-five are in Public preview; thirty-eight remain Not yet/);
+  assert.match(readme, /Twenty-five are in Public preview; one is in Private preview; thirty-seven remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);
@@ -639,13 +640,17 @@ test("ephemeral PR previews reuse the existing in-progress record with lifecycle
   assert.equal(item.number, 25);
   assert.equal(item.title, "Ephemeral pull-request preview environments");
   assert.equal(item.workflow, "In progress");
-  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.availability, "Private preview");
+  assert.equal(item.estimatedQuarter, "2026-Q4");
   assert.equal(item.completedDate, undefined);
   assert.match(item.description, /temporary preview subresources[\s\S]*pull requests targeting an existing Builder app's tracked branch[\s\S]*without replacing the main app deployment/);
   assert.match(item.description, /creating, updating, and cleaning up previews with the pull-request lifecycle, with an intended stable URL for each preview/);
   assert.match(item.description, /broader creation, access, configuration, and cleanup contract remains under definition and qualification/);
   assert.match(item.description, /does not include arbitrary branch environments or persistent staging\/production grouping/);
-  assert.match(item.description, /Ephemeral previews are not available today/);
+  assert.match(item.description, /Ephemeral previews are in Private preview/);
+  assert.doesNotMatch(item.description, /Ephemeral previews are not available today/);
+  assert.match(item.rationale, /November 25, 2026: PM-approved availability classification is Private preview/);
+  assert.match(item.rationale, /does not establish new qualification, scope, a release date, or implementation evidence/);
   assert.match(item.rationale, /October 12, 2026/);
   assert.match(item.rationale, /priority ahead of persistent-environment grouping clarified on November 2, 2026/);
   assert.match(item.rationale, /No preview release date is committed/);

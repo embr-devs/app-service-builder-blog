@@ -707,7 +707,7 @@ nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not plann
 its retained record is historical, not a current completion or availability claim.
 All 63 public items are nonprovisional:
 twenty-three Done, seventeen In progress, and twenty-three Backlog.
-Twenty-five are in Public preview; thirty-eight remain Not yet
+Twenty-five are in Public preview; one is in Private preview; thirty-seven remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for

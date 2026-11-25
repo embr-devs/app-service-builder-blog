@@ -48,7 +48,7 @@
     {"stableId":"portal-templates","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"postgres-db-primitive","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"private-endpoint-support","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
-    {"stableId":"pull-request-previews","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
+    {"stableId":"pull-request-previews","workflow":"InProgress","availability":"PrivatePreview","estimatedQuarter":"2026-Q4"},
     {"stableId":"rayfin-integration","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"rollback-recovery","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"runtime-log-export","workflow":"Done","availability":"PublicPreview"},

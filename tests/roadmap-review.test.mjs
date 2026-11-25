@@ -26,7 +26,9 @@ test("committed reviewed snapshot matches all 63 public records and rejects reta
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
     value.items.filter(item => item.workflow === workflow).length), [23, 17, 23]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
-    value.items.filter(item => item.availability === availability).length), [0, 38, 25, 0]);
+    value.items.filter(item => item.availability === availability).length), [1, 37, 25, 0]);
+  assert.deepEqual(value.items.find(item => item.stableId === "pull-request-previews"),
+    { stableId: "pull-request-previews", workflow: "InProgress", availability: "PrivatePreview", estimatedQuarter: "2026-Q4" });
   assert.deepEqual(value.items.find(item => item.stableId === "github-enterprise-cloud"),
     { stableId: "github-enterprise-cloud", workflow: "Backlog", availability: "NotYetAvailable" });
   assert.deepEqual(value.items.find(item => item.stableId === "service-connections"),
