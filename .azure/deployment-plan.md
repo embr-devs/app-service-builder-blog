@@ -1,5 +1,51 @@
 # Builder deployment plan
 
+## November 28 podcast publication
+
+Status: Validated.
+
+The author approved the podcast draft, requested the original YouTube thumbnail,
+and explicitly requested publication, PR merge, and live deployment. Publish
+`get-started-with-builder-podcast` with its reviewed November 28 date; preserve
+the featured announcement. Recipe: the existing Git-connected native Builder
+deployment, not new infrastructure or an AZD/Bicep/Terraform deployment.
+
+Target remains the existing `app-service-builder-blog` in West US 2,
+subscription `3e993fae-f7aa-4df2-8712-5fd25b5ea26c`, resource group
+`rg-azure-app-service-builder-blog`, exposed at
+`https://builder.appservice.azure.com/blog/`. Merge the validated publication
+through its PR and use the existing auto-deployment integration. Do not change
+identity, database connections, RBAC, networking, or resource locks.
+
+### Section 7: Validation proof
+
+Checks completed November 29, 2026, approximately 03:44–03:46 UTC:
+
+- `npm run check`: 100 files, zero errors, warnings, or hints.
+- `npm test`: all 138 tests passed, including actual root/prefixed JPEG hero
+  and social-image builds and the Markdown iframe/fallback pipeline.
+- `SITE_URL=https://builder.appservice.azure.com BLOG_BASE_PATH=/blog/ npm run build`:
+  22 pages, including the approved podcast route; five social PNG derivatives.
+- `BLOG_BASE_PATH=/blog/ npm run verify:output`: 22 HTML pages, 1061 local
+  references, all remaining drafts excluded.
+- `builder manifest validate --json`: static and API plans have no diagnostics;
+  `builder.yaml` is unchanged.
+- Scoped `builder app show`: existing app is provisioned and running, with
+  system-assigned identity and active version `ver_20261129_5408ccc7ed92`.
+- Installed Edge rendered the article and played the embed from six seconds
+  with captions; desktop/mobile light/dark sizing and external fallback checks
+  passed. Intermittent blank headless-player captures are not playback evidence.
+- No infrastructure or role-assignment code changes; static role verification
+  requires no new grants. No provisioning, subscription-default change, database
+  migration, or Azure configuration mutation is needed.
+
+### Execution and acceptance
+
+Wait for Blog validation on the final PR head, merge, and observe the existing
+Builder deployment. Verify the public article, emitted thumbnail and social PNG,
+homepage/archive/search inclusion, playback/fallback, and existing API health.
+Do not claim publication until the public route serves the new article.
+
 ## November 17 PostgreSQL named connection
 
 Status: Deployed and verified.
