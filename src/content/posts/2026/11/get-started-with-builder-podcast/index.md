@@ -5,7 +5,7 @@ date: 2026-11-28
 author: jordan-selig
 tags: [getting-started, developer-experience]
 featured: false
-draft: true
+draft: false
 demo: false
 image:
   src: ./media/episode-thumbnail.jpg

@@ -318,9 +318,10 @@ privacy-enhanced mode does not make playback local or eliminate YouTube's data
 processing. The current hosting response has no CSP restricting frames. If a CSP
 is added, allow `https://www.youtube-nocookie.com` in `frame-src`, not a wildcard.
 
-The short podcast draft, `get-started-with-builder-podcast`, uses **November 28,
-2026 as an unconfirmed review date**. Confirm its publication date before release;
-it remains `draft: true` and does not replace the featured announcement.
+The short podcast post, `get-started-with-builder-podcast`, is dated **November 28,
+2026**. Following author approval, it uses `draft: false` for publication and
+does not replace the featured announcement. Its hero is the original episode
+thumbnail selected by the author, stored locally with a source caption.
 
 The seeded demo articles and demo author have been removed. The first real post,
 `src/content/posts/2026/11/introducing-app-service-builder/index.md`, is credited to
