@@ -31,7 +31,7 @@ test("post folders use publication year/month and a stable slug independently of
   ]) assert.throws(() => parsePostPath(path), /Invalid/);
 });
 
-test("content IDs retain the full source path and covers require local SVGs and meaningful alt text", async () => {
+test("content IDs retain the full source path and covers require local SVGs or JPEGs and meaningful alt text", async () => {
   const exports = {};
   runInNewContext(compile(await read("src/content.config.ts")), { exports, require: (name) => {
     if (name === "astro:content") return { defineCollection: options => options };
@@ -45,10 +45,13 @@ test("content IDs retain the full source path and covers require local SVGs and 
   const metadata = { title: "Article", summary: "Summary", date: "2026-11-17", author: "jordan-selig", tags: ["engineering"], draft: true };
   assert.equal(schema.safeParse(metadata).success, true);
   assert.equal(schema.parse({ ...metadata, image: { src: "./media/cover.svg", alt: "Source becomes a running app." } }).image.src.src, "./media/cover.svg");
+  assert.equal(schema.parse({ ...metadata, image: { src: "./media/episode-thumbnail.jpg", alt: "Episode thumbnail.", caption: "Source channel." } }).image.caption, "Source channel.");
+  assert.equal(schema.safeParse({ ...metadata, image: { src: "./media/episode-thumbnail.jpg", alt: "Episode thumbnail.", caption: " " } }).success, false);
   for (const image of [
     "manifest", { src: "./media/cover.svg", alt: " " }, { src: "./media/cover.svg" },
     ...["https://example.com/cover.svg", "/assets/cover.svg", "../other/media/cover.svg",
-      "./media/../cover.svg", "./media/cover.png"].map(src => ({ src, alt: "Cover" })),
+      "./media/../cover.svg", "./media/cover.png", "https://example.com/cover.jpg",
+      "/assets/cover.jpg", "../other/media/cover.jpg", "./media/../cover.jpg"].map(src => ({ src, alt: "Cover" })),
   ]) assert.equal(schema.safeParse({ ...metadata, image }).success, false);
 });
 

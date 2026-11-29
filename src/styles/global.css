@@ -308,6 +308,8 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
 .prose table { display: block; overflow-x: auto; border-collapse: collapse; margin-block: 28px; font-size: 14px; }
 .prose td, .prose th { border: 1px solid var(--line); padding: 12px; text-align: left; }
 .prose img { margin-block: 24px; }
+.prose .video-embed { margin-block: 24px; }
+.prose .video-embed iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
 .article-sidebar { padding-top: 10px; position: sticky; top: 30px; align-self: start; max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow-y: auto; }
 .article-sidebar h2 { font-size: 12px; font-weight: 650; margin-bottom: 18px; }
 .article-sidebar ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }

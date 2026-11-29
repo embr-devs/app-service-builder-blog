@@ -27,7 +27,7 @@ const pageTitle = title ? `${title} | ${site.title}` : site.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const socialImagePath = typeof image === "string"
   ? sitePath(image)
-  : (await getImage({ src: image, width: 960, height: 680 })).src;
+  : (await getImage({ src: image, width: image.width, height: image.height })).src;
 const socialImage = Astro.site && !import.meta.env.DEV
   ? new URL(`${socialImagePath}.social.png`, Astro.site).href
   : undefined;

@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { withoutBasePath } from "../src/lib/base-path.mjs";
 import { publishedPostSlugs } from "../api/published-posts.mjs";
 import { stageBuilderOutput } from "../scripts/stage-builder.mjs";
+import sharp from "sharp";
 
 test("real Markdown/MDX builds emit colocated media with stable URLs at root and under a base path", { timeout: 120_000 }, async (t) => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "builder-post-assets-")));
@@ -28,10 +29,12 @@ test("real Markdown/MDX builds emit colocated media with stable URLs at root and
   }
   const cover = await readFile(new URL("src/content/posts/2026/11/introducing-app-service-builder/media/announcement-cover.svg", repository), "utf8");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+  const jpeg = await sharp(png).resize(960, 540).jpeg().toBuffer();
   for (const extension of ["md", "mdx"]) {
     const directory = join(root, "src/content/posts/2026/11", `layout-${extension}`);
     await mkdir(join(directory, "media"), { recursive: true });
     await writeFile(join(directory, "media/cover.svg"), cover);
+    await writeFile(join(directory, "media/cover.jpg"), jpeg);
     await writeFile(join(directory, "media/example.png"), png);
     const jsx = extension === "mdx"
       ? '\nimport { Image } from "astro:assets";\nimport example from "./media/example.png";\n\n<Image src={example} alt="Imported JSX example" />\n'
@@ -45,8 +48,9 @@ tags: [engineering]
 draft: false
 demo: false
 image:
-  src: ./media/cover.svg
+  src: ./media/cover.${extension === "mdx" ? "jpg" : "svg"}
   alt: "Source becomes a running app."
+${extension === "mdx" ? '  caption: "Approved episode thumbnail."\n' : ""}
 ---
 
 ## Local media
@@ -84,7 +88,13 @@ ${jsx}`);
       assert.ok(socialImage?.startsWith(`https://blog.example${base}_astro/`));
       const coverTag = html.match(/<figure class="article-illustration">\s*(<img\b[^>]*>)/)?.[1];
       const socialPath = new URL(socialImage).pathname;
-      assert.ok(socialPath.endsWith(".svg.social.png"));
+      assert.ok(socialPath.endsWith(".social.png"));
+      if (slug === "layout-mdx") {
+        assert.ok(coverTag.includes('width="960" height="540"'), "JPEG hero must retain its native ratio.");
+        assert.match(html, /<figcaption>Approved episode thumbnail\.<\/figcaption>/);
+      } else {
+        assert.ok(socialPath.endsWith(".svg.social.png"));
+      }
       assert.ok(coverTag?.includes(`src="${socialPath.slice(0, -".social.png".length)}"`),
         `Social image must derive from the visible cover: ${coverTag} / ${socialImage}`);
       const socialPng = await readFile(join(output, withoutBasePath(socialPath, base)));

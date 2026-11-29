@@ -286,11 +286,14 @@ editorial and publication approval; a future date does not schedule publication.
 - Topics are defined in `src/data/topics.ts`. Unknown authors, unknown/duplicate
   tags, invalid dates, and malformed route slugs fail validation.
 - `image` is optional. Its `src` must be a colocated `./media/<cover-name>.svg`
+  or an editorially approved `.jpg` (for example, the original episode thumbnail
+  for a podcast post). Use optional `image.caption` to credit non-illustration
+  artwork; do not describe a thumbnail as an original concept illustration.
   with a lowercase-hyphenated name; `alt` must be meaningful, nonempty text.
   Astro validates and emits the asset. Cards, the featured story, article, and
   social metadata use the same cover, without a shared image-ID registry.
   `npm run build` generates 1200 x 630 PNG sharing previews from the emitted
-  cover URL. Development previews omit that image metadata because the PNG
+  cover URL, including approved JPEG thumbnails. Development previews omit that image metadata because the PNG
   derivatives exist only after a production build.
 - Keep post-specific screenshots and diagrams in that post's `media/` folder.
   Markdown image syntax such as `![Deployment progress](./media/deployment-progress.png)`
@@ -305,6 +308,19 @@ editorial and publication approval; a future date does not schedule publication.
   syntax-highlighted and get accessible copy controls when JavaScript and secure
   clipboard access are available.
 - MDX supports richer article markup, including semantic callouts.
+
+For an embedded video, use a `.video-embed` wrapper around a titled iframe with
+explicit dimensions; the article styles preserve a responsive 16:9 player.
+Use the privacy-enhanced `https://www.youtube-nocookie.com/embed/<video-id>` URL,
+no autoplay, and a visible watch-on-YouTube fallback link outside the iframe.
+External video frames are an intentional exception to local article assets;
+privacy-enhanced mode does not make playback local or eliminate YouTube's data
+processing. The current hosting response has no CSP restricting frames. If a CSP
+is added, allow `https://www.youtube-nocookie.com` in `frame-src`, not a wildcard.
+
+The short podcast draft, `get-started-with-builder-podcast`, uses **November 28,
+2026 as an unconfirmed review date**. Confirm its publication date before release;
+it remains `draft: true` and does not replace the featured announcement.
 
 The seeded demo articles and demo author have been removed. The first real post,
 `src/content/posts/2026/11/introducing-app-service-builder/index.md`, is credited to

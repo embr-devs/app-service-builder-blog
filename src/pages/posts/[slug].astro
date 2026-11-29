@@ -43,7 +43,7 @@ const image = post.data.image;
     </header>
     <div class="article-layout">
       <article class="article-body">
-        {image && <figure class="article-illustration"><Image src={image.src} alt={image.alt} width="960" height="680" /><figcaption>{post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration."}</figcaption></figure>}
+        {image && <figure class="article-illustration"><Image src={image.src} alt={image.alt} width={image.src.width} height={image.src.height} /><figcaption>{image.caption ?? (post.data.demo ? "Original concept illustration for this demo article." : "Original concept illustration.")}</figcaption></figure>}
         <div class="prose"><Content /></div>
         <div class="article-end"><span aria-hidden="true">&mdash;</span><p>Thanks for reading. Keep building.</p><a class="text-link" href={sitePath("/posts.html")}>Find another perspective <Icon name="arrow-right" size={18} /></a></div>
         {!post.data.draft && <ArticleComments postPath={postDiscussionKey(post.slug)} />}

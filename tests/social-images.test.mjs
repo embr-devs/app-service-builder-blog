@@ -58,7 +58,7 @@ test("social metadata declares raster dimensions and accessible image descriptio
   const layout = await readFile(new URL("../src/layouts/SiteLayout.astro", import.meta.url), "utf8");
   assert.ok(layout.includes("typeof image === \"string\""));
   assert.ok(layout.includes("sitePath(image)"));
-  assert.ok(layout.includes("getImage({ src: image, width: 960, height: 680 })"));
+  assert.ok(layout.includes("getImage({ src: image, width: image.width, height: image.height })"));
   assert.ok(layout.includes("new URL(`${socialImagePath}.social.png`, Astro.site)"));
   assert.ok(layout.includes("Astro.site && !import.meta.env.DEV"));
   assert.match(layout, /property="og:image:type" content="image\/png"/);

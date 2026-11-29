@@ -78,6 +78,12 @@ explicit editorial decision, not a prompt that silently overrides the standard.
 Screenshots and explanatory diagrams in the article body are separate evidence,
 not subject to cover styling that would obscure their meaning.
 
+For the Agentic Thinking podcast post, the author explicitly selected the
+episode's original YouTube thumbnail instead of a concept illustration. Store
+the approved JPEG locally with descriptive alt text and a source caption; retain
+its native dimensions when rendering and generating social-image sources.
+This is an editorial exception, not a change to the default SVG cover standard.
+
 For the inaugural service announcement, the author approved a logo-led cover
 with "Introducing" and the service name. Embed the unchanged supplied Builder SVG
 as a self-contained vector; only that logo retains its original colors and local
@@ -167,6 +173,9 @@ availability commitment, or real author. Keep imagery, fonts, and site scripts
 local. The Giscus comments widget is the explicit exception:
 external scripts/styles and a themed iframe load automatically on published
 articles. Reading comments requires no sign-in; posting and reactions do.
+Author-selected YouTube videos are another explicit exception: responsive,
+titled, privacy-enhanced iframes with no autoplay and an always-visible external
+watch link. Reading the article must not depend on the player loading.
 
 Published articles place a comments section after the reading sign-off, within
 the body column. Public-posting guidance, accessible loading status and failure retry,

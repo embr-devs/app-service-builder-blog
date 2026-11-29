@@ -6,6 +6,7 @@ import ts from "typescript";
 import { compile } from "@mdx-js/mdx";
 import { normalizeBasePath, withBasePath, withoutBasePath } from "../src/lib/base-path.mjs";
 import rehypeBasePath from "../scripts/rehype-base-path.mjs";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 
 test("base paths default to root and normalize complete lowercase segments only", () => {
   assert.equal(normalizeBasePath(), "/");
@@ -85,6 +86,24 @@ test("the MDX compiler applies rewriting to real Markdown and JSX nodes", async 
   for (const path of ["/blog/posts.html", "/blog/assets/cover.svg", "/blog/roadmap.html"]) {
     assert.ok(String(result).includes(path), `Missing compiled URL ${path}`);
   }
+});
+
+test("Markdown preserves an accessible external video and fallback while prefixing local links", async () => {
+  const processor = await createMarkdownProcessor({
+    rehypePlugins: [[rehypeBasePath, { base: "/blog/" }]],
+  });
+  const { code } = await processor.render(`<div class="video-embed">
+<iframe src="https://www.youtube-nocookie.com/embed/2yJvKFF3ems?start=6" title="Builder conversation" width="560" height="315" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=2yJvKFF3ems&t=6s)
+
+[Roadmap](/roadmap.html)`);
+  assert.match(code, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/2yJvKFF3ems\?start=6"/);
+  assert.match(code, /title="Builder conversation"/);
+  assert.match(code, /allowfullscreen/);
+  assert.match(code, /href="https:\/\/www\.youtube\.com\/watch\?v=2yJvKFF3ems&#x26;t=6s">Watch on YouTube<\/a>/);
+  assert.match(code, /href="\/blog\/roadmap\.html"/);
 });
 
 test("search only accepts result URLs inside the configured base with strict article/roadmap shapes", async () => {

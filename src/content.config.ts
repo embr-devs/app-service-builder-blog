@@ -22,13 +22,14 @@ const posts = defineCollection({
     demo: z.boolean().default(false),
     image: z.object({
       src: z.preprocess((value, context) => {
-        if (typeof value !== "string" || !/^\.\/media\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(value)) {
-          context.addIssue({ code: "custom", message: "Use a colocated ./media/<cover-name>.svg." });
+        if (typeof value !== "string" || !/^\.\/media\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:svg|jpg)$/.test(value)) {
+          context.addIssue({ code: "custom", message: "Use a colocated ./media/<cover-name>.svg or .jpg." });
           return z.NEVER;
         }
         return value;
       }, image()),
       alt: z.string().trim().min(1),
+      caption: z.string().trim().min(1).optional(),
     }).optional(),
   }),
 });
