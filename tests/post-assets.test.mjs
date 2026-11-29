@@ -75,7 +75,7 @@ ${jsx}`);
     const search = JSON.parse(await readFile(join(output, "search-index.json"), "utf8"));
     assert.deepEqual(publishedPostSlugs(search), [
       "get-started-with-builder-podcast", "hosting-this-blog-on-builder", "introducing-app-service-builder",
-      "is-builder-right-for-this-app", "layout-md", "layout-mdx",
+      "introducing-connections", "is-builder-right-for-this-app", "layout-md", "layout-mdx",
     ]);
     for (const slug of ["layout-md", "layout-mdx"]) {
       const html = await readFile(join(output, "posts", `${slug}.html`), "utf8");

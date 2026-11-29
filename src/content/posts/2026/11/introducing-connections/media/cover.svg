@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" fill="none">
+  <title>A plug carrying an identity shield about to seat into a service socket</title>
+  <path fill="#F0ECF8" d="M0 0h960v680H0z"/>
+  <rect x="160" y="190" width="640" height="300" rx="150" fill="#E7DDF4" opacity=".6"/>
+  <path d="M330 340h-70c-40 0-40 150-70 150" stroke="#442679" stroke-width="3" stroke-linecap="round"/>
+  <rect x="330" y="255" width="150" height="170" rx="22" fill="#DACBEE" stroke="#947CB8" stroke-width="2"/>
+  <path d="M405 295l38 14v28c0 24-17 40-38 48-21-8-38-24-38-48v-28z" fill="#FFFFFF" stroke="#442679" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m390 337 11 11 20-22" stroke="#442679" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="480" y="296" width="50" height="16" rx="4" fill="#442679"/>
+  <rect x="480" y="368" width="50" height="16" rx="4" fill="#442679"/>
+  <rect x="580" y="180" width="180" height="320" rx="24" fill="#FFFFFF" stroke="#947CB8" stroke-width="2"/>
+  <rect x="580" y="294" width="28" height="20" rx="4" fill="#F0ECF8" stroke="#947CB8" stroke-width="2"/>
+  <rect x="580" y="366" width="28" height="20" rx="4" fill="#F0ECF8" stroke="#947CB8" stroke-width="2"/>
+  <path d="M636 225c0-10 60-10 60 0v36c0 10-60 10-60 0z" fill="#DACBEE" stroke="#947CB8" stroke-width="2"/>
+  <ellipse cx="666" cy="225" rx="30" ry="8" fill="#FFFFFF" stroke="#947CB8" stroke-width="2"/>
+  <path d="M636 326h60m-60 14h60m-60 14h60" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M666 412v28m-14-14h28" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="666" cy="426" r="24" stroke="#947CB8" stroke-width="2"/>
+  <path d="M542 304h20m-20 72h20" stroke="#947CB8" stroke-width="1" stroke-dasharray="4 4"/>
+</svg>
