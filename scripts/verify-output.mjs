@@ -169,7 +169,7 @@ for (const item of roadmap) {
 for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing approved public scope: ${id}`);
-  assert.equal(item.workflow, id === "builder-docs-mcp" ? "In progress" : "Backlog");
+  assert.equal(item.workflow, ["builder-docs-mcp", "stack-management"].includes(id) ? "In progress" : "Backlog");
   assert.equal(item.availability, "Not yet available");
   assert.equal(item.completedDate, undefined);
   assert.equal(item.publicLink, undefined, `Unapproved endpoint or public link: ${id}`);
@@ -198,7 +198,7 @@ for (const id of ["create-and-connect-external-services", "custom-error-pages", 
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing reviewed current-state scope: ${id}`);
   assert.equal(item.availability, id === "custom-stopped-app-pages" ? "Public preview" : "Not yet available");
-  assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : "Backlog");
+  assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : id === "create-and-connect-external-services" ? "In progress" : "Backlog");
   assert.equal(item.completedDate, undefined);
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card && !card.includes("data-completed="), `Fabricated completion date: ${id}`);
@@ -224,7 +224,7 @@ assert.match(board, /does not establish distinct stdout\/stderr attribution, com
 for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration", "vnet-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
   assert.ok(card.includes(`data-availability="${id === "pull-request-previews" ? "Private preview" : ["guided-setup", "service-connections"].includes(id) ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);

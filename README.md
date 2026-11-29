@@ -699,15 +699,23 @@ GitHub Enterprise Cloud repository support on `*.ghe.com` (#66,
 existing `github.com` support and does not promise GitHub Enterprise Server
 support, automatic enterprise access, or a delivery date. Its public request is
 [microsoft/azure-app-service-builder#29](https://github.com/microsoft/azure-app-service-builder/issues/29).
-There are 66 retained identities; withdrawn items #53, #62, and #64 are nonpublic and
+HTTP request logs (#67, `http-request-logs`) are In progress / Not yet available,
+with a Q4 2026 calendar-year ETA. The Portal experience is under development,
+separate from runtime logs and HTTP metrics. HTTP metrics work is in progress
+while runtime metrics remain Backlog; the combined metrics card remains Backlog.
+Customer outbound VNet integration is In progress, not confirmed implemented or available.
+Stack management is In progress for discovery, not delivery, with its Q1 2027 ETA
+unchanged. The create-and-connect external-service experience is In progress and
+under development, remains unavailable, and has no ETA.
+There are 67 retained identities; withdrawn items #53, #62, and #64 are nonpublic and
 their numbers and discussion identities remain reserved, never deleted or reused.
 They are marked `draft: true`, excluded from rendering, search, API membership,
 and the reviewed export. Strict imports reject attempts to restore those
 nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not planned;
 its retained record is historical, not a current completion or availability claim.
-All 63 public items are nonprovisional:
-twenty-three Done, seventeen In progress, and twenty-three Backlog.
-Twenty-five are in Public preview; one is in Private preview; thirty-seven remain Not yet
+All 64 public items are nonprovisional:
+twenty-three Done, twenty-one In progress, and twenty Backlog.
+Twenty-five are in Public preview; one is in Private preview; thirty-eight remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for
@@ -757,7 +765,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 63). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
