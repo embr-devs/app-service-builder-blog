@@ -328,7 +328,9 @@ test("Next.js evidence reflects merged assets and bounded hosted qualification w
   assert.match(item.description, /Code update, captured build\/runtime configuration, retained-artifact redeployment, and rollback to the original retained version also passed within that experiment/);
   assert.match(item.description, /Real authenticated Server Action POSTs still returned HTTP 500 in every phase/);
   assert.match(item.description, /newer evidence is separate from the earlier sample trial[\s\S]*does not qualify unrestricted lifecycle or framework behavior/);
-  assert.match(item.description, /earlier diagnostic observed[\s\S]*mismatch, but request headers and cause were not newly captured[\s\S]*responsible hop, serving ring, and image remain unverified/);
+  assert.match(item.description, /earlier diagnostic observed[\s\S]*mismatch, but request headers and cause were not newly captured/);
+  assert.match(item.description, /November 13 triage identified the historical Server Action failures as occurring in West US 2 Production; the proxy image and responsible hop remain unverified/);
+  assert.doesNotMatch(item.description, /serving ring[\s\S]*unverified/);
   assert.match(item.description, /No origin-check exception or platform fix is included/);
   assert.match(item.description, /ARM ZIP deployment does not validate GitHub source acquisition or push workflows/);
   assert.match(item.description, /Runtime and ingress ownership, an exact version\/feature\/region support contract, a Server Actions fix or explicitly approved scope exclusion, dependency-advisory triage, and a maintained requalification gate remain outstanding/);
@@ -345,6 +347,8 @@ test("Next.js roadmap documentation retains the merged-fix evidence and unresolv
   assert.match(nextjs, /merged standalone asset-packaging correction/);
   assert.match(nextjs, /Next\.js 16\.4\.4[\s\S]*React\/DOM 19\.3\.1/);
   assert.match(nextjs, /Server Action POSTs returned HTTP 500 in every phase/);
+  assert.match(nextjs, /November 13 triage identified[\s\S]*historical Server Action failures as occurring in West US 2 Production/);
+  assert.match(nextjs, /proxy image and responsible hop remain unverified/);
   assert.match(nextjs, /retained-artifact redeployment, and original-version rollback/);
   assert.match(nextjs, /not official support/);
   assert.doesNotMatch(nextjs, /under review|not released|16\.3\.7|19\.2\.8/);

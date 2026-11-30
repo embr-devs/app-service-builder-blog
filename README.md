@@ -1052,7 +1052,9 @@ configuration, retained-artifact redeployment, and original-version rollback
 also passed within that experiment. Server Action POSTs returned HTTP 500 in every phase.
 This is newer evidence, not the earlier sample trial or unrestricted lifecycle
 qualification. Request headers/cause were not recaptured; the older host mismatch
-does not identify the responsible hop, serving ring, or image. No origin-check
+does not identify the responsible hop or proxy image. November 13 triage identified
+the historical Server Action failures as occurring in West US 2 Production;
+the proxy image and responsible hop remain unverified. No origin-check
 exception or platform fix is included. ARM ZIP does not verify GitHub source
 acquisition or push workflows. Runtime/ingress ownership, the exact version,
 feature, and region contract, a Server Actions fix or explicitly approved
