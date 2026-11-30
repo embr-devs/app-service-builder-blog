@@ -28,7 +28,7 @@ const permanentIds = [
   "stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp",
   "create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages",
   "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses",
-  "rayfin-integration", "github-enterprise-cloud", "http-request-logs",
+  "rayfin-integration", "github-enterprise-cloud", "http-request-logs", "portal-connector-setup",
 ];
 const publicGuides = new Set([
   "https://github.com/microsoft/azure-app-service-builder/issues/29",
@@ -48,12 +48,12 @@ const publicGuides = new Set([
   "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 67 retained records preserve permanent IDs while only approved items are public", () => {
-  assert.equal(items.length, 67);
-  assert.equal(new Set(items.map(item => item.id)).size, 67);
-  assert.equal(new Set(items.map(item => item.number)).size, 67);
+test("all 68 retained records preserve permanent IDs while only approved items are public", () => {
+  assert.equal(items.length, 68);
+  assert.equal(new Set(items.map(item => item.id)).size, 68);
+  assert.equal(new Set(items.map(item => item.number)).size, 68);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 67 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 68 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -131,9 +131,9 @@ test("all 67 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 64);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [20, 21, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 1, 25, 0]);
+  assert.equal(published.length, 65);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [21, 21, 23]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [39, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -173,6 +173,22 @@ test("HTTP request logs and metrics retain distinct unfinished customer scopes",
   assert.equal(creation.estimatedQuarter, undefined);
   assert.match(creation.description, /creation experience is under development/);
   assert.ok(!items.some(item => item.id === "app-command-center"));
+});
+
+test("portal connector discovery and app-create service selection remain unavailable and distinct", () => {
+  const creation = items.find(item => item.id === "create-and-connect-external-services");
+  assert.match(creation.description, /including in the app-create flow, where customers can provision a new service or select an existing one/);
+  assert.match(creation.description, /distinct from the existing connection-settings baseline and from Azure managed-connector integration/);
+  const portalConnectors = items.find(item => item.id === "portal-connector-setup");
+  assert.equal(portalConnectors.number, 68);
+  assert.equal(portalConnectors.workflow, "Backlog");
+  assert.equal(portalConnectors.availability, "Not yet available");
+  assert.equal(portalConnectors.estimatedQuarter, undefined);
+  assert.equal(portalConnectors.completedDate, undefined);
+  assert.equal(portalConnectors.publicLink, undefined);
+  assert.match(portalConnectors.description, /directly in the Builder portal, rather than configuring it separately in the Connector Namespace portal/);
+  assert.match(portalConnectors.description, /Backlog for discovery; supported connectors, setup steps, and permissions remain to be defined/);
+  assert.match(portalConnectors.description, /does not promise automatic owner consent or permission grants, a particular connector or provider catalog, or broad SaaS coverage/);
 });
 test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
   const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
@@ -265,7 +281,7 @@ test("current-state additions are bounded, undated and unavailable without expos
     assert.doesNotMatch(JSON.stringify(item, (key, value) => key === "estimatedQuarter" ? undefined : value), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Blocked|\b[a-f0-9]{40}\b/);
   }
   const byId = new Map(items.map(item => [item.id, item]));
-  assert.match(byId.get("create-and-connect-external-services").description, /separate from connection settings[\s\S]*and from Azure managed-connector integration/);
+  assert.match(byId.get("create-and-connect-external-services").description, /distinct from the existing connection-settings baseline and from Azure managed-connector integration/);
   assert.match(byId.get("custom-error-pages").description, /not errors in the Builder portal[\s\S]*does not promise customization for every HTTP status code or resolve underlying runtime failures/);
   assert.match(byId.get("custom-stopped-app-pages").description, /separately from error-page customization[\s\S]*does not promise automatic resume or change app scaling or stop behavior/);
   assert.match(byId.get("custom-stopped-app-pages").rationale, /Completion date not recorded; this review date is not a completion or release date/);
@@ -621,9 +637,9 @@ test("Azure CLI extension and later native commands are tracked separately witho
 
 test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
   const readme = await read("README.md");
-  assert.match(readme, /All 64 public items are nonprovisional/);
-  assert.match(readme, /twenty-three Done, twenty-one In progress, and twenty Backlog/);
-  assert.match(readme, /Twenty-five are in Public preview; one is in Private preview; thirty-eight remain Not yet/);
+  assert.match(readme, /All 65 public items are nonprovisional/);
+  assert.match(readme, /twenty-three Done, twenty-one In progress, and twenty-one Backlog/);
+  assert.match(readme, /Twenty-five are in Public preview; one is in Private preview; thirty-nine remain Not yet/);
   assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
   assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
   assert.match(readme, /extension is In progress; native commands remain Backlog/);
@@ -821,7 +837,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 22);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 23);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

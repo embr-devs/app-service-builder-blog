@@ -166,7 +166,7 @@ for (const item of roadmap) {
   assert.ok(!board.includes("Estimated ETA"), "ETA must not have a redundant Estimated prefix.");
   assert.match(board, /ETAs use calendar-year quarters, are subject to change, and are not commitments/);
 }
-for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"]) {
+for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp", "portal-connector-setup"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing approved public scope: ${id}`);
   assert.equal(item.workflow, ["builder-docs-mcp", "stack-management"].includes(id) ? "In progress" : "Backlog");
@@ -182,6 +182,9 @@ for (const id of ["stack-management", "zone-redundancy", "multi-region-resilienc
 assert.match(board, /anonymous, read-only access/);
 assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
 assert.match(board, /Builder documentation MCP server is not available today/);
+assert.match(board, /choose and set up a supported Azure managed connector directly in the Builder portal/);
+assert.match(board, /Backlog for discovery; supported connectors, setup steps, and permissions remain to be defined/);
+assert.match(board, /including in the app-create flow, where customers can provision a new service or select an existing one/);
 for (const [id, title] of [
   ["public-preview-portal-ux", "Prepare the Builder portal experience for public preview"],
   ["contextual-ui-feedback", "Send feedback from the task you are working on"],

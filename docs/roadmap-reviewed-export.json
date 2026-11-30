@@ -46,6 +46,7 @@
     {"stableId":"next-production-region-batch","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"nextjs-app-router-standalone","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"persistent-environment-grouping","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
+    {"stableId":"portal-connector-setup","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"portal-templates","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"postgres-db-primitive","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"private-endpoint-support","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},

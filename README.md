@@ -723,16 +723,21 @@ while runtime metrics remain Backlog; the combined metrics card remains Backlog.
 Customer outbound VNet integration is In progress, not confirmed implemented or available.
 Stack management is In progress for discovery, not delivery, with its Q1 2027 ETA
 unchanged. The create-and-connect external-service experience is In progress and
-under development, remains unavailable, and has no ETA.
-There are 67 retained identities; withdrawn items #53, #62, and #64 are nonpublic and
+under development, remains unavailable, and has no ETA; its scope includes the
+app-create flow, provisioning a new service or selecting an existing one.
+Portal connector setup (#68, `portal-connector-setup`) is Backlog for discovery /
+Not yet available with no ETA: choosing and configuring a supported Azure connector
+directly in the Builder portal, without promising automatic consent, a provider
+catalog, or broad SaaS coverage.
+There are 68 retained identities; withdrawn items #53, #62, and #64 are nonpublic and
 their numbers and discussion identities remain reserved, never deleted or reused.
 They are marked `draft: true`, excluded from rendering, search, API membership,
 and the reviewed export. Strict imports reject attempts to restore those
 nonpublic keys. Dedicated Builder-app stable outbound IP work (#64) is not planned;
 its retained record is historical, not a current completion or availability claim.
-All 64 public items are nonprovisional:
-twenty-three Done, twenty-one In progress, and twenty Backlog.
-Twenty-five are in Public preview; one is in Private preview; thirty-eight remain Not yet
+All 65 public items are nonprovisional:
+twenty-three Done, twenty-one In progress, and twenty-one Backlog.
+Twenty-five are in Public preview; one is in Private preview; thirty-nine remain Not yet
 available. The November 17 owner confirmation also records stopped-app page
 customization (#61) as Done / Public preview without inventing a completion date.
 The matching reviewed export carries the same current availability. Public preview is for
@@ -782,7 +787,7 @@ The version 1 contract is exactly:
 ```
 
 The example shows one entry; a real export must include every current public
-roadmap ID exactly once (currently 64). `workflow` accepts `Backlog`,
+roadmap ID exactly once (currently 65). `workflow` accepts `Backlog`,
 `InProgress`, or `Done`; `availability` accepts `NotYetAvailable`,
 `PrivatePreview`, `PublicPreview`, or `GA`. The importer maps these to the existing
 display labels. Supporting future availability enums does not move any item to
