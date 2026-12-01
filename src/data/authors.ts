@@ -16,6 +16,14 @@ export const authors = {
     linkedin: "https://www.linkedin.com/in/jordan-selig/",
     github: "https://github.com/seligj95",
   },
+  "abdullah-abou-mahmoud": {
+    name: "Abdullah Abou Mahmoud",
+    initials: "AA",
+    role: "Software Engineer II",
+    photo: "/assets/authors/abdullah-abou-mahmoud.png",
+    linkedin: "https://www.linkedin.com/in/amahmoud57",
+    github: "https://github.com/amahmoud57",
+  },
 } as const satisfies Record<string, Author>;
 
 export type AuthorId = keyof typeof authors;
