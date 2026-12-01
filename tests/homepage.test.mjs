@@ -45,7 +45,7 @@ test("desktop, mobile and footer share the platform link registry", async () => 
   assert.match(header, /class="mobile-product" href=\{productLink\.href\}/);
   assert.match(footer, /class="footer-archive footer-product" href=\{productLink\.href\}/);
   assert.match(header, /\{productLink\.label\}/);
-  assert.match(footer, /href=\{productLink\.href\}>Start building/);
+  assert.match(footer, /href=\{productLink\.href\} target="_blank" rel="noopener noreferrer">Start building/);
 });
 
 test("article rows stretch the native title link while keeping metadata links independent", async () => {

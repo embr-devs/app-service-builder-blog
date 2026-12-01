@@ -17,7 +17,7 @@ Open an app and use **Search this app**, or press **Ctrl+K** (**Cmd+K** on macOS
 
 Search covers the current app's page and setting labels. It helps you navigate; it does not search variable values, log content, or application records.
 
-See the [Portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/).
+See the <a href="https://builder.appservice.azure.com/docs/quickstarts/portal/" target="_blank" rel="noopener noreferrer">Portal quickstart<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## See versions and deployment history together
 
@@ -27,7 +27,7 @@ Open a version for its deployment history, component build logs, and saved confi
 
 Use **Load older** to retrieve more history, and narrow the loaded versions with text search or the **Latest deployment status** filter. Loading older records does not extend build-output retention.
 
-See [Deployments and versions](https://builder.appservice.azure.com/docs/guides/deployments/).
+See <a href="https://builder.appservice.azure.com/docs/guides/deployments/" target="_blank" rel="noopener noreferrer">Deployments and versions<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Create with fewer optional steps
 
@@ -35,14 +35,14 @@ Once your GitHub source is connected and the required app details are valid, you
 
 Managed identity is configured after Portal app creation, on the app's **Identity** page. The refreshed page brings system-assigned identity and attached user-assigned identities together. Select **Save and deploy** to apply your changes; granting access to a destination Azure service remains a separate step.
 
-See the [Portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) and [Managed identity](https://builder.appservice.azure.com/docs/guides/managed-identity/).
+See the <a href="https://builder.appservice.azure.com/docs/quickstarts/portal/" target="_blank" rel="noopener noreferrer">Portal quickstart<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://builder.appservice.azure.com/docs/guides/managed-identity/" target="_blank" rel="noopener noreferrer">Managed identity<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Documentation for people and coding agents
 
-The documentation now includes readable Markdown alongside the web pages. Coding agents can use the [documentation index](https://builder.appservice.azure.com/docs/llms.txt) and [Agents start here](https://builder.appservice.azure.com/docs/quickstarts/agents-start-here/) to find the same guides and preview limitations.
+The documentation now includes readable Markdown alongside the web pages. Coding agents can use the <a href="https://builder.appservice.azure.com/docs/llms.txt" target="_blank" rel="noopener noreferrer">documentation index<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://builder.appservice.azure.com/docs/quickstarts/agents-start-here/" target="_blank" rel="noopener noreferrer">Agents start here<span class="sr-only"> (opens in a new tab)</span></a> to find the same guides and preview limitations.
 
 ## Availability
 
 This note covers updates since the November 5 edition, verified against deployed artifacts through **November 12, 2026, 15:49 UTC**. The updated Portal deployment has completed; its managed-validation observation period is still in progress. Backend versions differ by location, so the Portal update does not mean every service change is available everywhere.
 
-Use the current [Feature availability](https://builder.appservice.azure.com/docs/resources/feature-status/) and [Preview guidance](https://builder.appservice.azure.com/docs/resources/preview/) for supported workflows and limitations. These notes do not announce new regions, general availability, or support for production workloads.
+Use the current <a href="https://builder.appservice.azure.com/docs/resources/feature-status/" target="_blank" rel="noopener noreferrer">Feature availability<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://builder.appservice.azure.com/docs/resources/preview/" target="_blank" rel="noopener noreferrer">Preview guidance<span class="sr-only"> (opens in a new tab)</span></a> for supported workflows and limitations. These notes do not announce new regions, general availability, or support for production workloads.

@@ -45,5 +45,5 @@ October 26-28, 2026, as of October 28. Production is a service ring, not general
 App Service Builder remains in **Private Preview for development and test
 workloads**. Existing target-runtime support limitations still apply.
 
-See the [App Service Builder documentation](https://builder.appservice.azure.com/docs/)
+See the <a href="https://builder.appservice.azure.com/docs/" target="_blank" rel="noopener noreferrer">App Service Builder documentation<span class="sr-only"> (opens in a new tab)</span></a>
 for usage guidance.

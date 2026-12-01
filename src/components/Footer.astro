@@ -11,7 +11,7 @@ const copyrightYear = new Date().getUTCFullYear();
     </a>
     <p>Good ideas are better when they're shared.</p>
     <div class="footer-actions">
-      {productLink.status === "ready" && <a class="footer-archive footer-product" href={productLink.href}>Start building<span aria-hidden="true">&nearr;</span></a>}
+      {productLink.status === "ready" && <a class="footer-archive footer-product" href={productLink.href} target="_blank" rel="noopener noreferrer">Start building<span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>}
       <a class="footer-archive" href={sitePath("/posts.html")}>Read the articles <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>

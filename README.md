@@ -54,6 +54,12 @@ browser. Text and syntax highlighting adapt together; no account or server stora
 is involved. Reading remains available with JavaScript disabled, using the system
 color scheme; the interactive toggle is hidden.
 
+External article links open in a new tab, including Builder documentation
+outside `/blog/` on the same hostname. Site navigation stays in the current tab.
+External links elsewhere are marked explicitly with `target="_blank"`,
+`rel="noopener noreferrer"`, and a screen-reader notice; future template and
+release-note links should follow the same pattern. This works without JavaScript.
+
 For the generated website:
 
 ```bash

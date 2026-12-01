@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { resolve, relative, sep, isAbsolute, basename, dirname } from "node:path";
 import { normalizeBasePath, withBasePath, withoutBasePath } from "../src/lib/base-path.mjs";
+import { isExternalLink } from "../src/lib/external-links.mjs";
 
 const root = resolve(process.argv[2] ?? "dist");
 const base = normalizeBasePath(process.env.BLOG_BASE_PATH);
@@ -82,6 +83,18 @@ for (const file of htmlFiles) {
   }
   assert.match(html, /<h1[\s>]/, `A page is missing its main heading: ${file}`);
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  for (const [anchor] of html.matchAll(/<a\b[^>]*>/g)) {
+    const href = anchor.match(/\bhref="([^"]*)"/)?.[1]?.replaceAll("&amp;", "&");
+    if (!href) continue;
+    const external = isExternalLink(href, { site: canonical ?? "http://local.test", base });
+    if (external) {
+      assert.match(anchor, /\btarget="_blank"/, `Off-blog link must open in a new tab in ${file}: ${href}`);
+      const rel = anchor.match(/\brel="([^"]*)"/)?.[1]?.split(/\s+/) ?? [];
+      assert.ok(rel.includes("noopener") && rel.includes("noreferrer"), `Unsafe external link in ${file}: ${href}`);
+    } else {
+      assert.doesNotMatch(anchor, /\btarget="_blank"/, `Internal link must stay in the current tab in ${file}: ${href}`);
+    }
+  }
   if (canonical) {
     const url = new URL(canonical);
     assert.equal(url.pathname, `${base}${relative(root, file).split(sep).join("/")}`,

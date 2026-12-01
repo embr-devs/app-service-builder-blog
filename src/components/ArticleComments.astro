@@ -17,7 +17,7 @@ const discussionUrl = `https://github.com/${comments.repository}/discussions?dis
   <p>Anyone can read the comments. Sign in with GitHub to comment or react. Replies are public; please keep secrets and personal information out of them.</p>
   <div class="comments-actions">
     <button type="button" data-load-comments hidden>Retry comments</button>
-    <a class="text-link" href={discussionUrl}>View discussions on GitHub</a>
+    <a class="text-link" href={discussionUrl} target="_blank" rel="noopener noreferrer">View discussions on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
   </div>
   <p class="comments-status" data-comments-status role="status" aria-live="polite" hidden></p>
   <div class="giscus" id="comments-widget"></div>

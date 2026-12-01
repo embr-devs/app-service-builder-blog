@@ -26,7 +26,7 @@ const requestsActive = path === "/feature-requests.html";
     </nav>
     <div class="header-product">
       {productLink.status === "ready"
-        ? <a class="product-link" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={16} /></a>
+        ? <a class="product-link" href={productLink.href} target="_blank" rel="noopener noreferrer">{productLink.label}<Icon name="arrow-up-right" size={16} /><span class="sr-only"> (opens in a new tab)</span></a>
         : <span class="product-pending" data-link-status="pending">{productLink.label}<span>Coming soon</span></span>}
     </div>
     <div class="header-actions">
@@ -46,7 +46,7 @@ const requestsActive = path === "/feature-requests.html";
         <a href={sitePath("/feature-requests.html")} aria-current={requestsActive ? "page" : undefined}>Feature requests<Icon name="arrow-right" size={18} /></a>
         <ResourceMenu />
         {productLink.status === "ready"
-          ? <a class="mobile-product" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={18} /></a>
+          ? <a class="mobile-product" href={productLink.href} target="_blank" rel="noopener noreferrer">{productLink.label}<Icon name="arrow-up-right" size={18} /><span class="sr-only"> (opens in a new tab)</span></a>
           : <p class="mobile-product">{productLink.label}<span class="pending-tag">Coming soon</span></p>}
       </nav>
       </details>
