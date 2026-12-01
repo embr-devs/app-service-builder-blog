@@ -54,7 +54,7 @@ All changes go through a pull request to `main`. Before a pull request can
 merge, it needs:
 
 - A passing **Blog validation** check.
-- An approval from a code owner listed in [`.github/CODEOWNERS`](.github/CODEOWNERS).
+- An approval from someone with write access to the repository.
 
 Merging to `main` deploys the site.
 
