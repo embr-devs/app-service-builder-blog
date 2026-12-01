@@ -3,6 +3,7 @@ import { site, productLink } from "../config/site";
 import ResourceMenu from "./ResourceMenu.astro";
 import Icon from "./Icon.astro";
 import SiteSearch from "./SiteSearch.astro";
+import SiteLink from "./SiteLink.astro";
 import { sitePath, siteRelativePath } from "../lib/urls";
 const path = siteRelativePath(Astro.url.pathname) ?? Astro.url.pathname;
 const articleActive = path === "/posts.html" || path.startsWith("/posts/");
@@ -26,7 +27,7 @@ const requestsActive = path === "/feature-requests.html";
     </nav>
     <div class="header-product">
       {productLink.status === "ready"
-        ? <a class="product-link" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={16} /></a>
+        ? <SiteLink class="product-link" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={16} /></SiteLink>
         : <span class="product-pending" data-link-status="pending">{productLink.label}<span>Coming soon</span></span>}
     </div>
     <div class="header-actions">
@@ -46,7 +47,7 @@ const requestsActive = path === "/feature-requests.html";
         <a href={sitePath("/feature-requests.html")} aria-current={requestsActive ? "page" : undefined}>Feature requests<Icon name="arrow-right" size={18} /></a>
         <ResourceMenu />
         {productLink.status === "ready"
-          ? <a class="mobile-product" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={18} /></a>
+          ? <SiteLink class="mobile-product" href={productLink.href}>{productLink.label}<Icon name="arrow-up-right" size={18} /></SiteLink>
           : <p class="mobile-product">{productLink.label}<span class="pending-tag">Coming soon</span></p>}
       </nav>
       </details>

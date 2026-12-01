@@ -3,6 +3,7 @@ import mdx from "@astrojs/mdx";
 import { codeTheme, codeDarkTheme } from "./src/styles/code-theme.mjs";
 import { normalizeBasePath } from "./src/lib/base-path.mjs";
 import rehypeBasePath from "./scripts/rehype-base-path.mjs";
+import rehypeExternalLinks from "./scripts/rehype-external-links.mjs";
 
 const base = normalizeBasePath(process.env.BLOG_BASE_PATH);
 const site = process.env.SITE_URL;
@@ -26,7 +27,7 @@ export default defineConfig({
     },
   },
   markdown: {
-    rehypePlugins: [[rehypeBasePath, { base }]],
+    rehypePlugins: [[rehypeBasePath, { base }], [rehypeExternalLinks, { base, site: siteUrl?.origin }]],
     shikiConfig: { themes: { light: codeTheme, dark: codeDarkTheme }, wrap: true },
   },
 });

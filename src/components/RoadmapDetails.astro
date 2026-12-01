@@ -1,5 +1,6 @@
 ---
 import ArticleComments from "./ArticleComments.astro";
+import SiteLink from "./SiteLink.astro";
 import { roadmapDiscussionKey, roadmapUrl, availabilityKey, estimatedEta, type RoadmapItem } from "../lib/roadmap";
 interface Props { item: RoadmapItem; panel?: boolean; showComments?: boolean }
 const { item, panel = false, showComments = true } = Astro.props;
@@ -13,7 +14,7 @@ const { item, panel = false, showComments = true } = Astro.props;
 </header>
 <article class="roadmap-detail-body">
   {item.data.provisional && <aside class="roadmap-review"><strong>Provisional planning item.</strong> Status and availability await confirmation. “Not yet available” is a conservative placeholder, not verified access information. This is not a delivery or release commitment.</aside>}
-  <div class="prose"><h2>What this covers</h2><p>{item.data.description}</p><h2>Status context</h2><p>{item.data.rationale}</p>{item.data.workflow === "Done" && item.data.completedDate && <p>Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time>.</p>}{item.data.publicLink && <p><a href={item.data.publicLink}>Public documentation and access information</a></p>}
+  <div class="prose"><h2>What this covers</h2><p>{item.data.description}</p><h2>Status context</h2><p>{item.data.rationale}</p>{item.data.workflow === "Done" && item.data.completedDate && <p>Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time>.</p>}{item.data.publicLink && <p><SiteLink href={item.data.publicLink}>Public documentation and access information</SiteLink></p>}
   {item.data.relatedItem && <p><a href={roadmapUrl(item.data.relatedItem)}>View the related roadmap scope</a>. These scopes share planning, but retain their own discussion threads.</p>}
   <h2>Help shape the feature</h2><p>Share your use case, what you need, and what would make this useful for your team. Comments and reactions are public feedback; they do not change the official roadmap status.</p></div>
   {showComments && <ArticleComments postPath={roadmapDiscussionKey(item.id)} />}

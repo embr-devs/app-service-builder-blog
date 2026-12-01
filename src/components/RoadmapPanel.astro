@@ -1,6 +1,7 @@
 ---
 import RoadmapDetails from "./RoadmapDetails.astro";
 import Icon from "./Icon.astro";
+import SiteLink from "./SiteLink.astro";
 import { comments } from "../config/comments";
 import { roadmapDiscussionKey } from "../lib/roadmap";
 import type { RoadmapItem } from "../lib/roadmap";
@@ -19,7 +20,7 @@ const { items } = Astro.props;
     <p>Feature details are listed below because JavaScript is disabled. Read or join each discussion on GitHub.</p>
     {items.map((item) => <section id={`feature-${item.id}`}>
       <RoadmapDetails item={item} showComments={false} />
-      <a class="text-link" href={`https://github.com/${comments.repository}/discussions?discussions_q=${encodeURIComponent(`"${roadmapDiscussionKey(item.id)}"`)}`}>Discuss this feature on GitHub <Icon name="arrow-up-right" size={16} /></a>
+      <SiteLink class="text-link" href={`https://github.com/${comments.repository}/discussions?discussions_q=${encodeURIComponent(`"${roadmapDiscussionKey(item.id)}"`)}`}>Discuss this feature on GitHub <Icon name="arrow-up-right" size={16} /></SiteLink>
     </section>)}
   </div>
 </noscript>

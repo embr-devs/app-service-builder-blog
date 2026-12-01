@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { isExternalLink } from "../lib/external-links.mjs";
+type Props = HTMLAttributes<"a"> & { href: string };
+const { href, ...attributes } = Astro.props;
+const external = isExternalLink(href, { site: Astro.site ?? Astro.url.origin, base: import.meta.env.BASE_URL });
+const rel = external ? [...new Set([...(attributes.rel?.split(/\s+/) ?? []), "noopener", "noreferrer"])].join(" ") : attributes.rel;
+---
+<a {...attributes} href={href} target={external ? "_blank" : attributes.target} rel={rel}><slot />{external && <span class="sr-only"> (opens in a new tab)</span>}</a>
