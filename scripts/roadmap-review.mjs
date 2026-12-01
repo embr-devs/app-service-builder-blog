@@ -21,8 +21,8 @@ function exactFields(value, fields, label) {
 
 export function validateExport(value, roadmap) {
   exactFields(value, ["schemaVersion", "items"], "Reviewed export");
-  if (![1, 2].includes(value.schemaVersion) || !Array.isArray(value.items)) {
-    throw new Error("Reviewed export requires schemaVersion 1 or 2 and an items array.");
+  if (![1, 2, 3].includes(value.schemaVersion) || !Array.isArray(value.items)) {
+    throw new Error("Reviewed export requires schemaVersion 1, 2, or 3 and an items array.");
   }
   if (value.schemaVersion === 1 && roadmap.some(item => item.estimatedQuarter)) {
     throw new Error("Existing estimated quarters require a version 2 reviewed export.");
@@ -35,9 +35,13 @@ export function validateExport(value, roadmap) {
   const publicIds = new Set(roadmap.filter(item => !item.draft).map(item => item.id));
   const seen = new Set();
   for (const item of value.items) {
-    const fields = ["stableId", "workflow", "availability"];
-    if (value.schemaVersion === 2 && item && Object.hasOwn(item, "estimatedQuarter")) fields.push("estimatedQuarter");
+    const fields = ["stableId", ...(value.schemaVersion === 3 ? ["title"] : []), "workflow", "availability"];
+    if (value.schemaVersion >= 2 && item && Object.hasOwn(item, "estimatedQuarter")) fields.push("estimatedQuarter");
     exactFields(item, fields, "Export item");
+    if (value.schemaVersion === 3 && (typeof item.title !== "string" || !item.title.trim()
+      || item.title !== item.title.trim() || item.title.length > 80 || /[\r\n]/.test(item.title))) {
+      throw new Error("title must be a reviewed, trimmed, single-line public title of at most 80 characters.");
+    }
     if (Object.hasOwn(item, "estimatedQuarter") && (typeof item.estimatedQuarter !== "string"
       || !/^20\d{2}-Q[1-4]$/.test(item.estimatedQuarter))) {
       throw new Error("estimatedQuarter must be a calendar-year YYYY-Q1 through YYYY-Q4 estimate; omit TBD.");
@@ -67,12 +71,14 @@ export function getDrift(value, roadmap) {
     const reviewed = exported.get(item.id);
     const workflow = workflowLabels[reviewed.workflow];
     const availability = availabilityLabels[reviewed.availability];
-    const timing = value.schemaVersion === 2 ? { estimatedQuarter: reviewed.estimatedQuarter } : {};
+    const titled = value.schemaVersion === 3;
+    const timed = value.schemaVersion >= 2;
     return item.workflow === workflow && item.availability === availability
-      && (value.schemaVersion === 1 || item.estimatedQuarter === reviewed.estimatedQuarter) ? [] : [{
+      && (!timed || item.estimatedQuarter === reviewed.estimatedQuarter)
+      && (!titled || item.title === reviewed.title) ? [] : [{
       id: item.id,
-      before: { workflow: item.workflow, availability: item.availability, ...(value.schemaVersion === 2 ? { estimatedQuarter: item.estimatedQuarter } : {}) },
-      after: { workflow, availability, ...timing },
+      before: { ...(titled ? { title: item.title } : {}), workflow: item.workflow, availability: item.availability, ...(timed ? { estimatedQuarter: item.estimatedQuarter } : {}) },
+      after: { ...(titled ? { title: reviewed.title } : {}), workflow, availability, ...(timed ? { estimatedQuarter: reviewed.estimatedQuarter } : {}) },
     }];
   });
 }
@@ -88,6 +94,10 @@ export function applyReview(value, roadmap, reviewDate) {
   return roadmap.map(item => {
     const change = drift.get(item.id);
     if (!change) return item;
+    const statusChanged = change.before.workflow !== change.after.workflow
+      || change.before.availability !== change.after.availability
+      || change.before.estimatedQuarter !== change.after.estimatedQuarter;
+    if (!statusChanged) return { ...item, title: change.after.title };
     if (item.completedDate && item.completedDate > reviewDate) {
       throw new Error(`Review date predates the existing completion confirmation for ${item.id}.`);
     }
@@ -121,14 +131,20 @@ export async function runReview(args, directory = root) {
     readFile(inputPath, "utf8").then(JSON.parse),
   ]);
   const drift = getDrift(value, roadmap);
+  if (mode === "import" && value.schemaVersion !== 3) {
+    throw new Error("Import requires a version 3 export with reviewed public titles so the saved snapshot keeps them.");
+  }
   for (const change of drift) {
+    if (value.schemaVersion === 3 && change.before.title !== change.after.title) {
+      console.log(`${change.id}: title "${change.before.title}" -> "${change.after.title}"`);
+    }
     console.log(`${change.id}: ${change.before.workflow} / ${change.before.availability} -> ${change.after.workflow} / ${change.after.availability}`);
-    if (value.schemaVersion === 2 && change.before.estimatedQuarter !== change.after.estimatedQuarter) {
+    if (value.schemaVersion >= 2 && change.before.estimatedQuarter !== change.after.estimatedQuarter) {
       console.log(`  ETA: ${change.before.estimatedQuarter ?? "unset"} -> ${change.after.estimatedQuarter ?? "unset"} (calendar year; subject to change)`);
     }
   }
   if (mode === "check" && drift.length) {
-    throw new Error(`${drift.length} roadmap status/availability/estimate mismatch(es); review before importing.`);
+    throw new Error(`${drift.length} roadmap title/status/availability/estimate mismatch(es); review before importing.`);
   }
   if (mode === "import") {
     const reviewed = applyReview(value, roadmap, options[1]);
