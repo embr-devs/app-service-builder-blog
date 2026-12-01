@@ -776,10 +776,10 @@ placeholders are not verified access information or delivery commitments.
 
 ### Reviewed roadmap linkage
 
-The public blog keeps its own customer-facing titles, summaries, descriptions,
+The public blog keeps its own customer-facing summaries, descriptions,
 public guide links, permanent IDs/numbers, provisional flags, votes, and discussion
-keys. Workflow, availability, and optional estimated calendar quarters are aligned from a manually reviewed,
-sanitized JSON export. There is no private repository connection in the site
+keys. Short public titles, workflow, availability, and optional estimated calendar
+quarters are aligned from a manually reviewed, sanitized JSON export. There is no private repository connection in the site
 runtime, build, or public CI, and no automatic publication.
 
 The version 1 contract is exactly:
@@ -810,6 +810,12 @@ These are calendar-year estimates from reviewed canonical Target quarter values,
 not fiscal quarters, availability stages, or delivery commitments. Omit TBD.
 An omitted estimate in version 2 clears an earlier estimate; legacy version 1
 is rejected when local estimates exist, so stale transfers cannot erase them.
+Version 3, the current snapshot format, additionally requires `title` on every
+item: the reviewed short public card title (trimmed, single line, at most 80
+characters), for example
+`{"stableId":"static-site-deployment","title":"Static websites","workflow":"Done","availability":"PublicPreview"}`.
+Imports require version 3 so a regenerated snapshot always keeps the reviewed
+titles; versions 1 and 2 remain accepted only for read-only status checks.
 Cards and details label noncompleted estimates as **ETA**. A page-level disclosure
 explains that calendar-quarter ETAs are subject to change and are not commitments;
 availability is separate. Done cards hide estimates and retain their actual completion history.
@@ -829,11 +835,11 @@ npm run roadmap:import -- /path/to/reviewed-export.json --review-date YYYY-MM-DD
 npm run roadmap:check
 ```
 
-Import updates only workflow/availability, version 2 estimates, and public-safe review provenance for
-changed items, then saves the sanitized snapshot to
+Import updates only titles, workflow/availability, estimates, and public-safe status-review provenance for
+changed items (a title-only change adds no status provenance), then saves the sanitized snapshot to
 `docs/roadmap-reviewed-export.json`. Inspect both diffs and separately review
 whether existing customer wording still describes the bounded capability
-accurately. Prose and public links are never imported or promoted automatically.
+accurately. Summaries, descriptions, and public links are never imported or promoted automatically.
 Prior rationale is retained as explicitly superseded historical context.
 Existing completion dates are preserved; a newly Done item without a known date
 remains undated. The review date is recorded only as review provenance, never

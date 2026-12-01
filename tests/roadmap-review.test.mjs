@@ -22,7 +22,15 @@ test("committed reviewed snapshot matches all 65 public records and rejects reta
   const content = JSON.parse(await readFile(new URL("../src/content/roadmap.json", import.meta.url), "utf8"));
   const value = JSON.parse(await readFile(new URL("../docs/roadmap-reviewed-export.json", import.meta.url), "utf8"));
   assert.deepEqual(getDrift(value, content), []);
+  assert.equal(value.schemaVersion, 3);
   assert.equal(value.items.length, 65);
+  const titles = new Map(content.map(item => [item.id, item.title]));
+  assert.ok(value.items.every(item => Object.keys(item)[1] === "title" && item.title === titles.get(item.stableId)));
+  assert.equal(value.items.find(item => item.stableId === "github-enterprise-cloud").title, "GitHub Enterprise Cloud (ghe.com)");
+  assert.equal(value.items.find(item => item.stableId === "portal-connector-setup").title, "Connector setup in the portal");
+  for (const item of value.items) delete item.title;
+  value.schemaVersion = 2;
+  assert.deepEqual(getDrift(value, content), []);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
     value.items.filter(item => item.workflow === workflow).length), [23, 21, 21]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
@@ -102,7 +110,7 @@ test("strict export allows only sanitized fields and complete known public membe
     value => { value.items[0].targetQuarter = "not-allowed"; },
     value => { value.items[0].engineeringNotes = "not-allowed"; },
     value => { value.schemaVersion = "1"; },
-    value => { value.schemaVersion = 3; },
+    value => { value.schemaVersion = 4; },
     value => { value.items = {}; },
     value => { value.items[0] = null; },
     value => { delete value.items[0].availability; },
@@ -125,6 +133,41 @@ test("strict export allows only sanitized fields and complete known public membe
     assert.throws(() => validateExport(value, roadmap));
   }
   assert.throws(() => validateExport(snapshot(), [...roadmap, roadmap[0]]), /duplicate IDs/);
+});
+
+test("version 3 requires reviewed public titles, detects title drift and applies titles without status provenance", () => {
+  const value = snapshot();
+  value.schemaVersion = 3;
+  value.items[0].workflow = "InProgress";
+  for (const item of value.items) item.title = "Short title";
+  assert.deepEqual(getDrift(value, roadmap), [{
+    id: "example-app",
+    before: { title: "Customer wording", workflow: "In progress", availability: "Private preview", estimatedQuarter: undefined },
+    after: { title: "Short title", workflow: "In progress", availability: "Private preview", estimatedQuarter: undefined },
+  }, {
+    id: "example-done",
+    before: { title: undefined, workflow: "Done", availability: "Private preview", estimatedQuarter: undefined },
+    after: { title: "Short title", workflow: "Done", availability: "Private preview", estimatedQuarter: undefined },
+  }]);
+  const reviewed = applyReview(value, roadmap, "2026-11-30");
+  assert.deepEqual(reviewed[0], { ...roadmap[0], title: "Short title" });
+  assert.deepEqual(reviewed[1], { ...roadmap[1], title: "Short title" });
+  assert.deepEqual(reviewed[2], roadmap[2]);
+  assert.deepEqual(getDrift(value, reviewed), []);
+  value.items[0].workflow = "Done";
+  const changed = applyReview(value, reviewed, "2026-11-30")[0];
+  assert.equal(changed.title, "Short title");
+  assert.match(changed.rationale, /Reviewed status alignment on 2026-11-30: Done/);
+  for (const title of [undefined, null, "", "  ", " Padded", "Two\nlines", "x".repeat(81), 3]) {
+    const invalid = structuredClone(value);
+    if (title === undefined) delete invalid.items[0].title;
+    else invalid.items[0].title = title;
+    assert.throws(() => validateExport(invalid, roadmap));
+  }
+  const untitledV2 = snapshot();
+  untitledV2.schemaVersion = 2;
+  untitledV2.items[0].title = "Not allowed before version 3";
+  assert.throws(() => validateExport(untitledV2, roadmap), /exactly/);
 });
 
 test("future availability stages are explicit enums, not implicitly assigned", () => {
@@ -219,16 +262,25 @@ test("CLI check is read-only, invalid imports never write, and imports persist a
     await assert.rejects(runReview(["check", input], directory), /mismatch/);
     assert.equal(await readFile(content, "utf8"), original);
     await assert.rejects(readFile(saved), { code: "ENOENT" });
+    const titled = snapshot();
+    titled.schemaVersion = 3;
+    titled.items = titled.items.map(({ stableId, ...rest }) => ({ stableId, title: `Short ${stableId}`, ...rest }));
+    await writeFile(input, JSON.stringify(titled));
     await assert.rejects(runReview(["import", input, "--review-date", "2026-02-30"], directory), /review-date/);
     assert.equal(await readFile(content, "utf8"), original);
-    const invalid = snapshot();
+    const invalid = structuredClone(titled);
     invalid.items[0].owner = "not-allowed";
     await writeFile(input, JSON.stringify(invalid));
     await assert.rejects(runReview(["import", input, "--review-date", "2026-11-09"], directory), /exactly/);
     assert.equal(await readFile(content, "utf8"), original);
     await writeFile(input, JSON.stringify(snapshot()));
+    await assert.rejects(runReview(["import", input, "--review-date", "2026-11-09"], directory), /version 3/);
+    assert.equal(await readFile(content, "utf8"), original);
+    await assert.rejects(readFile(saved), { code: "ENOENT" });
+    await writeFile(input, JSON.stringify(titled));
     await runReview(["import", input, "--review-date", "2026-11-09"], directory);
-    assert.deepEqual(JSON.parse(await readFile(saved, "utf8")), snapshot());
+    assert.deepEqual(JSON.parse(await readFile(saved, "utf8")), titled);
+    assert.deepEqual(JSON.parse(await readFile(content, "utf8")).map(item => item.title), ["Short example-app", "Short example-done", undefined]);
     assert.equal(JSON.parse(await readFile(content, "utf8"))[0].completedDate, undefined);
     assert.deepEqual(await runReview(["check"], directory), []);
     assert.deepEqual(await runReview(["check", input], directory), []);
