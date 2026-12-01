@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Look beyond unit tests</title>
+  <desc id="description">Code is surrounded by complementary checks: unit tests, integration, end-to-end testing, and failure cases.</desc>
+  <path fill="#F3EEE5" d="M0 0h800v520H0z"/>
+  <circle cx="400" cy="260" r="205" fill="#E7D8BD" opacity=".65"/>
+
+  <path d="M400 128v72m-140 60h60m160 0h60M400 320v70" stroke="#AE9272" stroke-width="3"/>
+
+  <g fill="#FFFFFF" stroke="#AE9272" stroke-width="2">
+    <rect x="270" y="48" width="260" height="80" rx="12"/>
+    <rect x="24" y="220" width="236" height="80" rx="12"/>
+    <rect x="540" y="220" width="236" height="80" rx="12"/>
+    <rect x="255" y="390" width="290" height="80" rx="12"/>
+  </g>
+  <g fill="#715C41" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="600" text-anchor="middle">
+    <text x="400" y="100">Unit tests</text>
+    <text x="142" y="272">Integration</text>
+    <text x="658" y="272">End-to-end</text>
+    <text x="400" y="442">Failure cases</text>
+  </g>
+
+  <rect x="320" y="200" width="160" height="120" rx="12" fill="#FFFFFF" stroke="#715C41" stroke-width="2"/>
+  <path d="M320 229h160" stroke="#AE9272" stroke-width="2"/>
+  <circle cx="340" cy="215" r="4" fill="#AE9272"/>
+  <path d="m369 249-14 15 14 15m62-30 14 15-14 15m-20-37-22 44" stroke="#715C41" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M354 299h92" stroke="#AE9272" stroke-width="3" stroke-linecap="round"/>
+</svg>

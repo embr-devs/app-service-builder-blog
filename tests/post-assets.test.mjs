@@ -74,7 +74,7 @@ ${jsx}`);
     const output = join(root, "dist");
     const search = JSON.parse(await readFile(join(output, "search-index.json"), "utf8"));
     assert.deepEqual(publishedPostSlugs(search), [
-      "get-started-with-builder-podcast", "hosting-this-blog-on-builder", "introducing-app-service-builder",
+      "building-builder-in-the-agentic-age", "get-started-with-builder-podcast", "hosting-this-blog-on-builder", "introducing-app-service-builder",
       "introducing-connections", "is-builder-right-for-this-app", "layout-md", "layout-mdx",
     ]);
     for (const slug of ["layout-md", "layout-mdx"]) {
@@ -130,7 +130,10 @@ ${jsx}`);
     const fitSlug = "is-builder-right-for-this-app";
     const fitUrl = `${base}posts/${fitSlug}.html`;
     const fit = await readFile(join(output, "posts", `${fitSlug}.html`), "utf8");
-    for (const html of [home, archive]) assert.ok(html.includes(`href="${fitUrl}"`));
+    const newPostUrl = `${base}posts/building-builder-in-the-agentic-age.html`;
+    assert.ok(home.includes(`href="${newPostUrl}"`), "The homepage must include the newly published article.");
+    assert.ok(archive.includes(`href="${newPostUrl}"`), "The archive must include the newly published article.");
+    assert.ok(archive.includes(`href="${fitUrl}"`));
     for (const topic of ["getting-started", "engineering"]) {
       const html = await readFile(join(output, "topics", `${topic}.html`), "utf8");
       assert.ok(html.includes(`href="${fitUrl}"`), `The fit guide must appear in ${topic}.`);

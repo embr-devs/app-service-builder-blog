@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" fill="none">
+  <title>A human prompt becomes code with AI, followed by review</title>
+  <path fill="#F0ECF8" d="M0 0h960v680H0z"/>
+
+  <rect x="190" y="250" width="174" height="154" rx="12" fill="#FFFFFF" stroke="#947CB8" stroke-width="2"/>
+  <path d="m280 404 18 20 18-20" fill="#FFFFFF" stroke="#947CB8" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="224" cy="286" r="13" fill="#E7DDF4" stroke="#442679" stroke-width="2"/>
+  <path d="M204 326c2-13 10-20 20-20s18 7 20 20" stroke="#442679" stroke-width="3" stroke-linecap="round"/>
+  <path d="M254 280h82m-82 26h68m-68 26h47" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+
+  <path d="M372 326h34" stroke="#442679" stroke-width="3" stroke-linecap="round"/>
+  <path d="m398 316 10 10-10 10" stroke="#442679" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="420" y="205" width="242" height="250" rx="12" fill="#FFFFFF" stroke="#442679" stroke-width="2"/>
+  <path d="M420 245h242" stroke="#947CB8" stroke-width="2"/>
+  <rect x="440" y="211" width="48" height="28" rx="6" fill="#442679"/>
+  <text x="464" y="232" fill="#FFFFFF" font-family="Segoe UI, system-ui, sans-serif" font-size="24" font-weight="600" text-anchor="middle">AI</text>
+  <circle cx="628" cy="231" r="4" fill="#947CB8"/>
+  <path d="m454 278-10 13 10 13m26-26 10 13-10 13" stroke="#442679" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M510 282h105m-105 23h78" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M454 338h52m18 0h91m-161 23h92m18 0h43m-153 23h47m18 0h100" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+
+  <path d="M670 326h16m-7-7 7 7-7 7" stroke="#442679" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="744" cy="326" r="48" fill="#E7DDF4" stroke="#442679" stroke-width="2"/>
+  <path d="m721 326 15 15 31-33" stroke="#442679" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M710 401h68m-54 18h40" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+</svg>
