@@ -1,17 +1,11 @@
 ---
-import ArticleEngagement from "./ArticleEngagement.astro";
-import { availabilityKey, roadmapUrl, estimatedEta, type RoadmapItem } from "../lib/roadmap";
+import { roadmapUrl, estimatedEta, type RoadmapItem } from "../lib/roadmap";
 interface Props { item: RoadmapItem; hidden?: boolean }
 const { item, hidden = false } = Astro.props;
+const eta = estimatedEta(item);
 ---
-<article class="roadmap-card" data-roadmap-card data-title={`#${item.data.number} ${item.data.title}`} data-summary={item.data.summary} data-availability={item.data.availability} data-workflow={item.data.workflow} data-completed={item.data.completedDate} data-id={item.id} hidden={hidden}>
-  <div class="roadmap-card-meta">
-    <span class="roadmap-item-number" aria-label={`Roadmap item ${item.data.number}`}>#{item.data.number}</span>
-    <span class="availability-label" data-release={availabilityKey(item.data.availability)}>{item.data.availability}{item.data.provisional && " (provisional)"}</span>
-  </div>
+<article class="roadmap-card" data-roadmap-card data-title={item.data.title} data-summary={item.data.summary} data-availability={item.data.availability} data-workflow={item.data.workflow} data-completed={item.data.completedDate} data-id={item.id} hidden={hidden}>
   <h3><a href={roadmapUrl(item.id)}>{item.data.title}</a></h3>
-  <p>{item.data.summary}</p>
-  {estimatedEta(item) && <p class="roadmap-date">ETA: {estimatedEta(item)}</p>}
+  {eta && <p class="roadmap-date">ETA: {eta}</p>}
   {item.data.completedDate && item.data.workflow === "Done" && <p class="roadmap-date">Completed <time datetime={item.data.completedDate}>{item.data.completedDate}</time></p>}
-  <ArticleEngagement slug={item.id} kind="roadmap" />
 </article>

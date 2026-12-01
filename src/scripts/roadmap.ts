@@ -6,7 +6,7 @@ if (root) {
   const input = form?.querySelector<HTMLInputElement>('input[name="q"]');
   const select = form?.querySelector<HTMLSelectElement>('select[name="availability"]');
   const results = root.querySelector<HTMLElement>("[data-roadmap-results]");
-  if (!form || !input || !select || !results) throw new Error("Missing roadmap filter controls.");
+  if (!form || !input || !results) throw new Error("Missing roadmap filter controls.");
   const columns = Array.from(root.querySelectorAll<HTMLElement>("[data-roadmap-column]"));
   const historyPage = root.hasAttribute("data-history");
   const render = () => {
@@ -16,11 +16,12 @@ if (root) {
       const cards = Array.from(column.querySelectorAll<HTMLElement>("[data-roadmap-card]"));
       let matching = 0;
       let displayed = 0;
+      const limit = Number(column.dataset.limit) || 0;
       for (const card of cards) {
-        const matches = (!select.value || card.dataset.availability === select.value)
+        const matches = (!select?.value || card.dataset.availability === select.value)
           && matchesPost({ title: card.dataset.title ?? "", summary: card.dataset.summary ?? "", tags: [] }, input.value, "");
         if (matches) matching++;
-        const visible = matches && (historyPage || column.dataset.workflow !== "Done" || displayed < 10);
+        const visible = matches && (historyPage || !limit || displayed < limit);
         card.hidden = !visible;
         if (visible) displayed++;
       }
@@ -42,25 +43,27 @@ if (root) {
   const fromUrl = () => {
     const params = new URLSearchParams(location.search);
     input.value = (params.get("q") ?? "").slice(0, 200);
-    const availability = params.get("availability") ?? "";
-    select.value = Array.from(select.options).some((option) => option.value === availability) ? availability : "";
+    if (select) {
+      const availability = params.get("availability") ?? "";
+      select.value = Array.from(select.options).some((option) => option.value === availability) ? availability : "";
+    }
     render();
   };
   const update = () => {
     const url = new URL(location.href);
     if (input.value.trim()) url.searchParams.set("q", input.value.trim()); else url.searchParams.delete("q");
-    if (select.value) url.searchParams.set("availability", select.value); else url.searchParams.delete("availability");
+    if (select?.value) url.searchParams.set("availability", select.value); else url.searchParams.delete("availability");
     window.history.replaceState(null, "", url);
     render();
   };
   form.hidden = false;
   input.addEventListener("input", update);
-  select.addEventListener("change", update);
+  select?.addEventListener("change", update);
   form.addEventListener("submit", (event) => { event.preventDefault(); update(); });
   form.addEventListener("reset", (event) => {
     event.preventDefault();
     input.value = "";
-    select.value = "";
+    if (select) select.value = "";
     update();
     input.focus();
   });
