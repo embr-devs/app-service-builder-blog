@@ -662,8 +662,13 @@ diagnostic logs in public discussions.
 ## Roadmap and site search
 
 `/roadmap.html` shows one workflow board: Backlog, In progress, and Done.
-Work that has not started belongs in Backlog. Availability is independent: Not yet available, Private preview,
-Public preview, and GA have distinct tints and explicit text in both themes.
+Work that has not started belongs in Backlog. Board cards are compact and show only
+the short title plus an ETA, or the completion date for Done. The Done column shows
+the six most recent completions, then links to the full completed-work history.
+Availability is independent of work status: Not yet available, Private preview,
+Public preview, and GA appear with explicit text in the feature detail panel and the
+completed-work history, alongside the summary, description, ETA, and discussion counts.
+Board search matches titles and summaries; the completed-work history can also filter by availability.
 Readers open features in panels, with direct links such as
 `/roadmap.html?item=custom-domains#feature-custom-domains`. There are no separate
 feature pages. Each feature uses the same public Giscus repository/category,
@@ -673,7 +678,7 @@ the title or moving a status preserves the discussion; changing the ID does not.
 On the board and completed history, feature and discussion links open a right-hand
 detail panel without losing scroll position or filters. Mobile uses a full-screen
 panel. The whole card is clickable through its feature link, including keyboard
-and modified-click navigation; comment and reaction links remain separate targets.
+and modified-click navigation; on completed-history rows, comment and reaction links remain separate targets.
 Escape or Close restores focus; browser Back closes the panel and Forward
 reopens it. Modified clicks open the selected panel in a new tab. Without
 JavaScript, the same board includes feature details and GitHub discussion links.

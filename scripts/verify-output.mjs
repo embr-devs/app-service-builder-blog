@@ -154,7 +154,7 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     assert.ok(html.includes(`data-roadmap-template="${item.id}"`), `Missing roadmap panel: ${item.id}`);
     assert.ok(html.includes(`id="feature-${item.id}"`), `Missing no-JavaScript feature detail: ${item.id}`);
     assert.ok(html.includes(`data-term="/roadmap/${item.id}.html"`), `Roadmap discussion identity changed: ${item.id}`);
-    assert.ok(html.includes(`aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
+    assert.ok(html.includes(html === board ? `Roadmap #${item.number}</p>` : `aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
     const card = html.match(new RegExp(`<(?:article|li)\\b[^>]*data-id="${item.id}"[^>]*>`))?.[0];
     assert.ok(card?.includes(`data-workflow="${item.workflow}"`), `Roadmap workflow drift: ${item.id}`);
@@ -169,6 +169,8 @@ assert.ok(roadmap.every(item => !/privacy|first-party-onboarding|internal-automa
 for (const item of roadmap) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${item.id}"[^>]*>[\\s\\S]*?</article>`))?.[0];
   assert.ok(card, `Missing ETA verification card: ${item.id}`);
+  assert.ok(card.includes(`>${item.title}</a></h3>`), `Board card must lead with the title: ${item.id}`);
+  assert.doesNotMatch(card, /availability-label|roadmap-item-number|article-engagement/, `Board card face must stay title-first: ${item.id}`);
   if (item.estimatedQuarter && item.workflow !== "Done") {
     const label = `${item.estimatedQuarter.slice(5)} ${item.estimatedQuarter.slice(0, 4)}`;
     assert.ok(card.includes(`ETA: ${label}`),
@@ -179,6 +181,10 @@ for (const item of roadmap) {
   assert.ok(!board.includes("Estimated ETA"), "ETA must not have a redundant Estimated prefix.");
   assert.match(board, /ETAs use calendar-year quarters, are subject to change, and are not commitments/);
 }
+const doneColumn = board.match(/<section\b[^>]*data-workflow="Done"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+assert.equal([...doneColumn.matchAll(/<article\b[^>]*data-roadmap-card(?![^>]*\bhidden)[^>]*>/g)].length, Math.min(6, done.length), "Done column must show the six most recent completions.");
+assert.ok(doneColumn.includes(`View all ${done.length} completed`), "Done column must link to the full completed history.");
+assert.doesNotMatch(board, /roadmap-legend|Availability is shown separately|name="availability"/, "Board must not show availability legend or filter.");
 for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp", "portal-connector-setup"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing approved public scope: ${id}`);

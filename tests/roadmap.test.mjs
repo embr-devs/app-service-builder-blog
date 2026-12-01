@@ -412,7 +412,7 @@ test("review notices depend on provisional items, not availability or work statu
 
 test("source-aligned scope distinguishes bounded preview onboarding, unfinished safeguards, and shared authentication", () => {
   const byId = new Map(items.map(item => [item.id, item]));
-  assert.match(byId.get("guided-setup").title, /builder\.yaml/);
+  assert.equal(byId.get("guided-setup").title, "Automatic app setup");
   const onboarding = byId.get("guided-setup");
   assert.equal(onboarding.number, 7);
   assert.equal(onboarding.workflow, "In progress");
@@ -427,8 +427,8 @@ test("source-aligned scope distinguishes bounded preview onboarding, unfinished 
   assert.match(byId.get("guided-setup").description, /Current templates and quickstarts still include builder\.yaml/);
   assert.match(byId.get("guided-setup").description, /Planned review and commit of the exact generated builder\.yaml[\s\S]*repository ownership, source revision, and an existing file/);
   assert.doesNotMatch(onboarding.description, /not ready for use|not part of the released onboarding experience/);
-  assert.match(byId.get("github-copilot").title, /app canvas/);
-  assert.match(byId.get("azure-resources").title, /Azure Resource Manager/);
+  assert.equal(byId.get("github-copilot").title, "GitHub Copilot app canvas");
+  assert.equal(byId.get("azure-resources").title, "ARM support");
   assert.match(byId.get("application-secrets").description, /inline\/read-only/);
   for (const id of ["github-sign-in", "entra-sign-in"]) {
     assert.equal(byId.get(id).workflow, "Done");
@@ -445,7 +445,8 @@ test("source-aligned scope distinguishes bounded preview onboarding, unfinished 
   }
   assert.match(byId.get("entra-sign-in").description, /Microsoft tenant sign-in preset/);
   const evaluation = byId.get("key-vault-secrets");
-  assert.match(evaluation.title, /^Evaluate /);
+  assert.equal(evaluation.title, "Key Vault secrets");
+  assert.match(evaluation.summary, /^Investigate whether /);
   assert.match(evaluation.description, /not a commitment/);
   assert.equal(evaluation.workflow, "Backlog");
   assert.equal(evaluation.availability, "Not yet available");
@@ -607,7 +608,7 @@ test("Azure CLI extension and later native commands are tracked separately witho
   const extension = items.find(item => item.id === "azure-cli-integration");
   const native = items.find(item => item.id === "azure-cli-native-commands");
   assert.equal(extension.number, 32);
-  assert.equal(extension.title, "Use an Azure CLI extension to manage Builder apps");
+  assert.equal(extension.title, "Azure CLI extension");
   assert.match(extension.summary, /Azure CLI extension as the initial Azure CLI delivery/);
   assert.match(extension.description, /Initial delivery is planned as an Azure CLI extension/);
   assert.match(extension.description, /Native built-in Azure CLI commands are a later capability tracked separately; completing the extension does not complete that native-command work/);
@@ -616,7 +617,7 @@ test("Azure CLI extension and later native commands are tracked separately witho
   assert.match(extension.rationale, /clarified and separated[\s\S]*November 1, 2026/);
   assert.match(extension.rationale, /planned implementation approach, not an engineering start/);
   assert.equal(native.number, 42);
-  assert.equal(native.title, "Manage Builder apps with native built-in Azure CLI commands");
+  assert.equal(native.title, "Built-in Azure CLI commands");
   assert.match(native.summary, /native built-in Azure CLI commands as a later step after the initial extension/);
   assert.match(native.description, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
   assert.match(native.description, /Command names, supported operations, authentication, and the migration experience still need definition and qualification/);
@@ -685,7 +686,7 @@ test("outbound VNet integration and private inbound endpoints are separate unava
 test("ephemeral PR previews reuse the existing in-progress record with lifecycle and intended stable URLs", () => {
   const item = items.find(item => item.id === "pull-request-previews");
   assert.equal(item.number, 25);
-  assert.equal(item.title, "Ephemeral pull-request preview environments");
+  assert.equal(item.title, "Pull request previews");
   assert.equal(item.workflow, "In progress");
   assert.equal(item.availability, "Private preview");
   assert.equal(item.estimatedQuarter, "2026-Q4");
@@ -744,7 +745,7 @@ test("migration tooling and hosted functions have separate confirmed backlog rec
 
 test("Static Web Apps migration tooling keeps assessment and validation goals without promising transfer coverage", () => {
   const item = items.find(item => item.id === "static-web-apps-migration");
-  assert.match(item.title, /Azure Static Web Apps to Builder/);
+  assert.equal(item.title, "Static Web Apps migration");
   assert.match(item.description, /assess an existing Azure Static Web Apps app[\s\S]*move supported app code and configuration to Builder[\s\S]*compatibility gaps and manual steps[\s\S]*validate the destination app/);
   assert.match(item.description, /tool surface, supported app shapes, transfer scope, cutover, and rollback behavior remain undecided/);
   assert.match(item.description, /does not promise full feature parity, automatic transfer of authentication, custom domains, DNS, databases, or Functions, zero downtime, or destructive changes to the source app/);
@@ -911,14 +912,14 @@ function fixture(historyPage = false) {
   const events = {};
   const input = { value: "", addEventListener: (type, fn) => { events[`input:${type}`] = fn; }, focus() {} };
   const select = { value: "", options: [{ value: "" }, { value: "GA" }], addEventListener: (type, fn) => { events[`select:${type}`] = fn; } };
-  const form = { hidden: true, querySelector: selector => selector.startsWith("input") ? input : select, addEventListener: (type, fn) => { events[`form:${type}`] = fn; } };
+  const form = { hidden: true, querySelector: selector => selector.startsWith("input") ? input : historyPage ? select : null, addEventListener: (type, fn) => { events[`form:${type}`] = fn; } };
   const result = {};
   const cards = Array.from({ length: 14 }, (_, i) => ({
-    hidden: i >= 10, dataset: { title: i === 13 ? "Older unique feature" : "New feature", summary: "Testing", availability: i % 2 ? "GA" : "Private preview" },
+    hidden: i >= 6, dataset: { title: i === 13 ? "Older unique feature" : "New feature", summary: "Testing", availability: i % 2 ? "GA" : "Private preview" },
   }));
   const count = {};
   const empty = {};
-  const column = { dataset: { workflow: "Done" }, querySelectorAll: () => cards, querySelector: selector => selector === "[data-column-count]" ? count : empty };
+  const column = { dataset: historyPage ? { workflow: "Done" } : { workflow: "Done", limit: "6" }, querySelectorAll: () => cards, querySelector: selector => selector === "[data-column-count]" ? count : empty };
   const root = { hasAttribute: () => historyPage, querySelector: selector => selector === "[data-roadmap-form]" ? form : result, querySelectorAll: () => [column] };
   const exports = {};
   runInNewContext(search, { exports });
@@ -926,10 +927,11 @@ function fixture(historyPage = false) {
   return { events, input, select, form, result, cards, count, empty };
 }
 
-test("the board caps Done after filtering, exposes older matching completions, and clears filters", () => {
+test("the board caps Done at six after filtering, exposes older matching completions, and clears filters", () => {
   const f = fixture();
   assert.equal(f.form.hidden, false);
-  assert.equal(f.cards.filter(card => !card.hidden).length, 10);
+  assert.equal(f.cards.filter(card => !card.hidden).length, 6);
+  assert.match(f.result.textContent, /showing 6, with older completions in the full history/);
   assert.equal(f.count.textContent, "14");
   f.input.value = "older unique";
   f.events["input:input"]();
@@ -939,11 +941,26 @@ test("the board caps Done after filtering, exposes older matching completions, a
   f.events["input:input"]();
   assert.equal(f.empty.hidden, false);
   f.events["form:reset"]({ preventDefault() {} });
-  assert.equal(f.cards.filter(card => !card.hidden).length, 10);
-  f.select.value = "GA";
-  f.events["select:change"]();
-  assert.equal(f.cards.filter(card => !card.hidden).length, 7);
-  assert.equal(f.cards[13].hidden, false);
+  assert.equal(f.cards.filter(card => !card.hidden).length, 6);
+  assert.equal(f.events["select:change"], undefined);
+});
+
+test("board cards are title-first and keep availability, summary, and engagement in details", async () => {
+  const card = await read("src/components/RoadmapCard.astro");
+  assert.match(card, /<h3><a href=\{roadmapUrl\(item\.id\)\}>\{item\.data\.title\}<\/a><\/h3>/);
+  assert.match(card, /data-title=\{item\.data\.title\} data-summary=\{item\.data\.summary\} data-availability=/);
+  assert.doesNotMatch(card, /availability-label|roadmap-item-number|ArticleEngagement|<p>\{item\.data\.summary\}/);
+  const details = await read("src/components/RoadmapDetails.astro");
+  assert.match(details, /Roadmap #\{item\.data\.number\}/);
+  assert.match(details, /class="availability-label"/);
+  assert.match(details, /<ArticleComments/);
+  const page = await read("src/pages/roadmap.astro");
+  assert.match(page, /View all \{done\.length\} completed/);
+  assert.doesNotMatch(page, /Availability is shown separately/);
+  assert.match(await read("src/lib/roadmap.ts"), /export const doneLimit = 6;/);
+  const filters = await read("src/components/RoadmapFilters.astro");
+  assert.match(filters, /\{history && <label>Availability<select/);
+  assert.doesNotMatch(filters, /roadmap-legend/);
 });
 
 test("completed history is not capped and availability remains independent of workflow", () => {
@@ -976,8 +993,6 @@ test("completed work has a dedicated list with filter and feature-panel contract
   assert.match(row, /<time datetime=\{item\.data\.completedDate\}/);
   assert.match(row, /item\.data\.provisional && " \(provisional\)"/);
   assert.match(row, /<ArticleEngagement slug=\{item\.id\} kind="roadmap"/);
-  const filters = await read("src/components/RoadmapFilters.astro");
-  assert.match(filters, /!history && <p class="roadmap-legend"/);
   const styles = await read("src/styles/discovery.css");
   assert.match(styles, /\.completed-row \{ position: relative;/);
   assert.match(styles, /\.completed-row h3 a::after \{ content: ""; position: absolute; inset: 0; cursor: pointer;/);

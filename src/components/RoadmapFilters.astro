@@ -1,13 +1,12 @@
 ---
-import { availabilities, availabilityKey } from "../lib/roadmap";
+import { availabilities } from "../lib/roadmap";
 interface Props { history?: boolean }
 const { history = false } = Astro.props;
 ---
 <form class="roadmap-filters" data-roadmap-form hidden role="search" aria-label={history ? "Filter completed work" : "Filter roadmap"}>
   <label>{history ? "Search completed work" : "Search roadmap"}<input type="search" name="q" maxlength="200" placeholder="Find a feature" /></label>
-  <label>Availability<select name="availability"><option value="">All availability states</option>{availabilities.map((state) => <option value={state}>{state}</option>)}</select></label>
+  {history && <label>Availability<select name="availability"><option value="">All availability states</option>{availabilities.map((state) => <option value={state}>{state}</option>)}</select></label>}
   <button type="reset" class="filter-reset">Clear filters</button>
 </form>
-{!history && <p class="roadmap-legend">Availability is independent of work status: {availabilities.map((state) => <span class="availability-label" data-release={availabilityKey(state)}>{state}</span>)}</p>}
 <p data-roadmap-results role="status" class="roadmap-result-count" hidden></p>
 <noscript><p class="roadmap-result-count">All items are listed below. Use your browser's Find command to search this page.</p></noscript>
