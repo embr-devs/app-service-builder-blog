@@ -54,13 +54,11 @@ browser. Text and syntax highlighting adapt together; no account or server stora
 is involved. Reading remains available with JavaScript disabled, using the system
 color scheme; the interactive toggle is hidden.
 
-Links leaving the blog open in a new tab, including Builder and documentation
-pages outside `/blog/` on the same hostname. Article, release-note, and template
-links include `noopener noreferrer` and a new-tab notice for screen readers;
-internal navigation and heading links stay in the current tab. This works
-without JavaScript. Markdown links are handled at build time; use
-`src/components/SiteLink.astro` for new template links whose destination may
-leave the blog, including dynamic MDX links.
+External article links open in a new tab, including Builder documentation
+outside `/blog/` on the same hostname. Site navigation stays in the current tab.
+External links elsewhere are marked explicitly with `target="_blank"`,
+`rel="noopener noreferrer"`, and a screen-reader notice; future template and
+release-note links should follow the same pattern. This works without JavaScript.
 
 For the generated website:
 

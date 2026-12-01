@@ -2,6 +2,7 @@ import { isExternalLink } from "../src/lib/external-links.mjs";
 import rehypeRaw from "rehype-raw";
 
 export default function rehypeExternalLinks(options) {
+  const isArticle = file => file.history?.some(path => /(?:^|[/\\])content[/\\]posts[/\\]/.test(path)) ?? false;
   const containsRaw = node => node.type === "raw" || (node.children ?? []).some(containsRaw);
   const transform = node => {
     if (node.type === "element" && node.tagName === "a"
@@ -34,6 +35,7 @@ export default function rehypeExternalLinks(options) {
     for (const child of node.children ?? []) transform(child);
   };
   return (tree, file) => {
+    if (!isArticle(file)) return;
     // Astro normally parses literal HTML after custom plugins have run.
     const parsed = containsRaw(tree) ? rehypeRaw()(tree, file) : tree;
     transform(parsed);

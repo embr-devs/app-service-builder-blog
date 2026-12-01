@@ -9,7 +9,7 @@ draft: false
 
 App Service Builder adds a customizable stopped-app page and improves configuration updates, app status, and Azure sign-in recovery.
 
-App Service Builder remains in **Public Preview for development and test workloads**, without a financially backed SLA. These updates do not expand the [available regions](https://builder.appservice.azure.com/docs/resources/regions/). See [Preview guidance](https://builder.appservice.azure.com/docs/resources/preview/).
+App Service Builder remains in **Public Preview for development and test workloads**, without a financially backed SLA. These updates do not expand the <a href="https://builder.appservice.azure.com/docs/resources/regions/" target="_blank" rel="noopener noreferrer">available regions<span class="sr-only"> (opens in a new tab)</span></a>. See <a href="https://builder.appservice.azure.com/docs/resources/preview/" target="_blank" rel="noopener noreferrer">Preview guidance<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Customize the page visitors see when an app is stopped
 
@@ -17,7 +17,7 @@ In your app's **Settings**, open **Stopped app page** to enter a plain-text titl
 
 Titles support up to 80 characters and messages up to 500 characters. Custom HTML, links, images, and CSS are not supported. The page still returns **HTTP 403** and does not start the app when a visitor arrives. Start and stop actions remain available through the CLI or ARM API, not Portal action buttons.
 
-See [Stop and start compute](https://builder.appservice.azure.com/docs/guides/deployments/#stop-and-start-compute).
+See <a href="https://builder.appservice.azure.com/docs/guides/deployments/#stop-and-start-compute" target="_blank" rel="noopener noreferrer">Stop and start compute<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Apply configuration changes without uploading the active ZIP again
 
@@ -27,7 +27,7 @@ This builds the retained source with the current configuration; saving alone doe
 
 This does not announce automatic manifest generation or ZIP-only requests without the prepared manifest workflow; those remain qualification-limited.
 
-See [ZIP configuration changes](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/#deploy-configuration-changes) and [Deployments and versions](https://builder.appservice.azure.com/docs/guides/deployments/).
+See <a href="https://builder.appservice.azure.com/docs/guides/deploy-zip-source/#deploy-configuration-changes" target="_blank" rel="noopener noreferrer">ZIP configuration changes<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://builder.appservice.azure.com/docs/guides/deployments/" target="_blank" rel="noopener noreferrer">Deployments and versions<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Review fresher app status on the home page
 
@@ -41,10 +41,10 @@ If your management session needs multifactor authentication, the Portal can show
 
 If an operation is rejected for MFA, select **Verify identity** in the error, complete the pop-up, then retry the operation yourself. Your input is kept; the rejected operation is not automatically replayed. This verifies your Azure management session, not visitors signing in to your app.
 
-See [Access and sign-in](https://builder.appservice.azure.com/docs/guides/access-and-sign-in/).
+See <a href="https://builder.appservice.azure.com/docs/guides/access-and-sign-in/" target="_blank" rel="noopener noreferrer">Access and sign-in<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Availability
 
 This edition covers selected changes verified in Production service-ring and Portal deployment artifacts after **November 22, 2026, 21:51:49 UTC**, through **November 30, 2026, 15:32:55 UTC**. Production names a service ring, not production-workload support. Deployment and source inspection are not a new end-to-end feature test.
 
-Check [Feature availability](https://builder.appservice.azure.com/docs/resources/feature-status/) for current prerequisites and limitations.
+Check <a href="https://builder.appservice.azure.com/docs/resources/feature-status/" target="_blank" rel="noopener noreferrer">Feature availability<span class="sr-only"> (opens in a new tab)</span></a> for current prerequisites and limitations.

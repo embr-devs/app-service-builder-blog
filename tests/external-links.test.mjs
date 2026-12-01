@@ -42,7 +42,9 @@ test("Markdown rendering protects external links and leaves local navigation and
 
 [Email](mailto:hello@example.com)
 
-![Diagram](https://example.com/diagram.svg)`);
+![Diagram](https://example.com/diagram.svg)`, {
+    fileURL: new URL("../src/content/posts/2026/11/test/index.md", import.meta.url),
+  });
   assert.match(code, /href="https:\/\/learn.microsoft.com\/" target="_blank" rel="noopener noreferrer">Learn<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/);
   assert.match(code, /href="https:\/\/builder.appservice.azure.com\/docs\/" target="_blank"/);
   for (const href of ["/blog/posts/example.html", "#heading", "mailto:hello@example.com"]) {
@@ -53,9 +55,9 @@ test("Markdown rendering protects external links and leaves local navigation and
 });
 
 test("MDX literal anchors preserve existing rel tokens and titles while opening safely", async () => {
-  const result = String(await compile(`<a href="https://example.com/" target="_self" rel="nofollow" title="Reference">Reference</a>
+  const result = String(await compile({ value: `<a href="https://example.com/" target="_self" rel="nofollow" title="Reference">Reference</a>
 
-<a href="/blog/posts/example.html">Internal</a>`, {
+<a href="/blog/posts/example.html">Internal</a>`, path: "/repo/src/content/posts/2026/11/test/index.mdx" }, {
     rehypePlugins: [[rehypeExternalLinks, { site, base: "/blog/" }]],
   }));
   assert.match(result, /target: "_blank"/);
@@ -69,8 +71,24 @@ test("literal HTML anchors in Markdown use the same policy", async () => {
   const processor = await createMarkdownProcessor({
     rehypePlugins: [[rehypeExternalLinks, { site, base: "/blog/" }]],
   });
-  const { code } = await processor.render('<a href="https://example.com/" rel="nofollow">Reference</a>');
+  const { code } = await processor.render('<a href="https://example.com/" rel="nofollow">Reference</a>', {
+    fileURL: new URL("../src/content/posts/2026/11/test/index.md", import.meta.url),
+  });
   assert.match(code, /target="_blank"/);
   assert.match(code, /rel="nofollow noopener noreferrer"/);
   assert.match(code, /opens in a new tab/);
+});
+
+test("release-note Markdown links stay unchanged unless explicitly marked", async () => {
+  const processor = await createMarkdownProcessor({
+    rehypePlugins: [[rehypeExternalLinks, { site, base: "/blog/" }]],
+  });
+  const { code } = await processor.render(`[Docs](https://builder.appservice.azure.com/docs/)
+
+<a href="https://builder.appservice.azure.com/docs/" target="_blank" rel="noopener noreferrer">Explicit docs link<span class="sr-only"> (opens in a new tab)</span></a>`, {
+    fileURL: new URL("../src/content/release-notes/example.md", import.meta.url),
+  });
+  assert.match(code, /href="https:\/\/builder.appservice.azure.com\/docs\/">Docs<\/a>/);
+  assert.match(code, /target="_blank" rel="noopener noreferrer">Explicit docs link/);
+  assert.equal((code.match(/target="_blank"/g) ?? []).length, 1);
 });

@@ -25,7 +25,7 @@ Identity assignment does not grant access to a destination service. You still
 need the appropriate Azure roles and network access. For a user-assigned identity,
 configure its client ID when selecting the credential your application uses.
 
-See [Managed identity](https://builder.appservice.azure.com/docs/guides/managed-identity/).
+See <a href="https://builder.appservice.azure.com/docs/guides/managed-identity/" target="_blank" rel="noopener noreferrer">Managed identity<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Scale with HTTP demand, including scale to zero
 
@@ -43,7 +43,7 @@ for it to start. In-flight requests can be interrupted, and background work or
 open streaming connections do not prevent sleep. Keep a positive minimum for
 workloads that need to remain running, and keep durable data in external storage.
 
-See [Scaling](https://builder.appservice.azure.com/docs/guides/scaling/).
+See <a href="https://builder.appservice.azure.com/docs/guides/scaling/" target="_blank" rel="noopener noreferrer">Scaling<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Configure visitor sign-in more easily
 
@@ -58,7 +58,7 @@ tenant sign-in preset to help configure access for your organization.
 Review the selected access rules before deploying; this update does not claim
 that tenant sign-in is enabled by default for every new app.
 
-See [App authentication](https://builder.appservice.azure.com/docs/guides/authentication/).
+See <a href="https://builder.appservice.azure.com/docs/guides/authentication/" target="_blank" rel="noopener noreferrer">App authentication<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## A smoother GitHub and Portal workflow
 
@@ -89,5 +89,5 @@ The update also includes runtime-image security maintenance and reliability
 improvements. It does not establish that existing customer app versions were
 automatically rebuilt or updated.
 
-See [Feature availability](https://builder.appservice.azure.com/docs/resources/feature-status/)
+See <a href="https://builder.appservice.azure.com/docs/resources/feature-status/" target="_blank" rel="noopener noreferrer">Feature availability<span class="sr-only"> (opens in a new tab)</span></a>
 for setup requirements and preview limitations.

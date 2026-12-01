@@ -7,7 +7,7 @@ availability: "Private preview"
 draft: false
 ---
 
-This is a small follow-up to our [November 4 release notes](https://builder.appservice.azure.com/blog/release-notes/2026-11-04-managed-identity-http-scaling-and-app-setup.html).
+This is a small follow-up to our [November 4 release notes](/release-notes/2026-11-04-managed-identity-http-scaling-and-app-setup.html).
 App Service Builder remains in **Private Preview for development and test workloads**.
 
 ## More accurate sign-in setup for personal Microsoft accounts
@@ -24,7 +24,7 @@ Review your app's **Authentication** page to choose the provider and visitor
 access rules appropriate for your app. Portal management sign-in and deployed-app
 visitor sign-in remain separate.
 
-See [App authentication](https://builder.appservice.azure.com/docs/guides/authentication/).
+See <a href="https://builder.appservice.azure.com/docs/guides/authentication/" target="_blank" rel="noopener noreferrer">App authentication<span class="sr-only"> (opens in a new tab)</span></a>.
 
 ## Refreshed product walkthroughs
 
@@ -47,5 +47,5 @@ The managed identity and HTTP scaling improvements announced on November 4 remai
 part of that earlier release. Features outside this update retain their
 independently documented availability and preview limitations.
 
-See [Feature availability](https://builder.appservice.azure.com/docs/resources/feature-status/)
+See <a href="https://builder.appservice.azure.com/docs/resources/feature-status/" target="_blank" rel="noopener noreferrer">Feature availability<span class="sr-only"> (opens in a new tab)</span></a>
 for supported workflows and preview limitations.
