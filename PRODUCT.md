@@ -9,7 +9,7 @@ web
 ## Product Purpose
 
 A Git-authored App Service Builder blog for sharing engineering articles and
-practical learning material. It runs locally and on a qualified Builder staging target.
+practical learning material. It runs locally and on App Service Builder.
 
 ## Capabilities and Constraints
 
@@ -29,7 +29,7 @@ explicit browser-local selection. The blog stores no server-side theme preferenc
 the comments widget receives its current display theme.
 
 Published article comments use Giscus and a separate public GitHub Discussions
-repository; the blog source stays private. The widget loads automatically,
+repository. The widget loads automatically,
 follows the reading theme, and is absent from unpublished draft previews.
 Anyone can read comments without signing in. Posting and reactions are public
 and require GitHub authorization.
@@ -38,8 +38,7 @@ Published articles also show approximate PostgreSQL-backed views via the same-or
 Builder API. A view is deduplicated by article/browser session/UTC day, not unique
 people. Drafts and local previews do not auto-count. Storage failures never block
 the article or display a fabricated zero. No raw IPs or geolocation are collected
-by this feature. Staging password authentication and its approved Azure-services
-database firewall exception are not production security qualifications.
+by this feature.
 
 ## Brand Commitments
 
@@ -61,8 +60,8 @@ announcements, testimonials, or production hostname have been supplied.
 - Demo material must never pass as a real product announcement.
 # Roadmap and discovery
 
-The publication includes a public-facing feature roadmap sourced from private
-blog content, with one workflow board and independent availability labels.
+The publication includes a public-facing feature roadmap sourced from blog
+content, with one workflow board and independent availability labels.
 Provisional items are visibly qualified and are not delivery commitments.
 Readers can discuss each feature through a permanent public GitHub/Giscus thread.
 Completed work has a full history; only ten recent matching completions appear

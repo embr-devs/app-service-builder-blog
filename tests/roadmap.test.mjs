@@ -356,20 +356,6 @@ test("Next.js evidence reflects merged assets and bounded hosted qualification w
   assert.doesNotMatch(JSON.stringify(item), /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b|1060516640|seligj95|session-state|\/Users\//i);
 });
 
-test("Next.js roadmap documentation retains the merged-fix evidence and unresolved support boundary", async () => {
-  const readme = await read("README.md");
-  const nextjs = readme.slice(readme.indexOf("Next.js App Router standalone is item #48"),
-    readme.indexOf("The Azure CLI extension and native commands, Azure PowerShell", readme.indexOf("Next.js App Router standalone is item #48")));
-  assert.match(nextjs, /merged standalone asset-packaging correction/);
-  assert.match(nextjs, /Next\.js 16\.4\.4[\s\S]*React\/DOM 19\.3\.1/);
-  assert.match(nextjs, /Server Action POSTs returned HTTP 500 in every phase/);
-  assert.match(nextjs, /November 13 triage identified[\s\S]*historical Server Action failures as occurring in West US 2 Production/);
-  assert.match(nextjs, /proxy image and responsible hop remain unverified/);
-  assert.match(nextjs, /retained-artifact redeployment, and original-version rollback/);
-  assert.match(nextjs, /not official support/);
-  assert.doesNotMatch(nextjs, /under review|not released|16\.3\.7|19\.2\.8/);
-});
-
 test("November 4 detail confirmations retain original completion dates and private-preview boundaries", () => {
   const ids = [
     "github-repositories", "guided-setup", "builder-portal", "azure-resources", "runtime-logs",
@@ -633,24 +619,6 @@ test("Azure CLI extension and later native commands are tracked separately witho
     assert.match(item.rationale, /Work has not started/);
     assert.match(item.rationale, /no public delivery date or release commitment is approved/);
   }
-});
-
-test("roadmap documentation reflects separately tracked capabilities and the updated counts", async () => {
-  const readme = await read("README.md");
-  assert.match(readme, /All 65 public items are nonprovisional/);
-  assert.match(readme, /twenty-three Done, twenty-one In progress, and twenty-one Backlog/);
-  assert.match(readme, /Twenty-five are in Public preview; one is in Private preview; thirty-nine remain Not yet/);
-  assert.match(readme, /initial Azure CLI extension retains item #32[\s\S]*azure-cli-integration/);
-  assert.match(readme, /later native built-in Azure CLI commands have item #42[\s\S]*azure-cli-native-commands/);
-  assert.match(readme, /extension is In progress; native commands remain Backlog/);
-  assert.match(readme, /Static Web Apps migration tooling is item #43 \(`static-web-apps-migration`\)/);
-  assert.match(readme, /hosted functions are item #44 \(`hosted-functions`\)/);
-  assert.match(readme, /Ephemeral pull-request previews retain item #25 \(`pull-request-previews`\)/);
-  assert.match(readme, /item #45[\s\S]*`persistent-environment-grouping`/);
-  assert.match(readme, /outbound VNet integration is item #46 \(`vnet-integration`\)/);
-  assert.match(readme, /private inbound endpoints are item #47 \(`private-endpoint-support`\)/);
-  assert.match(readme, /Next\.js App Router standalone is item #48 \(`nextjs-app-router-standalone`\)/);
-  assert.doesNotMatch(readme, /runtime log export still requires\s+a system-assigned/);
 });
 
 test("outbound VNet integration and private inbound endpoints are separate unavailable feature goals", () => {

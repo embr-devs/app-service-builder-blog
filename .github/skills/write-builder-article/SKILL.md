@@ -155,7 +155,6 @@ direction. New topic IDs need an intentional registry change, not free-form tags
 - Treat preview status and limitations as facts requiring current confirmation.
   A staging docs address is not automatically an approved public documentation URL.
 - Protect secrets, personal/customer data, and unpublished product information.
-  A private Git repository does not make generated blog pages private.
 - Use original or permitted imagery, useful alt text, and text equivalents for
   screenshots/diagrams. Do not rely on color alone or insert arbitrary MDX scripts.
 - Do not add `#` placeholder links. Keep unknown site resources pending in their
@@ -196,6 +195,5 @@ deploy merely because the draft is written; those actions need an explicit reque
 
 When a Git submission is requested, use a feature branch and pull request rather
 than pushing directly to `main`. Wait for **Blog validation** to pass before
-merging; its production build still does not render unpublished drafts. CI is
-currently advisory because GitHub plan eligibility prevents private-repo branch
-protection. Do not claim that merge gates are enforced.
+merging; its production build still does not render unpublished drafts. `main`
+requires this check and a code-owner approval before merging.

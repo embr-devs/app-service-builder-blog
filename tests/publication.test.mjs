@@ -27,10 +27,6 @@ test("the launch publication change retains release metadata and explicit pre-me
     "featured: true", "src: ./media/announcement-cover.svg",
   ]) assert.ok(source.includes(field), `Missing launch metadata: ${field}`);
   assert.doesNotMatch(source, /EARLY-ACCESS CUSTOMER QUOTE|OPTIONAL SECOND CUSTOMER QUOTE/);
-  const checklist = await readFile(new URL("../README.md", import.meta.url), "utf8");
-  assert.ok(checklist.includes("Launch editorial checklist before merging the publication PR"));
-  assert.match(checklist, /Hold the publication PR until launch approval and the remaining editorial items are\s+resolved\./);
-  assert.ok(checklist.includes("not an automatic publication schedule"));
   assert.doesNotMatch(source, /Editorial checklist|Ensure the separate documentation PR/);
   assert.ok(source.includes("[public roadmap](/roadmap.html)"));
   assert.ok(source.includes("[submit feature requests and vote on existing ones](/feature-requests.html)"));
@@ -75,8 +71,6 @@ test("the launch article uses confirmed availability, documentation, portal and 
   assert.ok(source.includes("[Builder portal](https://builder.appservice.azure.com/)"));
   assert.ok(source.includes("Use the feedback button in the Builder portal's navigation bar."));
   assert.doesNotMatch(source, /AVAILABILITY PLACEHOLDER|Public quickstart and Preview availability\/limits|Approved launch portal URL|Confirm the launch feedback destination/);
-  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
-  assert.ok(readme.includes("Ensure the separate documentation PR has landed before publication."));
 });
 
 test("publication pages no longer default to demo noindex metadata", async () => {

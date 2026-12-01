@@ -111,6 +111,5 @@ workflow. Builder deployment is a separate, explicit action.
 
 Git submissions should go through a feature branch and pull request to `main`.
 Wait for **Blog validation** to pass and inspect its actual logs if it fails.
-CI is currently advisory: GitHub does not enforce this merge gate without eligible
-private-repo branch protection. A green result is not proof of editorial quality
+`main` requires this check and a code-owner approval. A green result is not proof of editorial quality
 or evidence that an unpublished draft was rendered.
