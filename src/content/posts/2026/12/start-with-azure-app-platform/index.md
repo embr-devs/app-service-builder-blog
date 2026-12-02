@@ -53,7 +53,7 @@ Open `http://localhost:8080/` and check that `/health` responds. The preview ser
 
 For Azure, use the [Builder portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) with the generated source root. The GitHub-backed path requires an authorized repository; for local source, see the [ZIP deployment guide](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Once the deployment is active, open the hosted page and check `/health` again. A successful local build or a green deployment status alone doesn't tell you what the hosted URL serves.
 
-**What happened in our test:** The site ran locally, and Builder marked the deployment successful. The hosted URL redirected to Microsoft sign-in, so we did not verify that the deployed page rendered or that `/health` responded. If your app requires sign-in, check both with an authorized account rather than turning off authentication just to get a response.
+**What happened in our test:** The site ran locally, and Builder marked the deployment successful. The hosted URL redirected to Microsoft sign-in. I signed in and confirmed that the deployed Vite page loaded. We did not separately verify the hosted `/health` endpoint. If your app requires sign-in, check both with an authorized account rather than turning off authentication just to get a response.
 
 <!-- Editorial: add a publication-safe Vite screenshot. -->
 
