@@ -41,7 +41,7 @@ test("real Markdown/MDX builds emit colocated media with stable URLs at root and
       : "";
     await writeFile(join(directory, `index.${extension}`), `---
 title: "Layout ${extension}"
-summary: "A build-only media fixture."
+summary: "A build-only media fixture that exercises colocated covers and body images."
 date: 2026-11-17
 author: jordan-selig
 tags: [engineering]
