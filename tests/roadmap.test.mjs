@@ -229,7 +229,7 @@ test("managed connectors retain bounded setup requirements and RayFin remains un
   assert.match(connectors.description, /Connector Namespace, connection, identity policies, and owner consent separately/);
   assert.match(connectors.description, /does not create external services or connections automatically/);
   assert.match(connectors.description, /does not guarantee availability of particular CLI commands or turnkey provisioning/);
-  assert.match(connectors.rationale, /Done \/ Private preview[\s\S]*Public preview availability is staged/);
+  assert.match(connectors.rationale, /Shipped \/ Private preview[\s\S]*Public preview availability is staged/);
   assert.equal(connectors.completedDate, undefined);
   const rayfin = items.find(item => item.id === "rayfin-integration");
   assert.equal(rayfin.number, 65);
@@ -287,7 +287,7 @@ test("current-state additions are bounded, undated and unavailable without expos
   assert.match(byId.get("custom-stopped-app-pages").rationale, /Completion date not recorded; this review date is not a completion or release date/);
   assert.match(byId.get("contextual-ui-feedback").description, /separate from public feature-request cards and voting[\s\S]*screenshots, session replay, or identity collection are not assumed/);
   assert.match(byId.get("builder-ui-accessibility-remediation").description, /does not claim that every product surface conforms[\s\S]*or that a certification has been achieved/);
-  assert.match(byId.get("stable-outbound-ip-addresses").description, /Engineering work is recorded as Done, but the capability is not available[\s\S]*does not promise a single, dedicated, or permanent IP address/);
+  assert.match(byId.get("stable-outbound-ip-addresses").description, /Engineering work is recorded as Shipped, but the capability is not available[\s\S]*does not promise a single, dedicated, or permanent IP address/);
   assert.match(byId.get("stable-outbound-ip-addresses").rationale, /Completion date not recorded; this review date is not a completion or release date/);
   assert.equal(byId.get("next-production-region-batch").number, 49);
   for (const id of ["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "azure-powershell-integration"]) {
@@ -547,7 +547,7 @@ test("HTTP-demand scaling and explicit sleeping keep their independent limits an
   assert.equal(sleep.workflow, "Done");
   assert.equal(sleep.availability, "Public preview");
   assert.equal(sleep.completedDate, "2026-11-09");
-  assert.match(sleep.rationale, /Completion reconfirmed on November 17, 2026: Done \/ Public preview/);
+  assert.match(sleep.rationale, /Completion reconfirmed on November 17, 2026: Shipped \/ Public preview/);
   assert.match(sleep.description, /image-backed[\s\S]*minimum replica count to zero/);
   assert.match(sleep.description, /automatically enables the required HTTP activity rule/);
   assert.match(sleep.description, /five to six minutes[\s\S]*next request waits/);
@@ -855,6 +855,9 @@ test("public workflow labels show Done work as Shipped without changing the stor
   assert.match(board, /<h2>\{workflowLabel\(workflow\)\} <span data-column-count>/);
   assert.match(await read("src/components/RoadmapDetails.astro"), /Work status: <strong>\{workflowLabel\(item\.data\.workflow\)\}<\/strong>/);
   assert.match(await read("src/pages/search-index.json.ts"), /tags: \[workflowLabel\(item\.data\.workflow\), item\.data\.availability\]/);
+  for (const item of JSON.parse(await read("src/content/roadmap.json"))) {
+    assert.doesNotMatch(`${item.title} ${item.summary} ${item.description} ${item.rationale}`, /\bDone\b/, item.id);
+  }
 });
 
 test("estimated ETAs use calendar quarters independently of availability and are hidden for completed work", async () => {

@@ -157,7 +157,7 @@ test("version 3 requires reviewed public titles, detects title drift and applies
   value.items[0].workflow = "Done";
   const changed = applyReview(value, reviewed, "2026-11-30")[0];
   assert.equal(changed.title, "Short title");
-  assert.match(changed.rationale, /Reviewed status alignment on 2026-11-30: Done/);
+  assert.match(changed.rationale, /Reviewed status alignment on 2026-11-30: Shipped/);
   for (const title of [undefined, null, "", "  ", " Padded", "Two\nlines", "x".repeat(81), 3]) {
     const invalid = structuredClone(value);
     if (title === undefined) delete invalid.items[0].title;
@@ -178,7 +178,7 @@ test("future availability stages are explicit enums, not implicitly assigned", (
     const expected = { NotYetAvailable: "Not yet available", PrivatePreview: "Private preview", PublicPreview: "Public preview", GA: "GA" };
     const reviewed = applyReview(value, roadmap, "2026-11-09")[0];
     assert.equal(reviewed.availability, expected[availability]);
-    assert.ok(reviewed.rationale.includes(`Done / ${expected[availability]}`));
+    assert.ok(reviewed.rationale.includes(`Shipped / ${expected[availability]}`));
     assert.doesNotMatch(reviewed.rationale, /No .*general availability/);
   }
   for (const workflow of ["Backlog", "InProgress", "Done"]) {
