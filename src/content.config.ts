@@ -58,7 +58,8 @@ const roadmap = defineCollection({
     title: z.string().min(1),
     summary: z.string().min(1),
     description: z.string().min(1),
-    workflow: z.enum(["Backlog", "In progress", "Done"]),
+    workflow: z.enum(["Backlog", "In progress", "Done", "Closed"]),
+    closedReason: z.enum(["Not planned"]).optional(),
     availability: z.enum(["Not yet available", "Private preview", "Public preview", "GA"]),
     rationale: z.string().min(1),
     provisional: z.boolean().default(true),
@@ -68,6 +69,14 @@ const roadmap = defineCollection({
     publicLink: z.url({ protocol: /^https$/ }).optional(),
     relatedItem: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
     estimatedQuarter: z.string().regex(/^20\d{2}-Q[1-4]$/).optional(),
+  }).superRefine((item, context) => {
+    // Closed records are withdrawn history: they must stay unpublished and say why they closed.
+    if (item.workflow === "Closed" && !item.draft) {
+      context.addIssue({ code: "custom", path: ["draft"], message: "Closed roadmap items must be withdrawn drafts." });
+    }
+    if ((item.workflow === "Closed") !== (item.closedReason !== undefined)) {
+      context.addIssue({ code: "custom", path: ["closedReason"], message: "closedReason is required for, and only allowed on, Closed items." });
+    }
   }),
 });
 

@@ -119,7 +119,7 @@ test("all 68 retained records preserve permanent IDs while only approved items a
       assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
-      assert.equal(item.workflow, item.id === "create-and-connect-external-services" ? "In progress" : "Backlog");
+      assert.equal(item.workflow, item.id === "create-and-connect-external-services" ? "In progress" : item.id === "stable-outbound-ip-addresses" ? "Closed" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else {
       assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
@@ -194,7 +194,8 @@ test("static outbound IPs stay withdrawn as closed and not planned, recommending
   const item = items.find(item => item.id === "stable-outbound-ip-addresses");
   assert.equal(item.number, 64);
   assert.equal(item.draft, true);
-  assert.equal(item.workflow, "Backlog");
+  assert.equal(item.workflow, "Closed");
+  assert.equal(item.closedReason, "Not planned");
   assert.equal(item.availability, "Not yet available");
   assert.equal(item.completedDate, undefined);
   const prose = `${item.summary} ${item.description} ${item.rationale}`;
@@ -287,7 +288,7 @@ test("current-state additions are bounded, undated and unavailable without expos
     const item = items.find(item => item.id === id);
     assert.equal(item.number, 59 + index);
     assert.equal(item.availability, id === "custom-stopped-app-pages" ? "Public preview" : "Not yet available");
-    assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : id === "create-and-connect-external-services" ? "In progress" : "Backlog");
+    assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : id === "create-and-connect-external-services" ? "In progress" : id === "stable-outbound-ip-addresses" ? "Closed" : "Backlog");
     assert.equal(item.completedDate, undefined);
     assert.equal(item.publicLink, undefined);
     if (id !== "stable-outbound-ip-addresses") assert.match(item.rationale, id === "custom-stopped-app-pages" ? /reviewed on November 17, 2026/ : /reviewed on November 16, 2026/);
@@ -815,11 +816,15 @@ test("roadmap schema reserves history routes and validates supplied dates while 
     { number: undefined }, { number: Number.MAX_SAFE_INTEGER + 1 },
     { workflow: "Done", completedDate: "2026-02-30" },
     { workflow: "Approved" }, { workflow: "Under review" }, { availability: "Unknown" }, { publicLink: "http://example.com" },
+    { workflow: "Closed" }, { workflow: "Closed", closedReason: "Not planned" }, { workflow: "Closed", draft: true },
+    { workflow: "Closed", closedReason: "Completed", draft: true }, { closedReason: "Not planned" }, { closedReason: "Not planned", draft: true },
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 24);
-  assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 23);
+  assert.equal(schema.safeParse({ ...items[0], workflow: "Closed", closedReason: "Not planned", draft: true }).success, true);
+  assert.ok(items.filter(item => !item.draft).every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
+  assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["stable-outbound-ip-addresses", true, "Not planned"]]);
 });
 
 test("item numbers are stored identifiers and duplicates fail even when a duplicate is a draft", async () => {
