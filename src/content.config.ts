@@ -4,6 +4,9 @@ import { glob, file } from "astro/loaders";
 import { isAuthorId } from "./data/authors";
 import { isTopicId } from "./data/topics";
 
+const SUMMARY_MIN = 50;
+const SUMMARY_MAX = 220;
+
 const posts = defineCollection({
   loader: glob({
     pattern: "**/*.{md,mdx}",
@@ -31,6 +34,19 @@ const posts = defineCollection({
       alt: z.string().trim().min(1),
       caption: z.string().trim().min(1).optional(),
     }).optional(),
+  }).superRefine((post, context) => {
+    // Drafts stay permissive; these publication requirements apply once draft is false.
+    if (post.draft) return;
+    if (!post.image) {
+      context.addIssue({ code: "custom", path: ["image"], message: "Published posts need a cover image with alt text." });
+    }
+    const length = post.summary.trim().length;
+    if (length < SUMMARY_MIN || length > SUMMARY_MAX) {
+      context.addIssue({
+        code: "custom", path: ["summary"],
+        message: `Published summaries must be ${SUMMARY_MIN}-${SUMMARY_MAX} characters (currently ${length}); aim for 50-200.`,
+      });
+    }
   }),
 });
 

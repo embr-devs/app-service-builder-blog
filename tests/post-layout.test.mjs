@@ -53,6 +53,22 @@ test("content IDs retain the full source path and covers require local SVGs or J
       "./media/../cover.svg", "./media/cover.png", "https://example.com/cover.jpg",
       "/assets/cover.jpg", "../other/media/cover.jpg", "./media/../cover.jpg"].map(src => ({ src, alt: "Cover" })),
   ]) assert.equal(schema.safeParse({ ...metadata, image }).success, false);
+
+  const cover = { src: "./media/cover.svg", alt: "Source becomes a running app." };
+  const published = { ...metadata, draft: false, image: cover, summary: "s".repeat(50) };
+  assert.equal(schema.safeParse(published).success, true);
+  assert.equal(schema.safeParse({ ...published, summary: "s".repeat(220) }).success, true);
+  for (const [change, path] of [
+    [{ image: undefined }, "image"], [{ summary: "Too short." }, "summary"],
+    [{ summary: "s".repeat(221) }, "summary"], [{ summary: `  ${"s".repeat(49)}  ` }, "summary"],
+  ]) {
+    const result = schema.safeParse({ ...published, ...change });
+    assert.equal(result.success, false);
+    assert.deepEqual(result.error.issues.map(issue => issue.path.join(".")), [path]);
+    assert.equal(schema.safeParse({ ...published, ...change, draft: true }).success, true, "Drafts stay permissive.");
+  }
+  const { draft, ...implicit } = published;
+  assert.equal(schema.safeParse({ ...implicit, image: undefined }).success, false, "Omitted draft means published.");
 });
 
 test("nested posts retain source IDs for rendering and reject global slug collisions even among drafts", async () => {

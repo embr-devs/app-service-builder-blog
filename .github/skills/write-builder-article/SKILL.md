@@ -106,7 +106,9 @@ to make them appear real.
 The date controls display and sorting, not scheduled publication. Visibility is
 controlled by `draft`; a future date does not keep `draft: false` content private.
 
-`image` is optional and contains a colocated SVG path plus meaningful alt text:
+`image` is optional for drafts but required before `draft: false`, together with
+a 50–220 character `summary` (aim for 50–200). It contains a colocated SVG path
+plus meaningful alt text:
 
 ```yaml
 image:
@@ -139,6 +141,8 @@ direction. New topic IDs need an intentional registry change, not free-form tags
 
 - The layout supplies the H1 from `title`. Start the body with context and payoff,
   then H2 sections; use H3 only beneath a relevant H2. Avoid a second H1.
+  `npm run posts:check` enforces this for published posts, plus alt text and
+  existing `./media/` files for body images and a 120-word minimum body.
 - Be direct and specific. Explain unfamiliar terms on first use, keep paragraphs
   focused, and use descriptive link text. Do not pad to a word-count target.
 - Include language-tagged, copyable code fences. State working directory, tool
