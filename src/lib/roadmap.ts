@@ -3,6 +3,7 @@ import { sitePath } from "./urls";
 
 export type RoadmapItem = CollectionEntry<"roadmap">;
 export const workflows = ["Backlog", "In progress", "Done"] as const;
+export const workflowLabel = (workflow: RoadmapItem["data"]["workflow"]) => workflow === "Done" ? "Shipped" : workflow;
 export const doneLimit = 6;
 export const availabilities = ["Not yet available", "Private preview", "Public preview", "GA"] as const;
 export const availabilityKey = (value: string) => value.toLowerCase().replaceAll(" ", "-");

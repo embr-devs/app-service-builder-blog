@@ -184,6 +184,16 @@ for (const item of roadmap) {
 const doneColumn = board.match(/<section\b[^>]*data-workflow="Done"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
 assert.equal([...doneColumn.matchAll(/<article\b[^>]*data-roadmap-card(?![^>]*\bhidden)[^>]*>/g)].length, Math.min(6, done.length), "Done column must show the six most recent completions.");
 assert.ok(doneColumn.includes(`View all ${done.length} completed`), "Done column must link to the full completed history.");
+assert.match(doneColumn, /^<section\b[^>]*aria-label="Shipped"[^>]*>\s*<h2>Shipped <span data-column-count>/, "Done column must be labeled Shipped.");
+for (const [name, html] of [["roadmap.html", board], ["roadmap/completed.html", await readFile(resolve(root, "roadmap/completed.html"), "utf8")]]) {
+  assert.doesNotMatch(html, /<h2>Done\b|aria-label="Done"|Work status: <strong>Done</, `${name} must show Done work as Shipped.`);
+  const templates = new Map([...html.matchAll(/<template data-roadmap-template="([^"]+)">([\s\S]*?)<\/template>/g)].map(match => [match[1], match[2]]));
+  assert.ok(done.every(item => templates.has(item.id)), `${name} must render a detail template for every completed item.`);
+  for (const item of roadmap.filter(item => templates.has(item.id))) {
+    const label = item.workflow === "Done" ? "Shipped" : item.workflow;
+    assert.ok(templates.get(item.id).includes(`Work status: <strong>${label}</strong>`), `${name} must label ${item.id} as ${label}.`);
+  }
+}
 assert.doesNotMatch(board, /roadmap-legend|Availability is shown separately|name="availability"/, "Board must not show availability legend or filter.");
 for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp", "portal-connector-setup"]) {
   const item = roadmap.find(item => item.id === id);
@@ -208,6 +218,8 @@ for (const [id, title] of [
   ["public-preview-portal-ux", "Prepare the Builder portal experience for public preview"],
   ["contextual-ui-feedback", "Send feedback from the task you are working on"],
   ["stable-outbound-ip-addresses", "Use predictable outbound addresses for downstream allowlists"],
+  ["stable-outbound-ip-addresses", "Static outbound IPs"],
+  ["stable-outbound-ip-addresses", "dedicated static outbound IP addresses are closed as not planned"],
 ]) {
   assert.ok(!roadmap.some(item => item.id === id), `Withdrawn item must remain nonpublic: ${id}`);
   assert.ok(!JSON.stringify(searchEntries).includes(id), `Withdrawn item leaked into search/API membership: ${id}`);
@@ -265,7 +277,7 @@ assert.ok(runtimeRow?.includes("Date not recorded") && !runtimeRow.includes("<ti
   "Accepted runtime logs must appear in history without an invented completion date.");
 assert.match(board, /following or reconnecting may miss or repeat lines/);
 assert.match(board, /does not establish distinct stdout\/stderr attribution, complete process-output capture, or qualification of a particular deployed build/);
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
   assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration", "vnet-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
@@ -273,6 +285,9 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
+assert.ok(!board.includes("azure-policy-built-ins") && !history.includes("azure-policy-built-ins"),
+  "The withdrawn Azure Policy catalog alias must not render publicly.");
+assert.ok(!searchEntries.some(entry => entry.url.includes("azure-policy-built-ins")), "The withdrawn Azure Policy catalog alias must not be searchable.");
 const connector = roadmap.find(item => item.id === "managed-connector-integration");
 assert.equal(connector?.workflow, "Done");
 assert.equal(connector?.availability, "Public preview");
@@ -335,7 +350,6 @@ assert.match(board, /Azure Activity Log already records sampled Builder ARM reso
 assert.match(board, /Require a tag on resources policy can deny a Builder app resource update when its required tag is missing/);
 assert.match(board, /Broader service-specific policy coverage remains under qualification/);
 assert.match(board, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
-assert.match(board, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
 assert.match(board, /the existing preview offer remains unchanged/);
 assert.match(board, /not live charging or a completed billing implementation/);
 assert.match(board, /outbound VNet integration is not available today/);

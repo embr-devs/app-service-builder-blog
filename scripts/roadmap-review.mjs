@@ -107,7 +107,7 @@ export function applyReview(value, roadmap, reviewDate) {
     return {
       ...item,
       ...change.after,
-      rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow} / ${change.after.availability}. This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
+      rationale: `Reviewed status alignment on ${reviewDate}: ${change.after.workflow === "Done" ? "Shipped" : change.after.workflow} / ${change.after.availability}. This supersedes earlier workflow and availability statements below; it does not broaden the documented capability scope.${completion} This alignment is not a new release announcement or a promise of support beyond the documented scope and reviewed availability. No future delivery commitment is implied. Earlier review context: ${item.rationale}`,
     };
   });
 }
