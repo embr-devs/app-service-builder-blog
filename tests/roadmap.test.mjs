@@ -119,7 +119,7 @@ test("all 68 retained records preserve permanent IDs while only approved items a
       assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
-      assert.equal(item.workflow, item.id === "stable-outbound-ip-addresses" ? "Done" : item.id === "create-and-connect-external-services" ? "In progress" : "Backlog");
+      assert.equal(item.workflow, item.id === "create-and-connect-external-services" ? "In progress" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else {
       assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
@@ -127,7 +127,7 @@ test("all 68 retained records preserve permanent IDs while only approved items a
     const { publicLink, estimatedQuarter, ...copy } = item;
     if (estimatedQuarter) assert.match(estimatedQuarter, /^20\d{2}-Q[1-4]$/);
     if (publicLink) assert.ok(publicGuides.has(publicLink), `Unreviewed public guide: ${publicLink}`);
-    assert.doesNotMatch(JSON.stringify(copy), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
+    assert.doesNotMatch(JSON.stringify(copy).replaceAll("Azure NAT Gateway", "Azure gateway"), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
@@ -189,6 +189,19 @@ test("portal connector discovery and app-create service selection remain unavail
   assert.match(portalConnectors.description, /directly in the Builder portal, rather than configuring it separately in the Connector Namespace portal/);
   assert.match(portalConnectors.description, /Backlog for discovery; supported connectors, setup steps, and permissions remain to be defined/);
   assert.match(portalConnectors.description, /does not promise automatic owner consent or permission grants, a particular connector or provider catalog, or broad SaaS coverage/);
+});
+test("static outbound IPs stay withdrawn as closed and not planned, recommending VNet integration plus NAT Gateway", () => {
+  const item = items.find(item => item.id === "stable-outbound-ip-addresses");
+  assert.equal(item.number, 64);
+  assert.equal(item.draft, true);
+  assert.equal(item.workflow, "Backlog");
+  assert.equal(item.availability, "Not yet available");
+  assert.equal(item.completedDate, undefined);
+  const prose = `${item.summary} ${item.description} ${item.rationale}`;
+  assert.match(prose, /closed as not planned/i);
+  assert.match(item.description, /virtual network integration, once it is supported, together with Azure NAT Gateway/);
+  assert.match(item.rationale, /no capability was released to customers/);
+  assert.doesNotMatch(prose, /\bShipped\b|recorded as Done|engineering work is recorded/i);
 });
 test("withdrawn items retain identities but are excluded from all public roadmap consumers", async () => {
   const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
@@ -274,10 +287,10 @@ test("current-state additions are bounded, undated and unavailable without expos
     const item = items.find(item => item.id === id);
     assert.equal(item.number, 59 + index);
     assert.equal(item.availability, id === "custom-stopped-app-pages" ? "Public preview" : "Not yet available");
-    assert.equal(item.workflow, ["stable-outbound-ip-addresses", "custom-stopped-app-pages"].includes(id) ? "Done" : id === "create-and-connect-external-services" ? "In progress" : "Backlog");
+    assert.equal(item.workflow, id === "custom-stopped-app-pages" ? "Done" : id === "create-and-connect-external-services" ? "In progress" : "Backlog");
     assert.equal(item.completedDate, undefined);
     assert.equal(item.publicLink, undefined);
-    assert.match(item.rationale, id === "custom-stopped-app-pages" ? /reviewed on November 17, 2026/ : /reviewed on November 16, 2026/);
+    if (id !== "stable-outbound-ip-addresses") assert.match(item.rationale, id === "custom-stopped-app-pages" ? /reviewed on November 17, 2026/ : /reviewed on November 16, 2026/);
     assert.doesNotMatch(JSON.stringify(item, (key, value) => key === "estimatedQuarter" ? undefined : value), /https?:\/\/|\/issues\/|\bQ[1-4]\b|Commitment|Blocked|\b[a-f0-9]{40}\b/);
   }
   const byId = new Map(items.map(item => [item.id, item]));
@@ -287,8 +300,6 @@ test("current-state additions are bounded, undated and unavailable without expos
   assert.match(byId.get("custom-stopped-app-pages").rationale, /Completion date not recorded; this review date is not a completion or release date/);
   assert.match(byId.get("contextual-ui-feedback").description, /separate from public feature-request cards and voting[\s\S]*screenshots, session replay, or identity collection are not assumed/);
   assert.match(byId.get("builder-ui-accessibility-remediation").description, /does not claim that every product surface conforms[\s\S]*or that a certification has been achieved/);
-  assert.match(byId.get("stable-outbound-ip-addresses").description, /Engineering work is recorded as Shipped, but the capability is not available[\s\S]*does not promise a single, dedicated, or permanent IP address/);
-  assert.match(byId.get("stable-outbound-ip-addresses").rationale, /Completion date not recorded; this review date is not a completion or release date/);
   assert.equal(byId.get("next-production-region-batch").number, 49);
   for (const id of ["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "azure-powershell-integration"]) {
     assert.equal(byId.get(id).workflow, "In progress");
@@ -807,7 +818,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 23);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 24);
   assert.ok(items.every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
 });
 

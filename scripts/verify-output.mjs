@@ -218,6 +218,8 @@ for (const [id, title] of [
   ["public-preview-portal-ux", "Prepare the Builder portal experience for public preview"],
   ["contextual-ui-feedback", "Send feedback from the task you are working on"],
   ["stable-outbound-ip-addresses", "Use predictable outbound addresses for downstream allowlists"],
+  ["stable-outbound-ip-addresses", "Static outbound IPs"],
+  ["stable-outbound-ip-addresses", "dedicated static outbound IP addresses are closed as not planned"],
 ]) {
   assert.ok(!roadmap.some(item => item.id === id), `Withdrawn item must remain nonpublic: ${id}`);
   assert.ok(!JSON.stringify(searchEntries).includes(id), `Withdrawn item leaked into search/API membership: ${id}`);
