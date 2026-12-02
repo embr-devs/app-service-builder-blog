@@ -26,8 +26,8 @@ test("committed reviewed snapshot matches all 65 public records and rejects reta
   assert.equal(value.items.length, 65);
   const titles = new Map(content.map(item => [item.id, item.title]));
   assert.ok(value.items.every(item => Object.keys(item)[1] === "title" && item.title === titles.get(item.stableId)));
-  assert.equal(value.items.find(item => item.stableId === "github-enterprise-cloud").title, "GitHub Enterprise Cloud (ghe.com)");
-  assert.equal(value.items.find(item => item.stableId === "portal-connector-setup").title, "Connector setup in the portal");
+  assert.equal(value.items.find(item => item.stableId === "github-enterprise-cloud").title, "GitHub Enterprise Cloud (ghe.com) support");
+  assert.equal(value.items.find(item => item.stableId === "portal-connector-setup").title, "First class Managed Connector support in the portal");
   for (const item of value.items) delete item.title;
   value.schemaVersion = 2;
   assert.deepEqual(getDrift(value, content), []);

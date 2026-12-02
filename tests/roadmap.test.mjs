@@ -398,7 +398,7 @@ test("review notices depend on provisional items, not availability or work statu
 
 test("source-aligned scope distinguishes bounded preview onboarding, unfinished safeguards, and shared authentication", () => {
   const byId = new Map(items.map(item => [item.id, item]));
-  assert.equal(byId.get("guided-setup").title, "Automatic app setup");
+  assert.equal(byId.get("guided-setup").title, "Set up an app without hand-writing builder.yaml");
   const onboarding = byId.get("guided-setup");
   assert.equal(onboarding.number, 7);
   assert.equal(onboarding.workflow, "In progress");
@@ -431,7 +431,7 @@ test("source-aligned scope distinguishes bounded preview onboarding, unfinished 
   }
   assert.match(byId.get("entra-sign-in").description, /Microsoft tenant sign-in preset/);
   const evaluation = byId.get("key-vault-secrets");
-  assert.equal(evaluation.title, "Key Vault secrets");
+  assert.equal(evaluation.title, "Azure Key Vault references");
   assert.match(evaluation.summary, /^Investigate whether /);
   assert.match(evaluation.description, /not a commitment/);
   assert.equal(evaluation.workflow, "Backlog");
@@ -603,7 +603,7 @@ test("Azure CLI extension and later native commands are tracked separately witho
   assert.match(extension.rationale, /clarified and separated[\s\S]*November 1, 2026/);
   assert.match(extension.rationale, /planned implementation approach, not an engineering start/);
   assert.equal(native.number, 42);
-  assert.equal(native.title, "Built-in Azure CLI commands");
+  assert.equal(native.title, "Move az CLI extension to core CLI");
   assert.match(native.summary, /native built-in Azure CLI commands as a later step after the initial extension/);
   assert.match(native.description, /follows the initial Azure CLI extension, which is tracked separately; shipping that extension does not complete this native-command capability/);
   assert.match(native.description, /Command names, supported operations, authentication, and the migration experience still need definition and qualification/);
@@ -654,7 +654,7 @@ test("outbound VNet integration and private inbound endpoints are separate unava
 test("ephemeral PR previews reuse the existing in-progress record with lifecycle and intended stable URLs", () => {
   const item = items.find(item => item.id === "pull-request-previews");
   assert.equal(item.number, 25);
-  assert.equal(item.title, "Pull request previews");
+  assert.equal(item.title, "Ephemeral pull-request preview environments");
   assert.equal(item.workflow, "In progress");
   assert.equal(item.availability, "Private preview");
   assert.equal(item.estimatedQuarter, "2026-Q4");
@@ -713,7 +713,7 @@ test("migration tooling and hosted functions have separate confirmed backlog rec
 
 test("Static Web Apps migration tooling keeps assessment and validation goals without promising transfer coverage", () => {
   const item = items.find(item => item.id === "static-web-apps-migration");
-  assert.equal(item.title, "Static Web Apps migration");
+  assert.equal(item.title, "Migration tooling for Static Web Apps to Builder");
   assert.match(item.description, /assess an existing Azure Static Web Apps app[\s\S]*move supported app code and configuration to Builder[\s\S]*compatibility gaps and manual steps[\s\S]*validate the destination app/);
   assert.match(item.description, /tool surface, supported app shapes, transfer scope, cutover, and rollback behavior remain undecided/);
   assert.match(item.description, /does not promise full feature parity, automatic transfer of authentication, custom domains, DNS, databases, or Functions, zero downtime, or destructive changes to the source app/);
@@ -842,6 +842,19 @@ test("completion sorting depends on completion dates and stable IDs, not edits o
   const groups = exports.completedGroups([undated, make("old", "2026-06-30"), make("new", "2026-11-09"), make("mid", "2026-10-01")]);
   assert.deepEqual(Array.from(groups, group => [group.label, Array.from(group.items, item => item.id)]),
     [["Q4 2026", ["new", "mid"]], ["Q2 2026", ["old"]], ["Completion date not recorded", ["undated"]]]);
+});
+
+test("public workflow labels show Done work as Shipped without changing the stored status", async () => {
+  const source = ts.transpileModule(await read("src/lib/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+  const exports = {};
+  runInNewContext(source, { exports, require: () => ({}) });
+  assert.deepEqual(Array.from(exports.workflows, exports.workflowLabel), ["Backlog", "In progress", "Shipped"]);
+  assert.deepEqual(Array.from(exports.workflows), ["Backlog", "In progress", "Done"]);
+  const board = await read("src/pages/roadmap.astro");
+  assert.match(board, /aria-label=\{workflowLabel\(workflow\)\}>/);
+  assert.match(board, /<h2>\{workflowLabel\(workflow\)\} <span data-column-count>/);
+  assert.match(await read("src/components/RoadmapDetails.astro"), /Work status: <strong>\{workflowLabel\(item\.data\.workflow\)\}<\/strong>/);
+  assert.match(await read("src/pages/search-index.json.ts"), /tags: \[workflowLabel\(item\.data\.workflow\), item\.data\.availability\]/);
 });
 
 test("estimated ETAs use calendar quarters independently of availability and are hidden for completed work", async () => {

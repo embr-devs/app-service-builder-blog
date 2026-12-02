@@ -1,6 +1,6 @@
 ---
 import ArticleComments from "./ArticleComments.astro";
-import { roadmapDiscussionKey, roadmapUrl, availabilityKey, estimatedEta, type RoadmapItem } from "../lib/roadmap";
+import { roadmapDiscussionKey, roadmapUrl, availabilityKey, estimatedEta, workflowLabel, type RoadmapItem } from "../lib/roadmap";
 interface Props { item: RoadmapItem; panel?: boolean; showComments?: boolean }
 const { item, panel = false, showComments = true } = Astro.props;
 ---
@@ -8,7 +8,7 @@ const { item, panel = false, showComments = true } = Astro.props;
   <p class="roadmap-item-number">Roadmap #{item.data.number}</p>
   <h2 id={panel ? "roadmap-panel-heading" : undefined}>{item.data.title}</h2>
   <p class="article-deck">{item.data.summary}</p>
-  <div class="roadmap-detail-state"><span>Work status: <strong>{item.data.workflow}</strong></span><span class="availability-label" data-release={availabilityKey(item.data.availability)}>{item.data.availability}{item.data.provisional && " (provisional)"}</span></div>
+  <div class="roadmap-detail-state"><span>Work status: <strong>{workflowLabel(item.data.workflow)}</strong></span><span class="availability-label" data-release={availabilityKey(item.data.availability)}>{item.data.availability}{item.data.provisional && " (provisional)"}</span></div>
   {estimatedEta(item) && <p>ETA: <strong>{estimatedEta(item)}</strong></p>}
 </header>
 <article class="roadmap-detail-body">

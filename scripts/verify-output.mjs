@@ -184,6 +184,16 @@ for (const item of roadmap) {
 const doneColumn = board.match(/<section\b[^>]*data-workflow="Done"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
 assert.equal([...doneColumn.matchAll(/<article\b[^>]*data-roadmap-card(?![^>]*\bhidden)[^>]*>/g)].length, Math.min(6, done.length), "Done column must show the six most recent completions.");
 assert.ok(doneColumn.includes(`View all ${done.length} completed`), "Done column must link to the full completed history.");
+assert.match(doneColumn, /^<section\b[^>]*aria-label="Shipped"[^>]*>\s*<h2>Shipped <span data-column-count>/, "Done column must be labeled Shipped.");
+for (const [name, html] of [["roadmap.html", board], ["roadmap/completed.html", await readFile(resolve(root, "roadmap/completed.html"), "utf8")]]) {
+  assert.doesNotMatch(html, /<h2>Done\b|aria-label="Done"|Work status: <strong>Done</, `${name} must show Done work as Shipped.`);
+  const templates = new Map([...html.matchAll(/<template data-roadmap-template="([^"]+)">([\s\S]*?)<\/template>/g)].map(match => [match[1], match[2]]));
+  assert.ok(done.every(item => templates.has(item.id)), `${name} must render a detail template for every completed item.`);
+  for (const item of roadmap.filter(item => templates.has(item.id))) {
+    const label = item.workflow === "Done" ? "Shipped" : item.workflow;
+    assert.ok(templates.get(item.id).includes(`Work status: <strong>${label}</strong>`), `${name} must label ${item.id} as ${label}.`);
+  }
+}
 assert.doesNotMatch(board, /roadmap-legend|Availability is shown separately|name="availability"/, "Board must not show availability legend or filter.");
 for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp", "portal-connector-setup"]) {
   const item = roadmap.find(item => item.id === id);

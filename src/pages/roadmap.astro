@@ -5,7 +5,7 @@ import RoadmapCard from "../components/RoadmapCard.astro";
 import RoadmapFilters from "../components/RoadmapFilters.astro";
 import RoadmapPanel from "../components/RoadmapPanel.astro";
 import RoadmapViews from "../components/RoadmapViews.astro";
-import { getRoadmap, workflows, completedItems, doneLimit } from "../lib/roadmap";
+import { getRoadmap, workflows, workflowLabel, completedItems, doneLimit } from "../lib/roadmap";
 const items = await getRoadmap();
 const done = completedItems(items);
 ---
@@ -18,8 +18,8 @@ const done = completedItems(items);
     <div class="roadmap-board">
       {workflows.map((workflow) => {
         const column = workflow === "Done" ? done : items.filter((item) => item.data.workflow === workflow);
-        return <section class="roadmap-column" data-roadmap-column data-workflow={workflow} data-limit={workflow === "Done" ? doneLimit : undefined} aria-label={workflow}>
-          <h2>{workflow} <span data-column-count>{column.length}</span></h2>
+        return <section class="roadmap-column" data-roadmap-column data-workflow={workflow} data-limit={workflow === "Done" ? doneLimit : undefined} aria-label={workflowLabel(workflow)}>
+          <h2>{workflowLabel(workflow)} <span data-column-count>{column.length}</span></h2>
           <div class="roadmap-items">{column.map((item, index) => <RoadmapCard item={item} hidden={workflow === "Done" && index >= doneLimit} />)}</div>
           <p class="roadmap-column-empty" data-column-empty hidden={column.length > 0}>No items in this column.</p>
           {workflow === "Done" && <a class="completed-link" href={sitePath("/roadmap/completed.html")}>View all {done.length} completed</a>}
