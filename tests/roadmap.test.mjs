@@ -7,7 +7,7 @@ import { z } from "astro/zod";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const items = JSON.parse(await read("src/content/roadmap.json"));
-const search = ts.transpileModule(await read("src/lib/search.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+const searchSource = ts.transpileModule(await read("src/lib/search.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 const compiled = ts.transpileModule(await read("src/scripts/roadmap.ts"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 
 const permanentIds = [
@@ -834,7 +834,14 @@ test("completion sorting depends on completion dates and stable IDs, not edits o
   const undated = { id: "undated", data: { workflow: "Done", availability: "Not yet available" } };
   const result = exports.completedItems([undated, make("z", "2026-10-08"), make("b", "2026-10-09"), make("a", "2026-10-09"), make("moved", "2026-10-10", "In progress")]);
   assert.deepEqual(Array.from(result, item => item.id), ["a", "b", "z", "undated"]);
-  assert.match(await read("src/components/RoadmapHistoryRow.astro"), /item\.data\.completedDate \?[\s\S]*Completion date not recorded/);
+  assert.match(await read("src/components/RoadmapHistoryRow.astro"), /item\.data\.completedDate\s*\?[\s\S]*Date not recorded/);
+  assert.equal(exports.completionQuarter(make("q", "2026-03-31")), "Q1 2026");
+  assert.equal(exports.completionQuarter(make("q", "2026-10-01")), "Q4 2026");
+  assert.equal(exports.completionQuarter(make("q", "2026-10-01", "In progress")), undefined);
+  assert.equal(exports.completionQuarter(undated), undefined);
+  const groups = exports.completedGroups([undated, make("old", "2026-06-30"), make("new", "2026-11-09"), make("mid", "2026-10-01")]);
+  assert.deepEqual(Array.from(groups, group => [group.label, Array.from(group.items, item => item.id)]),
+    [["Q4 2026", ["new", "mid"]], ["Q2 2026", ["old"]], ["Completion date not recorded", ["undated"]]]);
 });
 
 test("estimated ETAs use calendar quarters independently of availability and are hidden for completed work", async () => {
@@ -876,23 +883,43 @@ test("related roadmap scopes require existing public targets without changing di
   assert.match(details, /retain their own discussion threads/);
 });
 
-function fixture(historyPage = false) {
+function fixture(historyPage = false, { length = 14, search = "", pageSize = historyPage ? 15 : 0 } = {}) {
   const events = {};
   const input = { value: "", addEventListener: (type, fn) => { events[`input:${type}`] = fn; }, focus() {} };
   const select = { value: "", options: [{ value: "" }, { value: "GA" }], addEventListener: (type, fn) => { events[`select:${type}`] = fn; } };
   const form = { hidden: true, querySelector: selector => selector.startsWith("input") ? input : historyPage ? select : null, addEventListener: (type, fn) => { events[`form:${type}`] = fn; } };
   const result = {};
-  const cards = Array.from({ length: 14 }, (_, i) => ({
+  const cards = Array.from({ length }, (_, i) => ({
     hidden: i >= 6, dataset: { title: i === 13 ? "Older unique feature" : "New feature", summary: "Testing", availability: i % 2 ? "GA" : "Private preview" },
   }));
+  const groups = historyPage ? [cards.slice(0, 15), cards.slice(15)].map(members => ({ hidden: false, querySelectorAll: () => members })) : [];
   const count = {};
   const empty = {};
-  const column = { dataset: historyPage ? { workflow: "Done" } : { workflow: "Done", limit: "6" }, querySelectorAll: () => cards, querySelector: selector => selector === "[data-column-count]" ? count : empty };
-  const root = { hasAttribute: () => historyPage, querySelector: selector => selector === "[data-roadmap-form]" ? form : result, querySelectorAll: () => [column] };
+  const pagination = historyPage ? { hidden: true, links: [], replaceChildren(...links) { this.links = links; }, addEventListener: (type, fn) => { events[`pagination:${type}`] = fn; } } : null;
+  const column = { dataset: historyPage ? { workflow: "Done", ...(pageSize ? { pageSize: String(pageSize) } : {}) } : { workflow: "Done", limit: "6" },
+    querySelectorAll: selector => selector === "[data-completed-group]" ? groups : cards,
+    querySelector: selector => selector === "[data-column-count]" ? count : empty };
+  const root = { hasAttribute: () => historyPage,
+    querySelector: selector => selector === "[data-roadmap-form]" ? form : selector === "[data-roadmap-pagination]" ? pagination : selector.startsWith("[data-roadmap-card]") ? null : result,
+    querySelectorAll: () => [column] };
+  const location = { search, href: `https://blog.example/roadmap/completed.html${search}` };
+  const pushed = [];
   const exports = {};
-  runInNewContext(search, { exports });
-  runInNewContext(compiled, { exports: {}, require: () => exports, document: { querySelector: () => root }, location: { search: "", href: "https://blog.example/roadmap.html" }, URL, URLSearchParams, window: { history: { replaceState() {} }, addEventListener() {} } });
-  return { events, input, select, form, result, cards, count, empty };
+  runInNewContext(searchSource, { exports });
+  const document = { querySelector: () => root, createElement: () => ({ dataset: {}, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } }) };
+  const history = { replaceState: (_, __, url) => { location.href = String(url); location.search = new URL(url).search; },
+    pushState: (_, __, url) => { pushed.push(String(url)); location.href = String(url); location.search = new URL(url).search; } };
+  const MouseEvent = class {};
+  const Element = class {};
+  runInNewContext(compiled, { exports: {}, require: () => exports, document, location, URL, URLSearchParams, MouseEvent, Element, window: { history, addEventListener: (type, fn) => { events[`window:${type}`] = fn; } } });
+  const click = page => {
+    const link = { dataset: { page: String(page) } };
+    const target = Object.assign(new Element(), { closest: () => link });
+    let prevented = false;
+    events["pagination:click"](Object.assign(new MouseEvent(), { button: 0, target, preventDefault() { prevented = true; } }));
+    return prevented;
+  };
+  return { events, input, select, form, result, cards, groups, count, empty, pagination, location, pushed, click };
 }
 
 test("the board caps Done at six after filtering, exposes older matching completions, and clears filters", () => {
@@ -931,41 +958,80 @@ test("board cards are title-first and keep availability, summary, and engagement
   assert.doesNotMatch(filters, /roadmap-legend/);
 });
 
-test("completed history is not capped and availability remains independent of workflow", () => {
-  const f = fixture(true);
-  assert.equal(f.cards.filter(card => !card.hidden).length, 14);
+test("completed history filters across all items before paging, keeps the page in the URL, and resets on filter changes", () => {
+  const f = fixture(true, { length: 34 });
+  const visible = () => f.cards.flatMap((card, index) => card.hidden ? [] : [index]);
+  assert.deepEqual(visible(), Array.from({ length: 15 }, (_, i) => i));
+  assert.equal(f.result.textContent, "Showing 1\u201315 of 34 completed items.");
+  assert.equal(f.pagination.hidden, false);
+  assert.deepEqual(f.pagination.links.map(link => link.textContent), ["1", "2", "3", "Next"]);
+  assert.equal(f.pagination.links[0].attributes["aria-current"], "page");
+  assert.equal(f.pagination.links[3].href, "https://blog.example/roadmap/completed.html?page=2");
+  assert.equal(f.groups[1].hidden, true, "Quarter groups without rows on the current page are hidden.");
+  assert.equal(f.click(3), true);
+  assert.deepEqual(f.pushed, ["https://blog.example/roadmap/completed.html?page=3"]);
+  assert.deepEqual(visible(), [30, 31, 32, 33]);
+  assert.equal(f.result.textContent, "Showing 31\u201334 of 34 completed items.");
+  assert.deepEqual(f.pagination.links.map(link => link.textContent), ["Previous", "1", "2", "3"]);
+  assert.equal(f.groups[0].hidden, true);
   f.select.value = "GA";
   f.events["select:change"]();
-  assert.equal(f.cards.filter(card => !card.hidden).length, 7);
+  assert.equal(new URL(f.location.href).searchParams.get("page"), null);
+  assert.equal(new URL(f.location.href).searchParams.get("availability"), "GA");
+  assert.deepEqual(visible(), Array.from({ length: 15 }, (_, i) => i * 2 + 1));
+  assert.equal(f.result.textContent, "Showing 1\u201315 of 17 matching items (34 completed).");
   f.input.value = "does not exist";
   f.events["input:input"]();
   assert.equal(f.empty.hidden, false);
   assert.match(f.empty.textContent, /No completed items match your filters/);
+  assert.equal(f.pagination.hidden, true);
   f.events["form:reset"]({ preventDefault() {} });
-  assert.equal(f.cards.filter(card => !card.hidden).length, 14);
+  assert.equal(visible().length, 15);
   assert.equal(f.empty.hidden, true);
 });
 
-test("completed work has a dedicated list with filter and feature-panel contracts", async () => {
+test("completed history restores a deep-linked page, clamps invalid pages, and shows everything on one page", () => {
+  const deep = fixture(true, { length: 34, search: "?page=2" });
+  assert.equal(deep.cards.filter(card => !card.hidden).length, 15);
+  assert.equal(deep.cards[15].hidden, false);
+  assert.equal(deep.result.textContent, "Showing 16\u201330 of 34 completed items.");
+  for (const page of ["99", "0", "abc"]) {
+    const f = fixture(true, { length: 34, search: `?page=${page}` });
+    assert.equal(f.cards[page === "99" ? 30 : 0].hidden, false, page);
+  }
+  const back = fixture(true, { length: 34 });
+  back.location.search = "?page=2";
+  back.events["window:popstate"]();
+  assert.equal(back.cards[15].hidden, false);
+  assert.equal(back.cards[0].hidden, true);
+  const small = fixture(true);
+  assert.equal(small.cards.filter(card => !card.hidden).length, 14);
+  assert.equal(small.pagination.hidden, true);
+  assert.equal(small.result.textContent, "Showing 1\u201314 of 14 completed items.");
+});
+
+test("completed work renders compact quarter-grouped rows with progressive pagination and feature panels", async () => {
   const page = await read("src/pages/roadmap/completed.astro");
-  assert.match(page, /<ol class="completed-list" role="list">/);
-  assert.match(page, /<RoadmapHistoryRow item=\{item\}/);
+  assert.match(page, /<section class="completed-group" data-completed-group>/);
+  assert.match(page, /<ol class="completed-list" role="list">\{group\.items\.map\(\(item\) => <RoadmapHistoryRow item=\{item\}/);
+  assert.match(page, /data-page-size=\{historyPageSize\}/);
+  assert.match(page, /<nav class="roadmap-pagination" data-roadmap-pagination aria-label="Completed work pages" hidden><\/nav>/);
   assert.match(page, /<RoadmapFilters history/);
   assert.match(page, /<RoadmapPanel items=\{items\}/);
-  assert.doesNotMatch(page, /completed-grid|history-count|<RoadmapCard/);
+  assert.doesNotMatch(page, /completed-grid|history-count|<RoadmapCard|Availability is shown separately/);
   const row = await read("src/components/RoadmapHistoryRow.astro");
   for (const attribute of ["data-roadmap-card", "data-title", "data-summary", "data-availability", "data-workflow", "data-completed", "data-id"]) {
     assert.ok(row.includes(attribute), attribute);
   }
-  assert.match(row, /href=\{roadmapUrl\(item\.id\)\}/);
+  assert.match(row, /<h3><a href=\{roadmapUrl\(item\.id\)\}>\{item\.data\.title\}<\/a><\/h3>/);
   assert.match(row, /<time datetime=\{item\.data\.completedDate\}/);
-  assert.match(row, /item\.data\.provisional && " \(provisional\)"/);
-  assert.match(row, /<ArticleEngagement slug=\{item\.id\} kind="roadmap"/);
+  assert.doesNotMatch(row, /availability-label|roadmap-item-number|ArticleEngagement|<p>\{item\.data\.summary\}/);
+  assert.match(await read("src/lib/roadmap.ts"), /export const historyPageSize = 15;/);
   const styles = await read("src/styles/discovery.css");
   assert.match(styles, /\.completed-row \{ position: relative;/);
   assert.match(styles, /\.completed-row h3 a::after \{ content: ""; position: absolute; inset: 0; cursor: pointer;/);
   assert.match(styles, /\.completed-row:has\(h3 a:focus-visible\) \{ outline: 2px solid var\(--violet\)/);
-  assert.match(styles, /\.completed-row \.article-engagement a \{ position: relative; z-index: 1;/);
+  assert.match(styles, /\.roadmap-pagination a \{[^}]*min-width: 44px; min-height: 44px;/);
 });
 
 test("roadmap and completed work have explicit two-way view navigation", async () => {
