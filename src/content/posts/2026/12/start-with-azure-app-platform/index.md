@@ -32,7 +32,7 @@ copilot plugin install azure-app-platform@awesome-copilot
 
 Reopen Copilot, start a new chat, and ask it to **open Azure App Platform**. These steps refer to [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
 
-**What we've verified so far:** We opened the v0.5.9 canvas and created an app from each Builder starter. Local runs and Azure deployment checks are still pending.
+**What we've verified so far:** We opened the v0.5.9 canvas and created an app from each Builder starter. The Vite site ran locally, and Builder reported a successful deployment. The hosted page and health endpoint are not yet verified, and the AI Gateway checks are still in progress.
 
 <!-- Editorial: add the publication-safe canvas screenshot once available. -->
 
@@ -53,7 +53,9 @@ Open `http://localhost:8080/` and check that `/health` responds. The preview ser
 
 For Azure, use the [Builder portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) with the generated source root. The GitHub-backed path requires an authorized repository; for local source, see the [ZIP deployment guide](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Once the deployment is active, open the hosted page and check `/health` again. A successful local build or a green deployment status alone doesn't tell you what the hosted URL serves.
 
-<!-- Editorial: add verified Vite local and Azure outcomes and a publication-safe screenshot. -->
+**What happened in our test:** The site ran locally, and Builder marked the deployment successful. The hosted URL redirected to Microsoft sign-in, so we did not verify that the deployed page rendered or that `/health` responded. If your app requires sign-in, check both with an authorized account rather than turning off authentication just to get a response.
+
+<!-- Editorial: add a publication-safe Vite screenshot. -->
 
 ## Path 2: Run a chat app with a model and a tool
 
