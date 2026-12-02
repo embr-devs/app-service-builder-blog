@@ -32,7 +32,9 @@ copilot plugin install azure-app-platform@awesome-copilot
 
 Reopen Copilot, start a new chat, and ask it to **open Azure App Platform**. These steps refer to [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
 
-**What we verified:** The v0.5.9 canvas opened, and both Builder starters appeared in the catalog. We stopped before creating the app worktrees, so the local run and Azure deployment steps below are based on the template and Builder documentation, not completed deployments.
+**What we've verified so far:** We opened the v0.5.9 canvas and created an app from each Builder starter. Local runs and Azure deployment checks are still pending.
+
+<!-- Editorial: add the publication-safe canvas screenshot once available. -->
 
 ## Path 1: Serve a static Vite site
 
@@ -51,6 +53,8 @@ Open `http://localhost:8080/` and check that `/health` responds. The preview ser
 
 For Azure, use the [Builder portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) with the generated source root. The GitHub-backed path requires an authorized repository; for local source, see the [ZIP deployment guide](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Once the deployment is active, open the hosted page and check `/health` again. A successful local build or a green deployment status alone doesn't tell you what the hosted URL serves.
 
+<!-- Editorial: add verified Vite local and Azure outcomes and a publication-safe screenshot. -->
+
 ## Path 2: Run a chat app with a model and a tool
 
 Choose [**App Service Builder: Agent & AI Gateway**](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway). This starter runs a FastAPI web service and uses Microsoft Agent Framework to stream chat responses. Model requests go through Azure AI Gateway. A separate Azure Functions hosted skill exposes `analyze_text` over the Model Context Protocol (MCP), so the app has a tool that can analyze text without making a model call of its own.
@@ -58,6 +62,8 @@ Choose [**App Service Builder: Agent & AI Gateway**](https://github.com/Azure-Sa
 In the canvas, use **Connect** to select an authorized gateway and model, then use **Run** to start the app. Follow Local Readiness for missing prerequisites such as Azure Functions Core Tools (`func`) and Azurite. Open the app at the URL shown in Run; the starter defaults to `http://127.0.0.1:8080/`. If the page loads but chat fails, check the gateway and the hosted skill separately; the template can return `503` from the chat endpoint when either dependency is unavailable. Use non-sensitive text and try the direct text-analysis tool before chat. That separates skill connectivity from the model call.
 
 For Azure, the generated `builder.yaml` tells Builder to run the Python web component on port `8080` and probe `/health`. The gateway and hosted skill still need their own reachable endpoints and appropriate credentials. Use the template's [app settings](https://github.com/Azure-Samples/azure-app-platform-templates/blob/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway/config.py), such as `AI_GATEWAY_BASE_URL`, `AI_GATEWAY_MODEL`, and `MCP_SKILL_URL`, for the deployed configuration. Don't commit local `.env` files or reuse a `localhost` tool URL in the deployed app. Verify the hosted page, the direct tool, and a live chat response separately. A healthy web process is not proof that its dependencies work.
+
+<!-- Editorial: add verified AI Gateway local and Azure outcomes and a publication-safe screenshot. -->
 
 ## Start with the smallest path that proves your idea
 
