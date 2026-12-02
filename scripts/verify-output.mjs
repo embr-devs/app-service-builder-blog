@@ -154,7 +154,7 @@ for (const [html, items] of [[board, roadmap], [history, done]]) {
     assert.ok(html.includes(`data-roadmap-template="${item.id}"`), `Missing roadmap panel: ${item.id}`);
     assert.ok(html.includes(`id="feature-${item.id}"`), `Missing no-JavaScript feature detail: ${item.id}`);
     assert.ok(html.includes(`data-term="/roadmap/${item.id}.html"`), `Roadmap discussion identity changed: ${item.id}`);
-    assert.ok(html.includes(html === board ? `Roadmap #${item.number}</p>` : `aria-label="Roadmap item ${item.number}"`), `Roadmap number changed: ${item.id}`);
+    assert.ok(html.includes(`Roadmap #${item.number}</p>`), `Roadmap number changed: ${item.id}`);
     if (item.publicLink) assert.ok(html.includes(`href="${item.publicLink}"`), `Missing public guide: ${item.id}`);
     const card = html.match(new RegExp(`<(?:article|li)\\b[^>]*data-id="${item.id}"[^>]*>`))?.[0];
     assert.ok(card?.includes(`data-workflow="${item.workflow}"`), `Roadmap workflow drift: ${item.id}`);
@@ -227,8 +227,30 @@ for (const id of ["create-and-connect-external-services", "custom-error-pages", 
   const entry = searchEntries.find(entry => entry.kind === "Roadmap" && entry.url === withBasePath(`/roadmap.html?item=${id}#feature-${id}`, base));
   assert.equal(entry?.title, `#${item.number} ${item.title}`);
 }
+const historyRows = [...history.matchAll(/<li\b[^>]*data-roadmap-card[^>]*>[\s\S]*?<\/li>/g)].map(match => match[0]);
+assert.equal(historyRows.length, done.length, "Every completed item must render as a row without JavaScript.");
+for (const row of historyRows) {
+  const item = done.find(item => row.includes(`data-id="${item.id}"`));
+  assert.ok(item, "Unknown completed row.");
+  assert.ok(row.includes(`>${item.title}</a></h3>`), `Completed row must lead with the title: ${item.id}`);
+  assert.ok(row.includes(item.completedDate ? `Completed <time datetime="${item.completedDate}">` : "Date not recorded"), `Completed row date: ${item.id}`);
+  assert.doesNotMatch(row, /availability-label|roadmap-item-number|article-engagement|<p>[^<]*<\/p>\s*<p/, `Completed row face must stay compact: ${item.id}`);
+  assert.ok(!row.replace(/<[^>]*>/g, "").includes(item.summary), `Completed row must keep the summary in details: ${item.id}`);
+  assert.ok(!/\shidden(?:[\s>=])/.test(row.match(/<li\b[^>]*>/)[0]), `No-JavaScript history must show every row: ${item.id}`);
+}
+const quarterOf = item => item.completedDate ? `Q${Math.ceil(Number(item.completedDate.slice(5, 7)) / 3)} ${item.completedDate.slice(0, 4)}` : "Completion date not recorded";
+const groups = [...history.matchAll(/<section\b[^>]*data-completed-group[^>]*>\s*<h2>([^<]+)<\/h2>([\s\S]*?)<\/ol>\s*<\/section>/g)];
+assert.deepEqual(groups.map(match => match[1]), [...new Set(historyRows.map(row => quarterOf(done.find(item => row.includes(`data-id="${item.id}"`)))))],
+  "Completed history must be grouped by completion quarter, newest first, with undated work last.");
+for (const [, label, body] of groups) {
+  for (const item of done.filter(item => body.includes(`data-id="${item.id}"`))) assert.equal(quarterOf(item), label, `Wrong quarter group: ${item.id}`);
+}
+assert.match(history, /data-page-size="15"/, "Completed history must paginate 15 items per page.");
+assert.match(history, /<nav class="roadmap-pagination" data-roadmap-pagination aria-label="Completed work pages" hidden><\/nav>/,
+  "Pagination must be a progressive enhancement hidden without JavaScript.");
+assert.doesNotMatch(history, /Availability is shown separately/);
 const undatedRow = history.match(/<li\b[^>]*data-id="custom-stopped-app-pages"[^>]*>[\s\S]*?<\/li>/)?.[0];
-assert.ok(undatedRow?.includes("Completion date not recorded"), "Unknown completion must be explicit.");
+assert.ok(undatedRow?.includes("Date not recorded"), "Unknown completion must be explicit.");
 assert.ok(!undatedRow.includes("<time") && !undatedRow.includes("data-completed="), "Undated completion must not fabricate a timestamp.");
 const historyCards = [...history.matchAll(/<li\b[^>]*data-id="[^"]+"[^>]*>/g)].map(match => match[0]);
 const firstUndated = historyCards.findIndex(card => !card.includes("data-completed="));
@@ -239,7 +261,7 @@ assert.equal(runtimeLogs?.workflow, "Done");
 assert.equal(runtimeLogs?.availability, "Public preview");
 assert.equal(runtimeLogs?.completedDate, undefined);
 const runtimeRow = history.match(/<li\b[^>]*data-id="runtime-logs"[^>]*>[\s\S]*?<\/li>/)?.[0];
-assert.ok(runtimeRow?.includes("Completion date not recorded") && !runtimeRow.includes("<time"),
+assert.ok(runtimeRow?.includes("Date not recorded") && !runtimeRow.includes("<time"),
   "Accepted runtime logs must appear in history without an invented completion date.");
 assert.match(board, /following or reconnecting may miss or repeat lines/);
 assert.match(board, /does not establish distinct stdout\/stderr attribution, complete process-output capture, or qualification of a particular deployed build/);
@@ -256,7 +278,7 @@ assert.equal(connector?.workflow, "Done");
 assert.equal(connector?.availability, "Public preview");
 assert.equal(connector?.completedDate, undefined);
 const connectorRow = history.match(/<li\b[^>]*data-id="managed-connector-integration"[^>]*>[\s\S]*?<\/li>/)?.[0];
-assert.ok(connectorRow?.includes("Completion date not recorded"), "Connector completion must remain undated.");
+assert.ok(connectorRow?.includes("Date not recorded"), "Connector completion must remain undated.");
 assert.ok(!connectorRow.includes("<time") && !connectorRow.includes("data-completed="), "Connector review must not invent a completion date.");
 for (const [id, workflow, availability] of [
   ["azure-resources", "In progress", "Not yet available"],

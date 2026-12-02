@@ -4,18 +4,25 @@ import RoadmapHistoryRow from "../../components/RoadmapHistoryRow.astro";
 import RoadmapFilters from "../../components/RoadmapFilters.astro";
 import RoadmapPanel from "../../components/RoadmapPanel.astro";
 import RoadmapViews from "../../components/RoadmapViews.astro";
-import { getRoadmap, completedItems } from "../../lib/roadmap";
-const items = completedItems(await getRoadmap());
+import { getRoadmap, completedItems, completedGroups, historyPageSize } from "../../lib/roadmap";
+const roadmap = await getRoadmap();
+const items = completedItems(roadmap);
+const groups = completedGroups(roadmap);
 ---
 <SiteLayout title="Completed work" description="The full history of completed App Service Builder roadmap items.">
   <main id="main" class="page-shell roadmap-page completed-page" data-roadmap data-history>
-    <header class="roadmap-heading"><h1>Completed work.</h1><p>Completed roadmap items, newest recorded completion first; undated items follow. Availability is shown separately for each feature.</p></header>
+    <header class="roadmap-heading"><h1>Completed work.</h1><p>Completed roadmap items, newest first, grouped by completion quarter. Select an item for its details and availability.</p></header>
     <RoadmapViews view="completed" />
     <RoadmapFilters history />
-    <section data-roadmap-column data-workflow="Done" aria-labelledby="completed-list-heading">
-      <h2 id="completed-list-heading" class="sr-only">Completed features</h2>
-      <ol class="completed-list" role="list">{items.map((item) => <RoadmapHistoryRow item={item} />)}</ol>
+    <section class="completed-history" data-roadmap-column data-workflow="Done" data-page-size={historyPageSize} aria-label="Completed features">
+      {groups.map((group) => (
+        <section class="completed-group" data-completed-group>
+          <h2>{group.label}</h2>
+          <ol class="completed-list" role="list">{group.items.map((item) => <RoadmapHistoryRow item={item} />)}</ol>
+        </section>
+      ))}
       <p class="roadmap-column-empty" data-column-empty hidden={items.length > 0}>No completed items yet. We will add work here once completion is confirmed.</p>
+      <nav class="roadmap-pagination" data-roadmap-pagination aria-label="Completed work pages" hidden></nav>
     </section>
   </main>
   <RoadmapPanel items={items} />
