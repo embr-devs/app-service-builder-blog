@@ -131,9 +131,9 @@ test("all 68 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 65);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [21, 21, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [39, 1, 25, 0]);
+  assert.equal(published.length, 64);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [21, 20, 23]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -195,7 +195,7 @@ test("withdrawn items retain identities but are excluded from all public roadmap
   const exports = {};
   runInNewContext(source, { exports, require: () => ({ getCollection: async () => items.map(item => ({ id: item.id, data: item })) }) });
   const published = await exports.getRoadmap();
-  for (const [id, number] of [["public-preview-portal-ux", 53], ["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64]]) {
+  for (const [id, number] of [["azure-policy-built-ins", 41], ["public-preview-portal-ux", 53], ["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64]]) {
     const retained = items.find(item => item.id === id);
     assert.equal(retained.number, number);
     assert.equal(retained.draft, true);
@@ -296,20 +296,22 @@ test("current-state additions are bounded, undated and unavailable without expos
   }
 });
 
-test("Policy integration and catalog share planning while retaining distinct public identities and feedback", () => {
+test("the Azure Policy catalog alias is withdrawn from the public roadmap while its ID, number, and discussion key stay reserved", () => {
   const umbrella = items.find(item => item.id === "azure-policy-support");
   const catalog = items.find(item => item.id === "azure-policy-built-ins");
   assert.equal(umbrella.number, 36);
+  assert.equal(umbrella.title, "Azure Policy support");
+  assert.equal(umbrella.draft, undefined);
+  assert.equal(umbrella.relatedItem, undefined);
+  assert.doesNotMatch(umbrella.description, /roadmap #41/);
   assert.equal(catalog.number, 41);
-  assert.equal(umbrella.relatedItem, catalog.id);
-  assert.equal(catalog.relatedItem, umbrella.id);
+  assert.equal(catalog.draft, true);
+  assert.ok(!items.some(item => !item.draft && item.relatedItem === catalog.id));
   for (const item of [umbrella, catalog]) {
     assert.equal(item.workflow, "In progress");
     assert.equal(item.availability, "Not yet available");
     assert.equal(item.completedDate, undefined);
   }
-  assert.match(umbrella.description, /distinct customer scope within this shared governance plan/);
-  assert.match(catalog.description, /distinct sub-scope of the broader Azure Policy integration/);
   assert.doesNotMatch(umbrella.title + umbrella.summary + umbrella.description, /legacy|deprecated|retired/i);
 });
 
@@ -742,7 +744,7 @@ test("governance, diagnostics, storage, and billing additions have confirmed pla
     assert.equal(item.availability, "Not yet available");
     assert.equal(item.provisional, false);
     assert.equal(item.completedDate, undefined);
-    assert.equal(item.draft, undefined);
+    assert.equal(item.draft, id === "azure-policy-built-ins" ? true : undefined);
     assert.equal(item.publicLink, id === "azure-policy-support" ? "https://builder.appservice.azure.com/docs/guides/security/#govern-resource-metadata" : undefined);
     assert.match(item.rationale, id === "azure-policy-support" ? /reconfirmed[\s\S]*November 4, 2026/ : /confirmed[\s\S]*November 1, 2026/);
     assert.match(item.rationale, /no public delivery date/i);
@@ -759,7 +761,6 @@ test("planned integrations retain undecided scope and do not imply existing capa
   assert.match(policy.description, /Broader service-specific policy coverage remains under qualification/);
   assert.match(policy.description, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
   assert.match(policy.description, /Supported service-specific policies, resource aliases, policy effects, and configuration still need definition and qualification/);
-  assert.match(policy.description, /built-in policy inventory is a distinct customer scope within this shared governance plan/);
   assert.match(policy.description, /required tags do not establish application-authentication policies or build approval gates/);
   assert.match(policy.rationale, /qualification beyond current narrow generic required-tag enforcement, not delivery of broader policy integration or a Builder-specific policy catalog/);
   const builtIns = byId.get("azure-policy-built-ins");

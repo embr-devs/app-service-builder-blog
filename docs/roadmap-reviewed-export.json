@@ -9,7 +9,6 @@
     {"stableId":"azure-activity-logs","title":"Enable Azure Activity Logs","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"azure-cli-integration","title":"Azure CLI extension","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"azure-cli-native-commands","title":"Move az CLI extension to core CLI","workflow":"Backlog","availability":"NotYetAvailable"},
-    {"stableId":"azure-policy-built-ins","title":"Azure Policy support","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"azure-policy-support","title":"Azure Policy support","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"azure-powershell-integration","title":"Azure PowerShell support","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"azure-resources","title":"ARM support","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},

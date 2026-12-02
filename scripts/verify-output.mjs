@@ -275,7 +275,7 @@ assert.ok(runtimeRow?.includes("Date not recorded") && !runtimeRow.includes("<ti
   "Accepted runtime logs must appear in history without an invented completion date.");
 assert.match(board, /following or reconnecting may miss or repeat lines/);
 assert.match(board, /does not establish distinct stdout\/stderr attribution, complete process-output capture, or qualification of a particular deployed build/);
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-policy-built-ins", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
   assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration", "vnet-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
@@ -283,6 +283,9 @@ for (const id of ["azure-policy-support", "defender-for-cloud-support", "applica
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
+assert.ok(!board.includes("azure-policy-built-ins") && !history.includes("azure-policy-built-ins"),
+  "The withdrawn Azure Policy catalog alias must not render publicly.");
+assert.ok(!searchEntries.some(entry => entry.url.includes("azure-policy-built-ins")), "The withdrawn Azure Policy catalog alias must not be searchable.");
 const connector = roadmap.find(item => item.id === "managed-connector-integration");
 assert.equal(connector?.workflow, "Done");
 assert.equal(connector?.availability, "Public preview");
@@ -345,7 +348,6 @@ assert.match(board, /Azure Activity Log already records sampled Builder ARM reso
 assert.match(board, /Require a tag on resources policy can deny a Builder app resource update when its required tag is missing/);
 assert.match(board, /Broader service-specific policy coverage remains under qualification/);
 assert.match(board, /does not establish broad compliance assurance or a shipped Builder-specific policy pack/);
-assert.match(board, /built-in definitions, supported scenarios, effects, aliases, assignability, and documentation still need selection, delivery, and qualification/);
 assert.match(board, /the existing preview offer remains unchanged/);
 assert.match(board, /not live charging or a completed billing implementation/);
 assert.match(board, /outbound VNet integration is not available today/);
