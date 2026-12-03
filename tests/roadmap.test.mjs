@@ -29,6 +29,7 @@ const permanentIds = [
   "create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages",
   "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses",
   "rayfin-integration", "github-enterprise-cloud", "http-request-logs", "portal-connector-setup",
+  "route-based-sign-in-rules", "mcp-server-authorization",
 ];
 const publicGuides = new Set([
   "https://github.com/microsoft/azure-app-service-builder/issues/29",
@@ -48,12 +49,12 @@ const publicGuides = new Set([
   "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 68 retained records preserve permanent IDs while only approved items are public", () => {
-  assert.equal(items.length, 68);
-  assert.equal(new Set(items.map(item => item.id)).size, 68);
-  assert.equal(new Set(items.map(item => item.number)).size, 68);
+test("all 70 retained records preserve permanent IDs while only approved items are public", () => {
+  assert.equal(items.length, 70);
+  assert.equal(new Set(items.map(item => item.id)).size, 70);
+  assert.equal(new Set(items.map(item => item.number)).size, 70);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 68 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 70 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -131,9 +132,9 @@ test("all 68 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 64);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [21, 20, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 1, 25, 0]);
+  assert.equal(published.length, 66);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 20, 23]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [40, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -189,6 +190,23 @@ test("portal connector discovery and app-create service selection remain unavail
   assert.match(portalConnectors.description, /directly in the Builder portal, rather than configuring it separately in the Connector Namespace portal/);
   assert.match(portalConnectors.description, /Backlog for discovery; supported connectors, setup steps, and permissions remain to be defined/);
   assert.match(portalConnectors.description, /does not promise automatic owner consent or permission grants, a particular connector or provider catalog, or broad SaaS coverage/);
+});
+test("route-based authentication and MCP server authorization are separate, unavailable Backlog plans with estimated ETAs", () => {
+  const route = items.find(item => item.id === "route-based-sign-in-rules");
+  const mcp = items.find(item => item.id === "mcp-server-authorization");
+  assert.deepEqual([route.number, route.title, mcp.number, mcp.title], [69, "route-based authentication", 70, "MCP server authorization"]);
+  for (const item of [route, mcp]) {
+    assert.equal(item.draft, undefined);
+    assert.equal(item.workflow, "Backlog");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.estimatedQuarter, "2027-Q1");
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.description, /not available today/);
+  }
+  assert.match(route.summary, /\/api\/\* or \/mcp can bypass platform sign-in or use different sign-in settings/);
+  assert.match(mcp.summary, /OAuth authorization for Model Context Protocol \(MCP\) servers hosted on Builder, building on route-based authentication/);
+  assert.match(mcp.description, /distinct from the Builder documentation MCP server/);
 });
 test("static outbound IPs stay withdrawn as closed and not planned, recommending VNet integration plus NAT Gateway", () => {
   const item = items.find(item => item.id === "stable-outbound-ip-addresses");
@@ -821,7 +839,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 23);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 25);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Closed", closedReason: "Not planned", draft: true }).success, true);
   assert.ok(items.filter(item => !item.draft).every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
   assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["stable-outbound-ip-addresses", true, "Not planned"]]);
