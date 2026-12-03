@@ -46,7 +46,9 @@ You'll need an Azure subscription and permission to create or use the resources 
 
 Choose [**App Service Builder: Vite Starter**](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-vite). It starts with a single web capability and no gateway or model to connect.
 
-Open **Run** in the canvas, then open the web app and check that `/health` responds. The Vite build outputs to `dist/`, which Builder serves through the `site` component in `builder.yaml`.
+Open the **Run** tab in the canvas and select **Run app**. When the app is running, open the local URL shown in the canvas, then add `/health` to that URL to check that it responds. At this point, the app is running only on your machine; you haven't deployed it to App Service Builder yet.
+
+The Vite build outputs to `dist/`, which Builder serves through the `site` component in `builder.yaml` when you deploy.
 
 ![The local Builder Lab page shows a Vite build checklist for type-checking the source, generating dist, and inspecting the output.](./media/vite-running-locally.webp)
 
