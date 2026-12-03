@@ -34,6 +34,10 @@ Reopen Copilot, start a new chat, and ask it to **open Azure App Platform**. The
 
 You'll need an Azure subscription and permission to create or use the resources you choose to deploy. Check [Builder's current region availability](https://builder.appservice.azure.com/docs/resources/regions/) before creating an app.
 
+![The Azure App Platform Build view shows the Vite app running locally, with source tabs for index.html, builder.yaml, and azure-app.yaml.](./media/canvas-build.webp)
+
+*The Azure App Platform canvas in GitHub Copilot brings the starter's source and manifests into one view. The workspace name is redacted.*
+
 ## Path 1: Serve a static Vite site
 
 Choose [**App Service Builder: Vite Starter**](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-vite). It starts with a single web capability and no gateway or model to connect.
@@ -49,6 +53,10 @@ npm run preview
 
 Open `http://localhost:8080/` and check that `/health` responds. The preview server uses the same port as the canvas run, so stop one before starting the other. The build writes to `dist/`; the `site` component in `builder.yaml` tells Builder to serve those files. Node.js is the build toolchain here, not a server the site needs once deployed.
 
+![The local Builder Lab page shows a Vite build checklist for type-checking the source, generating dist, and inspecting the output.](./media/vite-running-locally.webp)
+
+*Builder Lab, the app we built from the Vite starter, running locally before deployment.*
+
 For Azure, use the [Builder portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) with the generated source root. The GitHub-backed path requires an authorized repository; for local source, see the [ZIP deployment guide](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Once the deployment is active, open the hosted page and check `/health` again. A successful local build or a green deployment status alone doesn't tell you what the hosted URL serves.
 
 On our deployment, the hosted page loaded and `/health` returned HTTP `200`. Those are two separate checks: the page tells you what visitors see, and `/health` gives you a simple endpoint to verify after a deployment. If visitor sign-in is enabled, use an authorized account.
@@ -62,6 +70,10 @@ In the canvas, use **Connect** to choose an authorized gateway and model that su
 On Azure, deploy the Functions skill separately and connect it and the gateway to the web app. The template's [app settings](https://github.com/Azure-Samples/azure-app-platform-templates/blob/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway/config.py) include `AI_GATEWAY_BASE_URL`, `AI_GATEWAY_MODEL`, and `MCP_SKILL_URL`. Use reachable endpoints and authorized credentials, not local `.env` files in source control or a `localhost` tool URL in the deployed app. The generated `builder.yaml` tells Builder to run the web service on port `8080` and probe `/health`.
 
 We left Builder's default Microsoft Entra sign-in enabled for this app. After signing in, I confirmed that the hosted chat responded with our dedicated gateway and successfully called `analyze_text`. When testing your own deployment, check the page, the direct tool, and a chat request that uses the tool. A healthy web process alone doesn't tell you whether the model and the tool are reachable.
+
+![The deployed chat shows the analyze_text result for a short sample, including 57 characters, nine words, and a one-line summary.](./media/hosted-chat-tool-result.webp)
+
+*The deployed chat returns text metrics from the hosted skill.*
 
 ## Start with the smallest path that proves your idea
 
