@@ -1,7 +1,7 @@
 ---
 title: "Get started with Azure App Platform and App Service Builder"
 summary: "Use the Azure App Platform canvas in the GitHub Copilot app to take a Vite site or a Python chat app from a starter template to Azure."
-date: 2026-12-02
+date: 2026-12-03
 author: jordan-selig
 tags: [getting-started, tutorials]
 featured: false
