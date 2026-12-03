@@ -64,7 +64,7 @@ To deploy, open the app's **Deploy** tab in the Azure App Platform canvas and se
 
 *The canvas reports the deployment result and hosted app details.*
 
-On our deployment, the hosted page loaded and `/health` returned HTTP `200`. Those are two separate checks: the page tells you what visitors see, and `/health` gives you a simple endpoint to verify after a deployment. If visitor sign-in is enabled, use an authorized account.
+On our deployment, the hosted page loaded and `/health` returned HTTP `200`. Those are two separate checks: the page tells you what visitors see, and `/health` gives you a simple endpoint to verify after a deployment.
 
 ## Path 2: Run a chat app with a model and a tool
 
