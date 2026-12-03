@@ -101,6 +101,8 @@ After both deployments, open the hosted URL from the canvas. I confirmed the cha
 
 If you want to get from code to a hosted URL, start with Vite. It lets you learn the canvas and Builder without needing a gateway or a hosted skill. If your app needs a model and a tool, start with the AI Gateway template to see how those pieces connect to a web app on Azure.
 
+The goal of Azure App Platform is to give you a starting point informed by guidance and recommendations from the Microsoft teams that build these services. Use the template to see how the pieces fit together, then adapt the code and configuration to your app's needs. You don't have to keep every component the starter includes.
+
 App Service Builder is in [preview for development and testing](https://builder.appservice.azure.com/docs/resources/preview/), not production workloads. Connected Azure services can incur their own charges. When you're finished, remove only the test resources you created and no longer need. Deleting the local canvas worktree does not delete Azure resources, and deleting the Builder app does not remove a separately provisioned gateway or skill.
 
 Ready to try it? Pick a starter from the [Azure App Platform template catalog](https://github.com/Azure-Samples/azure-app-platform-templates), run it locally, then open **Deploy** in the canvas. See the [App Service Builder documentation](https://builder.appservice.azure.com/docs/) for more on how Builder hosts your web app.
