@@ -1,6 +1,6 @@
 ---
 title: "Get started with Azure App Platform and App Service Builder"
-summary: "Use the Azure App Platform canvas in GitHub Copilot to take a Vite site or a Python chat app from a starter template to Azure."
+summary: "Use the Azure App Platform canvas in the GitHub Copilot app to take a Vite site or a Python chat app from a starter template to Azure."
 date: 2026-12-02
 author: jordan-selig
 tags: [getting-started, tutorials]
@@ -12,9 +12,9 @@ image:
   alt: "Two app windows, one showing a web page and the other a chat with connected services, sit on the same hosting layer."
 ---
 
-Writing the first version of an app has never been faster. Getting it onto Azure is still where many projects stall: you have to choose a hosting service, connect a model, add tools, and figure out how all of those pieces fit together before anyone can open a URL. The Azure App Platform effort is designed to make that path shorter. It pairs starter templates that show how Azure services connect with a canvas in GitHub Copilot, so you can go from an idea to a running app while seeing the whole system take shape.
+Writing the first version of an app has never been faster. Getting it onto Azure is still where many projects stall: you have to choose a hosting service, connect a model, add tools, and figure out how all of those pieces fit together before anyone can open a URL. The Azure App Platform effort is designed to make that path shorter. It pairs starter templates that show how Azure services connect with a canvas in the GitHub Copilot app, so you can go from an idea to a running app while seeing the whole system take shape.
 
-Two templates in the [starter catalog](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d) use App Service Builder. Start with Vite if you want to go from source code to a hosted page without a backend. Choose the Python chat starter if you want to see how an Azure-hosted app calls a model and a tool. We ran both locally and deployed both web components through Builder.
+Two templates in the [starter catalog](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d) use App Service Builder. Start with Vite if you want to go from source code to a hosted page without a backend. Choose the Python chat starter if you want to see how an Azure-hosted app calls a model and a tool. In this post, we'll walk through both starters, from creating each app in the canvas to running it locally and deploying its web component with Builder. Along the way, you'll see how the canvas, the templates, and Builder work together so you can choose the right starting point for your own app.
 
 ## What the canvas does, and where Builder fits
 
@@ -30,13 +30,13 @@ In the GitHub Copilot app, go to **Customize → Plugins** and install **Azure A
 copilot plugin install azure-app-platform@awesome-copilot
 ```
 
-Reopen Copilot, start a new chat, and ask it to **open Azure App Platform**. These steps refer to [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
+Reopen the GitHub Copilot app, start a new chat, and ask it to **open Azure App Platform**. These steps refer to [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
 
 You'll need an Azure subscription and permission to create or use the resources you choose to deploy. Check [Builder's current region availability](https://builder.appservice.azure.com/docs/resources/regions/) before creating an app.
 
 ![The Azure App Platform Build view shows the Vite app running locally, with source tabs for index.html, builder.yaml, and azure-app.yaml.](./media/canvas-build.webp)
 
-*The Azure App Platform canvas in GitHub Copilot brings the starter's source and manifests into one view. The workspace name is redacted.*
+*The Azure App Platform canvas in the GitHub Copilot app brings the starter's source and manifests into one view. The workspace name is redacted.*
 
 ## Path 1: Serve a static Vite site
 
