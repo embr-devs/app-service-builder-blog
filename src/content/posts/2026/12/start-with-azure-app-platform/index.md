@@ -87,11 +87,11 @@ For the hosted web app, configure the [template's app settings](https://github.c
 
 *The canvas shows progress while the Azure deployment runs.*
 
-After both deployments, open the hosted URL from the canvas. We left Builder's default Microsoft Entra sign-in enabled; after signing in, I confirmed the chat responded through our gateway and called `analyze_text`. To verify your own deployment, send a short sample and ask the chat to analyze it. The response should include metrics from the tool, such as a word count.
+After both deployments, open the hosted URL from the canvas. I confirmed the chat responded through our gateway and called `analyze_text`. To verify your own deployment, send a short sample and ask the chat to analyze it. The response should include metrics from the tool, such as a word count.
 
 ![The hosted agent workspace shows a chat response describing the text-analysis tool.](./media/ai-gateway-hosted-chat.webp)
 
-*The hosted chat responds after sign-in.*
+*The hosted chat describes what the text-analysis tool can do.*
 
 ![The deployed chat shows the analyze_text result for a short sample, including 57 characters, nine words, and a one-line summary.](./media/hosted-chat-tool-result.webp)
 
