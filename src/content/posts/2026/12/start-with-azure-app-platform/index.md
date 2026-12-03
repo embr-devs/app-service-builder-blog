@@ -12,7 +12,7 @@ image:
   alt: "Two app windows, one showing a web page and the other a chat with connected services, sit on the same hosting layer."
 ---
 
-Writing the first version of an app has never been faster. Getting it onto Azure is still where many projects stall: you have to choose a hosting service, connect a model, add tools, and figure out how all of those pieces fit together before anyone can open a URL. The Azure App Platform effort is designed to make that path shorter. It pairs starter templates that show how Azure services connect with a canvas in the GitHub Copilot app, so you can go from an idea to a running app while seeing the whole system take shape.
+Writing the first version of an app has never been faster. Getting it onto Azure brings a new set of decisions: where to host the app and, if it uses AI, how to connect its model and tools. The Azure App Platform effort is designed to make that path shorter. It pairs starter templates that show how Azure services connect with a canvas in the GitHub Copilot app, so you can go from an idea to a running app while seeing the whole system take shape.
 
 Two templates in the [starter catalog](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d) use App Service Builder. Start with Vite if you want to go from source code to a hosted page without a backend. Choose the Python chat starter if you want to see how an Azure-hosted app calls a model and a tool. In this post, we'll walk through both starters, from creating each app in the canvas to running it locally and deploying its web component with Builder. Along the way, you'll see how the canvas, the templates, and Builder work together so you can choose the right starting point for your own app.
 
@@ -70,9 +70,26 @@ Choose [**App Service Builder: Agent & AI Gateway**](https://github.com/Azure-Sa
 
 In the canvas, use **Connect** to choose an authorized gateway and model that support the Responses API. Then use **Run** to start the app. The canvas's Local Readiness section checks prerequisites such as Azure Functions Core Tools (`func`) and Azurite. Open the URL shown in Run; the starter defaults to `http://127.0.0.1:8080/`. Try the direct text-analysis tool with non-sensitive sample text to check the skill without involving the model.
 
-On Azure, deploy the Functions skill separately and connect it and the gateway to the web app. The template's [app settings](https://github.com/Azure-Samples/azure-app-platform-templates/blob/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway/config.py) include `AI_GATEWAY_BASE_URL`, `AI_GATEWAY_MODEL`, and `MCP_SKILL_URL`. Use reachable endpoints and authorized credentials, not local `.env` files in source control or a `localhost` tool URL in the deployed app. The generated `builder.yaml` tells Builder to run the web service on port `8080` and probe `/health`.
+Open **Deploy** in the Azure App Platform canvas. This starter shows two separate deployment actions:
 
-We left Builder's default Microsoft Entra sign-in enabled for this app. After signing in, I confirmed that the hosted chat responded with our dedicated gateway and successfully called `analyze_text`. When testing your own deployment, check the page, the direct tool, and a chat request that uses the tool. A healthy web process alone doesn't tell you whether the model and the tool are reachable.
+- **Deploy skill** uses the Azure Developer CLI (`azd`) to deploy the `text-insights` hosted skill to Azure Functions. For a new environment, choose your subscription and region under **Azure target** and use **Set up skill resources**.
+- **Deploy web app** deploys the FastAPI chat app to App Service Builder. It does not redeploy the skill.
+
+![The Deploy tab offers separate actions to deploy the web app, set up skill resources, and deploy the hosted skill.](./media/ai-gateway-deploy.webp)
+
+*The canvas deploys the chat app and its Azure Functions skill separately.*
+
+For the hosted web app, configure the [template's app settings](https://github.com/Azure-Samples/azure-app-platform-templates/blob/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway/config.py) to use the deployed skill and gateway, including `MCP_SKILL_URL`, `AI_GATEWAY_BASE_URL`, and `AI_GATEWAY_MODEL`. Use authorized credentials and reachable endpoints, and keep secrets out of source control. The generated `builder.yaml` tells Builder to run the web service on port `8080` and probe `/health`.
+
+![The canvas shows that deployment to Azure is in progress.](./media/ai-gateway-deploying.webp)
+
+*The canvas shows progress while the Azure deployment runs.*
+
+After both deployments, open the hosted URL from the canvas. We left Builder's default Microsoft Entra sign-in enabled; after signing in, I confirmed the chat responded through our gateway and called `analyze_text`. To verify your own deployment, send a short sample and ask the chat to analyze it. The response should include metrics from the tool, such as a word count.
+
+![The hosted agent workspace shows a chat response describing the text-analysis tool.](./media/ai-gateway-hosted-chat.webp)
+
+*The hosted chat responds after sign-in.*
 
 ![The deployed chat shows the analyze_text result for a short sample, including 57 characters, nine words, and a one-line summary.](./media/hosted-chat-tool-result.webp)
 
@@ -80,8 +97,8 @@ We left Builder's default Microsoft Entra sign-in enabled for this app. After si
 
 ## Start with the smallest path that proves your idea
 
-If you're evaluating the trip from code to a hosted URL, start with Vite. It lets you learn the canvas and Builder without also debugging credentials or tool connectivity. If you need a web app that calls a real model and tool, start with the AI Gateway template and treat local startup, web hosting, and live dependency checks as separate milestones.
+If you want to get from code to a hosted URL, start with Vite. It lets you learn the canvas and Builder without needing a gateway or a hosted skill. If your app needs a model and a tool, start with the AI Gateway template to see how those pieces connect to a web app on Azure.
 
 App Service Builder is in [preview for development and testing](https://builder.appservice.azure.com/docs/resources/preview/), not production workloads. Connected Azure services can incur their own charges. When you're finished, remove only the test resources you created and no longer need. Deleting the local canvas worktree does not delete Azure resources, and deleting the Builder app does not remove a separately provisioned gateway or skill.
 
-Ready to try it? Open the canvas and pick a starter from the [Azure App Platform template catalog](https://github.com/Azure-Samples/azure-app-platform-templates). When the local app works, use the [App Service Builder documentation](https://builder.appservice.azure.com/docs/) to deploy its web component.
+Ready to try it? Pick a starter from the [Azure App Platform template catalog](https://github.com/Azure-Samples/azure-app-platform-templates), run it locally, then open **Deploy** in the canvas. See the [App Service Builder documentation](https://builder.appservice.azure.com/docs/) for more on how Builder hosts your web app.
