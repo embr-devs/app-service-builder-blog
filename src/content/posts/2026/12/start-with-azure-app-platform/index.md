@@ -12,7 +12,7 @@ image:
   alt: "Two app windows, one showing a web page and the other a chat with connected services, sit on the same hosting layer."
 ---
 
-If you're new to hosting apps on Azure, start with a small app you can run locally and recognize when it's live. The Azure App Platform effort gives you a starting point: templates that show how Azure services fit together, and a canvas in GitHub Copilot where you can create an app from a template and see how its pieces connect.
+Writing the first version of an app has never been faster. Getting it onto Azure is still where many projects stall: you have to choose a hosting service, connect a model, add tools, and figure out how all of those pieces fit together before anyone can open a URL. The Azure App Platform effort is designed to make that path shorter. It pairs starter templates that show how Azure services connect with a canvas in GitHub Copilot, so you can go from an idea to a running app while seeing the whole system take shape.
 
 Two templates in the [starter catalog](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d) use App Service Builder. Start with Vite if you want to go from source code to a hosted page without a backend. Choose the Python chat starter if you want to see how an Azure-hosted app calls a model and a tool. We ran both locally and deployed both web components through Builder.
 
