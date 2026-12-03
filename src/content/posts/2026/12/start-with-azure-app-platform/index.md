@@ -5,7 +5,6 @@ date: 2026-12-03
 author: jordan-selig
 tags: [getting-started, tutorials]
 featured: false
-draft: true
 demo: false
 image:
   src: ./media/cover.svg
@@ -30,7 +29,7 @@ In the GitHub Copilot app, go to **Customize → Plugins** and install **Azure A
 copilot plugin install azure-app-platform@awesome-copilot
 ```
 
-Reopen the GitHub Copilot app, start a new chat, and ask it to **open Azure App Platform**. These steps refer to [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
+Reopen the GitHub Copilot app, start a new chat, and ask it to **open Azure App Platform**. The screenshots show [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
 
 You'll need an Azure subscription and permission to create or use the resources you choose to deploy. Check [Builder's current region availability](https://builder.appservice.azure.com/docs/resources/regions/) before creating an app.
 
@@ -72,7 +71,7 @@ Choose [**App Service Builder: Agent & AI Gateway**](https://github.com/Azure-Sa
 
 In the canvas, use **Connect** to choose an authorized gateway and model that support the Responses API. Then use **Run** to start the app. The canvas's Local Readiness section checks prerequisites such as Azure Functions Core Tools (`func`) and Azurite. Open the URL shown in Run; the starter defaults to `http://127.0.0.1:8080/`. Try the direct text-analysis tool with non-sensitive sample text to check the skill without involving the model.
 
-Open **Deploy** in the Azure App Platform canvas. This starter shows two separate deployment actions:
+Open **Deploy** in the Azure App Platform canvas. For this walkthrough, use a version of the canvas that connects the deployed skill to the web app. This starter shows two separate deployment actions:
 
 - **Deploy skill** uses the Azure Developer CLI (`azd`) to deploy the `text-insights` hosted skill to Azure Functions. For a new environment, choose your subscription and region under **Azure target** and use **Set up skill resources**.
 - **Deploy web app** deploys the FastAPI chat app to App Service Builder. It does not redeploy the skill.
@@ -81,13 +80,13 @@ Open **Deploy** in the Azure App Platform canvas. This starter shows two separat
 
 *The canvas deploys the chat app and its Azure Functions skill separately.*
 
-For the hosted web app, configure the [template's app settings](https://github.com/Azure-Samples/azure-app-platform-templates/blob/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway/config.py) to use the deployed skill and gateway, including `MCP_SKILL_URL`, `AI_GATEWAY_BASE_URL`, and `AI_GATEWAY_MODEL`. Use authorized credentials and reachable endpoints, and keep secrets out of source control. The generated `builder.yaml` tells Builder to run the web service on port `8080` and probe `/health`.
+The generated `builder.yaml` tells Builder to run the web service on port `8080` and probe `/health`.
 
 ![The canvas shows that deployment to Azure is in progress.](./media/ai-gateway-deploying.webp)
 
 *The canvas shows progress while the Azure deployment runs.*
 
-After both deployments, open the hosted URL from the canvas. I confirmed the chat responded through our gateway and called `analyze_text`. To verify your own deployment, send a short sample and ask the chat to analyze it. The response should include metrics from the tool, such as a word count.
+After both deployments complete, open the hosted URL from the canvas. The hosted chat can call `analyze_text` from the deployed skill. To verify the connection, send a short sample and ask the chat to analyze it. The response should include metrics from the tool, such as a word count. In our hosted test, the chat responded through the gateway and returned text metrics from `analyze_text`.
 
 ![The hosted agent workspace shows a chat response describing the text-analysis tool.](./media/ai-gateway-hosted-chat.webp)
 

@@ -76,6 +76,7 @@ ${jsx}`);
     assert.deepEqual(publishedPostSlugs(search), [
       "building-builder-in-the-agentic-age", "get-started-with-builder-podcast", "hosting-this-blog-on-builder", "introducing-app-service-builder",
       "introducing-connections", "is-builder-right-for-this-app", "layout-md", "layout-mdx",
+      "start-with-azure-app-platform",
     ]);
     for (const slug of ["layout-md", "layout-mdx"]) {
       const html = await readFile(join(output, "posts", `${slug}.html`), "utf8");
