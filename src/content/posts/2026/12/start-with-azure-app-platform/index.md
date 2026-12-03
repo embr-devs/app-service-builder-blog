@@ -32,9 +32,7 @@ copilot plugin install azure-app-platform@awesome-copilot
 
 Reopen Copilot, start a new chat, and ask it to **open Azure App Platform**. These steps refer to [canvas v0.5.9](https://github.com/microsoft/azure-dev-tools/releases/tag/azure-app-platform-v0-5-9-db923c4); check the version on Home or the App Map if the screens differ. The first gallery download needs Git and network access. From **Home**, choose **Create a new app**, pick the starter, describe what you want to build, and review the plan before creating the worktree.
 
-**What we've verified so far:** We opened the v0.5.9 canvas and created an app from each Builder starter. The Vite site ran locally, and Builder reported a successful deployment. For the chat starter, the local app and the text-analysis tool worked, but we did not verify live chat or deploy the web component to Builder.
-
-<!-- Editorial: add the publication-safe canvas screenshot once available. -->
+**What we tested:** We created both starters from the v0.5.9 canvas, ran them locally, and deployed their web components through Builder in a test subscription. On Azure, we checked the Vite page and its health endpoint, then tested live chat and tool execution in the AI Gateway app.
 
 ## Path 1: Serve a static Vite site
 
@@ -53,9 +51,7 @@ Open `http://localhost:8080/` and check that `/health` responds. The preview ser
 
 For Azure, use the [Builder portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) with the generated source root. The GitHub-backed path requires an authorized repository; for local source, see the [ZIP deployment guide](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Once the deployment is active, open the hosted page and check `/health` again. A successful local build or a green deployment status alone doesn't tell you what the hosted URL serves.
 
-**What happened in our test:** The site ran locally, and Builder marked the deployment successful. The hosted URL redirected to Microsoft sign-in. I signed in and confirmed that the deployed Vite page loaded. We did not separately verify the hosted `/health` endpoint. If your app requires sign-in, check both with an authorized account rather than turning off authentication just to get a response.
-
-<!-- Editorial: add a publication-safe Vite screenshot. -->
+**What happened in our test:** The site ran locally, and Builder reported a successful deployment. I confirmed the hosted page loaded, and a separate smoke check got HTTP `200` from the hosted `/health` endpoint. If your app requires sign-in, use an authorized account when you check it.
 
 ## Path 2: Run a chat app with a model and a tool
 
@@ -65,9 +61,9 @@ In the canvas, use **Connect** to select an authorized gateway and model, then u
 
 For Azure, the generated `builder.yaml` tells Builder to run the Python web component on port `8080` and probe `/health`. The gateway and hosted skill still need their own reachable endpoints and appropriate credentials. Use the template's [app settings](https://github.com/Azure-Samples/azure-app-platform-templates/blob/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway/config.py), such as `AI_GATEWAY_BASE_URL`, `AI_GATEWAY_MODEL`, and `MCP_SKILL_URL`, for the deployed configuration. Don't commit local `.env` files or reuse a `localhost` tool URL in the deployed app. Verify the hosted page, the direct tool, and a live chat response separately. A healthy web process is not proof that its dependencies work.
 
-**What happened in our test:** The web app started locally and its direct text-analysis tool worked. We also deployed the Azure Functions hosted skill separately and verified it with an authenticated tool call. The legacy gateway we provisioned returned HTTP `404` for requests to the Responses API, so we couldn't verify a live chat response. We didn't deploy the FastAPI web component to Builder. If the tool works but chat doesn't, check that your gateway exposes the Responses API for the model you selected.
+**What happened in our test:** The web app started locally and its direct text-analysis tool worked. An outdated preview Azure CLI extension blocked the initial **Connect** step. Upgrading to the current official `aigateway` extension let us complete that step. If **Connect** fails before you can select a gateway, check which `aigateway` extension version is installed before changing your app configuration.
 
-<!-- Editorial: add any further verified AI Gateway results and a publication-safe screenshot. -->
+We deployed the Azure Functions hosted skill separately and verified it with an authenticated tool call. We then deployed the FastAPI web component through Builder and left the default Microsoft Entra sign-in enabled. After signing in, I confirmed that the hosted chat responded and that it successfully called `analyze_text` using the dedicated gateway. Those checks cover one test deployment, not every gateway or model configuration. If the direct tool works but chat doesn't, check that your gateway exposes the Responses API for the selected model.
 
 ## Start with the smallest path that proves your idea
 
