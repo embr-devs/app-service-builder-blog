@@ -91,9 +91,15 @@ test("all 70 retained records preserve permanent IDs while only approved items a
       assert.equal(item.availability, "Public preview");
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, undefined);
-    } else if (["github-actions", "guided-setup", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
+    } else if (item.id === "service-connections") {
+      assert.equal(item.availability, "Public preview");
+      assert.equal(item.provisional, false);
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, undefined);
+      assert.equal(item.estimatedQuarter, undefined);
+    } else if (["github-actions", "guided-setup", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
       assert.equal(item.availability, item.id === "pull-request-previews" ? "Private preview"
-        : ["guided-setup", "service-connections"].includes(item.id) ? "Public preview" : "Not yet available");
+        : item.id === "guided-setup" ? "Public preview" : "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
@@ -129,11 +135,11 @@ test("all 70 retained records preserve permanent IDs while only approved items a
     if (estimatedQuarter) assert.match(estimatedQuarter, /^20\d{2}-Q[1-4]$/);
     if (publicLink) assert.ok(publicGuides.has(publicLink), `Unreviewed public guide: ${publicLink}`);
     assert.doesNotMatch(JSON.stringify(copy).replaceAll("Azure NAT Gateway", "Azure gateway"), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
-    assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
+    assert.doesNotMatch(JSON.stringify(copy).replace(/Reviewed status alignment on 20\d{2}-\d{2}-\d{2}:/g, "Reviewed status alignment:"), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
   assert.equal(published.length, 66);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 20, 23]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 19, 24]);
   assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [40, 1, 25, 0]);
 });
 
@@ -397,7 +403,7 @@ test("November 4 detail confirmations retain original completion dates and priva
   for (const id of ids) {
     const item = items.find(item => item.id === id);
     assert.match(item.rationale, /reconfirmed[\s\S]*November 4, 2026/, id);
-    if (id === "runtime-logs") {
+    if (["runtime-logs", "service-connections"].includes(id)) {
       assert.equal(item.completedDate, undefined);
       assert.match(item.rationale, /this review date is not a completion or release date/);
     } else if (item.workflow === "Done") {
@@ -546,18 +552,22 @@ test("accepted runtime logs expose bounded replica-aware inspection without clai
   assert.doesNotMatch(live.description, /\bbuilder\s+app\s+/);
 });
 
-test("Connections exposes a bounded preview baseline while service expansion and qualification remain in progress", () => {
+test("Connections ships a bounded Public preview baseline without claiming GA, a completion date or remaining enhancements", () => {
   const item = items.find(item => item.id === "service-connections");
   assert.equal(item.number, 22);
-  assert.equal(item.workflow, "In progress");
+  assert.equal(item.title, "Built-in connections experience");
+  assert.equal(item.workflow, "Done");
   assert.equal(item.availability, "Public preview");
   assert.equal(item.completedDate, undefined);
-  assert.match(item.description, /mostly delivered in Public preview[\s\S]*runtime-only application settings/);
+  assert.equal(item.estimatedQuarter, undefined);
+  assert.match(item.summary, /shipped as a bounded Public preview baseline/);
+  assert.match(item.description, /runtime-only application settings, has shipped in Public preview\. Shipped describes this bounded baseline only; it is not general availability/);
+  assert.match(item.rationale, /^Reviewed status alignment on 2026-12-03: Shipped \/ Public preview[\s\S]*Completion date not recorded; this review date is not a completion or release date/);
+  assert.doesNotMatch(`${item.summary} ${item.description}`, /mostly delivered|remain in progress|\bGA\b|generally available|enhancement/i);
   assert.match(item.description, /Azure Blob Storage, Foundry inference, and PostgreSQL with system-assigned and user-assigned identities/);
   assert.match(item.description, /bounded named-connection Application Insights ingestion/);
   assert.match(item.description, /eleven enabled profiles[\s\S]*successful save does not establish qualified service operations/);
-  assert.match(item.description, /More services and proper Preview-environment support remain in progress/);
-  assert.match(item.description, /retained-version, lifecycle, authorization, diagnostics, protected-credential, and released CLI qualification/);
+  assert.match(item.description, /Additional services, proper Preview-environment support, and retained-version, lifecycle, authorization, diagnostics, protected-credential, and released CLI qualification are not part of this shipped baseline and are not promised here/);
   assert.match(item.description, /does not qualify production workloads, every operation, or an SLA/);
   assert.match(item.description, /still require explicit setup; there is no automatic provisioning or universal permission grant/);
   assert.match(item.description, /released-package qualification is not assumed/);

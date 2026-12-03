@@ -57,7 +57,7 @@
     {"stableId":"runtime-log-export","title":"Log Analytics export","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"runtime-logs","title":"Runtime logs","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"scale-to-zero","title":"Scale to zero","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"service-connections","title":"Built-in connections experience","workflow":"InProgress","availability":"PublicPreview","estimatedQuarter":"2026-Q4"},
+    {"stableId":"service-connections","title":"Built-in connections experience","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"sovereign-cloud-support","title":"Support Builder Apps in sovereign clouds","workflow":"Backlog","availability":"NotYetAvailable"},
     {"stableId":"stack-management","title":"Stack management","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"static-site-deployment","title":"Static websites","workflow":"Done","availability":"PublicPreview"},

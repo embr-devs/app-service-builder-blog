@@ -147,7 +147,7 @@ const history = await readFile(resolve(root, "roadmap/completed.html"), "utf8");
 const done = roadmap.filter(item => item.workflow === "Done");
 for (const [html, items] of [[board, roadmap], [history, done]]) {
   assert.equal([...html.matchAll(/\bdata-roadmap-card(?:\s|>)/g)].length, items.length, "Generated roadmap item count changed.");
-  assert.doesNotMatch(html.replace(/\bQ[1-4] 20\d{2}\b/g, "reviewed calendar estimate"), /msft\.ghe\.com|coreai-microsoft|coreai\/embr|dev\.azure\.com|teams\.microsoft|loop\.cloud|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i,
+  assert.doesNotMatch(html.replace(/\bQ[1-4] 20\d{2}\b/g, "reviewed calendar estimate").replace(/Reviewed status alignment on 20\d{2}-\d{2}-\d{2}:/g, "Reviewed status alignment:"), /msft\.ghe\.com|coreai-microsoft|coreai\/embr|dev\.azure\.com|teams\.microsoft|loop\.cloud|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i,
     "Public roadmap output must not contain private deployment evidence, billing targets, or prices.");
   for (const item of items) {
     assert.ok(html.includes(`data-id="${item.id}"`), `Missing roadmap card: ${item.id}`);
@@ -277,11 +277,11 @@ assert.ok(runtimeRow?.includes("Date not recorded") && !runtimeRow.includes("<ti
   "Accepted runtime logs must appear in history without an invented completion date.");
 assert.match(board, /following or reconnecting may miss or repeat lines/);
 assert.match(board, /does not establish distinct stdout\/stderr attribution, complete process-output capture, or qualification of a particular deployed build/);
-for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "service-connections", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
+for (const id of ["azure-policy-support", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "billing", "azure-cli-integration", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "pull-request-previews", "persistent-environment-grouping", "guided-setup", "azure-activity-logs", "vnet-integration", "private-endpoint-support", "nextjs-app-router-standalone", "next-production-region-batch", "sovereign-cloud-support", "air-gapped-cloud-support", "vscode-extension", "rayfin-integration"]) {
   const card = board.match(new RegExp(`<article\\b[^>]*data-id="${id}"[^>]*>`))?.[0];
   assert.ok(card, `Missing planned roadmap card: ${id}`);
-  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "service-connections", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration", "vnet-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
-  assert.ok(card.includes(`data-availability="${id === "pull-request-previews" ? "Private preview" : ["guided-setup", "service-connections"].includes(id) ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
+  assert.ok(card.includes(`data-workflow="${["azure-policy-support", "azure-policy-built-ins", "azure-cli-integration", "billing", "pull-request-previews", "guided-setup", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension", "rayfin-integration", "vnet-integration"].includes(id) ? "In progress" : "Backlog"}"`), `Incorrect planned work status: ${id}`);
+  assert.ok(card.includes(`data-availability="${id === "pull-request-previews" ? "Private preview" : id === "guided-setup" ? "Public preview" : "Not yet available"}"`), `Incorrect planned integration availability: ${id}`);
   assert.ok(!card.includes("data-completed="), `Planned integration must not have a completion date: ${id}`);
   assert.ok(!history.includes(`data-id="${id}"`), `Planned integration leaked into completed history: ${id}`);
 }
@@ -340,9 +340,10 @@ assert.match(board, /supported GitHub repositories without builder\.yaml, then r
 assert.match(board, /Explicit manifests remain authoritative; ambiguous repository shapes fail/);
 assert.match(board, /safeguards and end-to-end shared-preview qualification remain unfinished/);
 assert.match(board, /not a new hosted qualification result or completion of the broader onboarding journey/);
-assert.match(board, /core named-connection configuration baseline is mostly delivered in Public preview/);
+assert.match(board, /runtime-only application settings, has shipped in Public preview\. Shipped describes this bounded baseline only; it is not general availability/);
+assert.ok(history.includes('data-id="service-connections"'), "Shipped Connections must appear in completed history.");
 assert.match(board, /eleven enabled profiles, but an enabled configuration or a successful save does not establish qualified service operations/);
-assert.match(board, /More services and proper Preview-environment support remain in progress/);
+assert.match(board, /are not part of this shipped baseline and are not promised here/);
 assert.match(board, /protected-credential, and released CLI qualification/);
 assert.match(board, /released-package qualification is not assumed/);
 assert.match(board, /Static browser frontends do not receive server-side values/);
