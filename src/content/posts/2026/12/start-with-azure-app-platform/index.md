@@ -38,6 +38,10 @@ You'll need an Azure subscription and permission to create or use the resources 
 
 *The Azure App Platform canvas in the GitHub Copilot app brings the starter's source and manifests into one view. The workspace name is redacted.*
 
+![Under Observe, the App Map shows a single site component with an App Service Builder target.](./media/vite-app-map.png)
+
+*The App Map identifies the web component and its Builder deployment target.*
+
 ## Path 1: Serve a static Vite site
 
 Choose [**App Service Builder: Vite Starter**](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-vite). It starts with a single web capability and no gateway or model to connect.
@@ -48,7 +52,15 @@ Open **Run** in the canvas, then open the web app and check that `/health` respo
 
 *Builder Lab, the app we built from the Vite starter, running locally before deployment.*
 
-For Azure, use the [Builder portal quickstart](https://builder.appservice.azure.com/docs/quickstarts/portal/) with the generated source root. The GitHub-backed path requires an authorized repository; for local source, see the [ZIP deployment guide](https://builder.appservice.azure.com/docs/guides/deploy-zip-source/). Once the deployment is active, open the hosted page and check `/health` again. A successful local build or a green deployment status alone doesn't tell you what the hosted URL serves.
+To deploy, open the app's **Deploy** tab in the Azure App Platform canvas and select **Deploy web app**. The canvas builds and deploys the web component with App Service Builder, then shows the deployment status and hosted URL. Open that URL and check `/health`.
+
+![The Azure App Platform Deploy tab shows the selected Builder app and the Deploy web app action.](./media/vite-platform-deploy-before.png)
+
+*The Deploy tab gives the Vite app a direct path to App Service Builder.*
+
+![The Azure App Platform canvas shows the completed Vite deployment.](./media/vite-platform-deploy-result.png)
+
+*The canvas reports the deployment result and hosted app details.*
 
 On our deployment, the hosted page loaded and `/health` returned HTTP `200`. Those are two separate checks: the page tells you what visitors see, and `/health` gives you a simple endpoint to verify after a deployment. If visitor sign-in is enabled, use an authorized account.
 
