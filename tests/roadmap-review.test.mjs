@@ -32,7 +32,7 @@ test("committed reviewed snapshot matches all 66 public records and rejects reta
   value.schemaVersion = 2;
   assert.deepEqual(getDrift(value, content), []);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [23, 20, 23]);
+    value.items.filter(item => item.workflow === workflow).length), [24, 19, 23]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
     value.items.filter(item => item.availability === availability).length), [1, 40, 25, 0]);
   assert.deepEqual(value.items.find(item => item.stableId === "pull-request-previews"),
@@ -49,7 +49,7 @@ test("committed reviewed snapshot matches all 66 public records and rejects reta
   beforePortalConnectors.items = beforePortalConnectors.items.filter(item => item.stableId !== "portal-connector-setup");
   assert.throws(() => validateExport(beforePortalConnectors, content), /every public ID/);
   assert.deepEqual(value.items.find(item => item.stableId === "service-connections"),
-    { stableId: "service-connections", workflow: "InProgress", availability: "PublicPreview", estimatedQuarter: "2026-Q4" });
+    { stableId: "service-connections", workflow: "Done", availability: "PublicPreview" });
   assert.equal(content.find(item => item.id === "service-connections").completedDate, undefined);
   assert.deepEqual(value.items.find(item => item.stableId === "guided-setup"),
     { stableId: "guided-setup", workflow: "InProgress", availability: "PublicPreview", estimatedQuarter: "2026-Q4" });
