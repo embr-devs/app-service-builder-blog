@@ -114,7 +114,7 @@ test("all 70 retained records preserve permanent IDs while only approved items a
     } else if (["application-metrics", "custom-domains", "enterprise-managed-users", "key-vault-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support", "sovereign-cloud-support", "air-gapped-cloud-support", "public-preview-portal-ux"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
-      assert.equal(item.workflow, ["azure-cli-integration", "azure-powershell-integration", "vnet-integration"].includes(item.id) ? "In progress" : "Backlog");
+      assert.equal(item.workflow, ["azure-cli-integration", "azure-powershell-integration", "vnet-integration", "custom-domains"].includes(item.id) ? "In progress" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(54, 58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
@@ -139,7 +139,7 @@ test("all 70 retained records preserve permanent IDs while only approved items a
   }
   const published = items.filter(item => !item.draft);
   assert.equal(published.length, 66);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [23, 19, 24]);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [22, 20, 24]);
   assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [40, 1, 25, 0]);
 });
 
@@ -153,7 +153,10 @@ test("GitHub Enterprise Cloud has a separate unavailable scope without private p
   assert.match(item.description, /GitHub Enterprise Cloud[\s\S]*\*\.ghe\.com/);
   assert.match(item.description, /Existing github\.com repository support does not establish support/);
   assert.match(item.description, /does not promise GitHub Enterprise Server support/);
-  assert.doesNotMatch(JSON.stringify(item), /msft\.ghe\.com|2685|\bQ[1-4]\b|\b20\d\d-\d\d-\d\d\b/);
+  assert.equal(item.estimatedQuarter, "2027-Q2");
+  assert.match(item.rationale, /reviewed ETA estimate supersedes earlier ETA or delivery-quarter statements below; it remains subject to change/);
+  const { estimatedQuarter, rationale, ...prose } = item;
+  assert.doesNotMatch(JSON.stringify(prose) + rationale.replace(/^Reviewed status alignment on \d{4}-\d\d-\d\d:/, ""), /msft\.ghe\.com|2685|\bQ[1-4]\b|\b20\d\d-\d\d-\d\d\b/);
 });
 
 test("HTTP request logs and metrics retain distinct unfinished customer scopes", () => {
@@ -190,7 +193,7 @@ test("portal connector discovery and app-create service selection remain unavail
   assert.equal(portalConnectors.number, 68);
   assert.equal(portalConnectors.workflow, "Backlog");
   assert.equal(portalConnectors.availability, "Not yet available");
-  assert.equal(portalConnectors.estimatedQuarter, undefined);
+  assert.equal(portalConnectors.estimatedQuarter, "2027-Q1");
   assert.equal(portalConnectors.completedDate, undefined);
   assert.equal(portalConnectors.publicLink, undefined);
   assert.match(portalConnectors.description, /directly in the Builder portal, rather than configuring it separately in the Connector Namespace portal/);
@@ -849,7 +852,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 25);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 24);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Closed", closedReason: "Not planned", draft: true }).success, true);
   assert.ok(items.filter(item => !item.draft).every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
   assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["stable-outbound-ip-addresses", true, "Not planned"]]);

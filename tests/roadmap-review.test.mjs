@@ -32,15 +32,15 @@ test("committed reviewed snapshot matches all 66 public records and rejects reta
   value.schemaVersion = 2;
   assert.deepEqual(getDrift(value, content), []);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [24, 19, 23]);
+    value.items.filter(item => item.workflow === workflow).length), [24, 20, 22]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
     value.items.filter(item => item.availability === availability).length), [1, 40, 25, 0]);
   assert.deepEqual(value.items.find(item => item.stableId === "pull-request-previews"),
     { stableId: "pull-request-previews", workflow: "InProgress", availability: "PrivatePreview", estimatedQuarter: "2026-Q4" });
   assert.deepEqual(value.items.find(item => item.stableId === "github-enterprise-cloud"),
-    { stableId: "github-enterprise-cloud", workflow: "Backlog", availability: "NotYetAvailable" });
+    { stableId: "github-enterprise-cloud", workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q2" });
   assert.deepEqual(value.items.find(item => item.stableId === "portal-connector-setup"),
-    { stableId: "portal-connector-setup", workflow: "Backlog", availability: "NotYetAvailable" });
+    { stableId: "portal-connector-setup", workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
   for (const stableId of ["route-based-sign-in-rules", "mcp-server-authorization"]) {
     assert.deepEqual(value.items.find(item => item.stableId === stableId),
       { stableId, workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
