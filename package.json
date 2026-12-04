@@ -7,11 +7,11 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev --host 127.0.0.1",
+    "dev": "node scripts/astro.mjs dev --host 127.0.0.1",
     "dev:voting": "BLOG_LOCAL_API=1 PORT=4324 SITE_URL=http://localhost:4321 node api/server.mjs",
     "check": "astro check",
-    "build": "astro build && node scripts/generate-social-images.mjs",
-    "preview": "astro preview --host 127.0.0.1",
+    "build": "node scripts/astro.mjs build && node scripts/generate-social-images.mjs",
+    "preview": "node scripts/astro.mjs preview --host 127.0.0.1",
     "build:builder": "npm run build && node scripts/stage-builder.mjs",
     "build:api": "npm run build && node scripts/stage-api.mjs",
     "verify:output": "node scripts/verify-output.mjs",

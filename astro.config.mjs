@@ -16,7 +16,6 @@ if (siteUrl && (!["http:", "https:"].includes(siteUrl.protocol)
 
 export default defineConfig({
   site: siteUrl?.origin,
-  base,
   output: "static",
   build: { format: "file" },
   integrations: [mdx()],
