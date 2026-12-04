@@ -18,12 +18,12 @@ const snapshot = () => ({ schemaVersion: 1, items: [
   { stableId: "example-done", workflow: "Done", availability: "PrivatePreview" },
 ] });
 
-test("committed reviewed snapshot matches all 66 public records and rejects retained nonpublic identities", async () => {
+test("committed reviewed snapshot matches all 68 public records and rejects retained nonpublic identities", async () => {
   const content = JSON.parse(await readFile(new URL("../src/content/roadmap.json", import.meta.url), "utf8"));
   const value = JSON.parse(await readFile(new URL("../docs/roadmap-reviewed-export.json", import.meta.url), "utf8"));
   assert.deepEqual(getDrift(value, content), []);
   assert.equal(value.schemaVersion, 3);
-  assert.equal(value.items.length, 66);
+  assert.equal(value.items.length, 68);
   const titles = new Map(content.map(item => [item.id, item.title]));
   assert.ok(value.items.every(item => Object.keys(item)[1] === "title" && item.title === titles.get(item.stableId)));
   assert.equal(value.items.find(item => item.stableId === "github-enterprise-cloud").title, "GitHub Enterprise Cloud (ghe.com) support");
@@ -32,15 +32,19 @@ test("committed reviewed snapshot matches all 66 public records and rejects reta
   value.schemaVersion = 2;
   assert.deepEqual(getDrift(value, content), []);
   assert.deepEqual(["Done", "InProgress", "Backlog"].map(workflow =>
-    value.items.filter(item => item.workflow === workflow).length), [24, 20, 22]);
+    value.items.filter(item => item.workflow === workflow).length), [24, 21, 23]);
   assert.deepEqual(["PrivatePreview", "NotYetAvailable", "PublicPreview", "GA"].map(availability =>
-    value.items.filter(item => item.availability === availability).length), [1, 40, 25, 0]);
+    value.items.filter(item => item.availability === availability).length), [1, 42, 25, 0]);
   assert.deepEqual(value.items.find(item => item.stableId === "pull-request-previews"),
     { stableId: "pull-request-previews", workflow: "InProgress", availability: "PrivatePreview", estimatedQuarter: "2026-Q4" });
   assert.deepEqual(value.items.find(item => item.stableId === "github-enterprise-cloud"),
     { stableId: "github-enterprise-cloud", workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q2" });
   assert.deepEqual(value.items.find(item => item.stableId === "portal-connector-setup"),
     { stableId: "portal-connector-setup", workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
+  assert.deepEqual(value.items.find(item => item.stableId === "global-app-endpoint-edge-routing"),
+    { stableId: "global-app-endpoint-edge-routing", workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
+  assert.deepEqual(value.items.find(item => item.stableId === "connection-reachability-access-validation"),
+    { stableId: "connection-reachability-access-validation", workflow: "InProgress", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
   for (const stableId of ["route-based-sign-in-rules", "mcp-server-authorization"]) {
     assert.deepEqual(value.items.find(item => item.stableId === stableId),
       { stableId, workflow: "Backlog", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
@@ -82,7 +86,7 @@ test("committed reviewed snapshot matches all 66 public records and rejects reta
   }
   const outdated = structuredClone(value);
   outdated.items = outdated.items.filter(item => !["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp"].includes(item.stableId));
-  assert.equal(outdated.items.length, 62);
+  assert.equal(outdated.items.length, 64);
   assert.throws(() => validateExport(outdated, content), /every public ID/);
   const missing = structuredClone(value);
   missing.items = missing.items.filter(item => item.stableId !== "vscode-extension");
@@ -101,7 +105,7 @@ test("committed reviewed snapshot matches all 66 public records and rejects reta
   assert.equal(content.find(item => item.id === "stable-outbound-ip-addresses").completedDate, undefined);
   const previous = structuredClone(value);
   previous.items = previous.items.filter(item => !["create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages", "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses"].includes(item.stableId));
-  assert.equal(previous.items.length, 62);
+  assert.equal(previous.items.length, 64);
   assert.throws(() => validateExport(previous, content), /every public ID/);
 });
 
