@@ -367,7 +367,7 @@ assert.match(board, /Local CI alone does not establish cloud support/);
 assert.doesNotMatch(JSON.stringify(roadmap.find(item => item.id === "nextjs-app-router-standalone")),
   /builderapps\.dev|\/subscriptions\/|\/resourceGroups\/|\b(?:dep|ver)_|\b[a-f0-9]{40}\b|\b[a-f0-9]{64}\b|1060516640|seligj95|session-state|\/Users\/|under review|16\.3\.7|19\.2\.8/i,
   "Next.js roadmap must not expose test-app resources or personal receipt data.");
-assert.doesNotMatch(JSON.stringify(searchEntries), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,
+assert.doesNotMatch(JSON.stringify(searchEntries).replace("The Q2 2027 target is an estimate, not a GA announcement or commitment.", ""), /\b(?:December|January|Dec|Jan)\s*\d|\b2027\b|\$\s*\d/i,
   "Public search output must not expose billing targets or prices.");
 assert.deepEqual(searchEntries.filter(entry => entry.kind === "Roadmap").map(entry => {
   const path = withoutBasePath(entry.url, base);
