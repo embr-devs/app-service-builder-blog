@@ -67,11 +67,11 @@ On our deployment, the hosted page loaded and `/health` returned HTTP `200`. Tho
 
 ## Path 2: Run a chat app with a model and a tool
 
-Choose [**App Service Builder: Agent & AI Gateway**](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway). This starter runs a FastAPI web service and uses Microsoft Agent Framework to stream chat responses. Model requests go through Azure AI Gateway. A separate Azure Functions hosted skill exposes `analyze_text` over the Model Context Protocol (MCP), so the app has a tool that can analyze text without making a model call of its own.
+Choose [**App Service Builder: Agent & AI Gateway**](https://github.com/Azure-Samples/azure-app-platform-templates/tree/753c2cac360f3edec5c6f30e1c505f2b4b05e77d/templates/app-service-builder-ai-gateway). This starter runs a FastAPI web service and uses Microsoft Agent Framework to stream chat responses. In the canvas 0.6.0 deployment flow, the hosted web app uses its managed identity to call Azure AI Gateway for both model and tool requests. The Azure Functions skill is registered on the gateway as a Model Context Protocol (MCP) tool server, and the gateway holds the Function key, so no keys are stored in Builder app settings.
 
 In the canvas, use **Connect** to choose an authorized gateway and model that support the Responses API. Then use **Run** to start the app. The canvas's Local Readiness section checks prerequisites such as Azure Functions Core Tools (`func`) and Azurite. Open the URL shown in Run; the starter defaults to `http://127.0.0.1:8080/`. Try the direct text-analysis tool with non-sensitive sample text to check the skill without involving the model.
 
-Open **Deploy** in the Azure App Platform canvas. For this walkthrough, use a version of the canvas that connects the deployed skill to the web app. This starter shows two separate deployment actions:
+Open **Deploy** in Azure App Platform canvas 0.6.0. This starter shows two separate deployment actions:
 
 - **Deploy skill** uses the Azure Developer CLI (`azd`) to deploy the `text-insights` hosted skill to Azure Functions. For a new environment, choose your subscription and region under **Azure target** and use **Set up skill resources**.
 - **Deploy web app** deploys the FastAPI chat app to App Service Builder. It does not redeploy the skill.
@@ -80,13 +80,13 @@ Open **Deploy** in the Azure App Platform canvas. For this walkthrough, use a ve
 
 *The canvas deploys the chat app and its Azure Functions skill separately.*
 
-The generated `builder.yaml` tells Builder to run the web service on port `8080` and probe `/health`.
+Once both components are deployed, review and confirm the connection in **Deploy**. The canvas assigns the app identity, registers the skill with the gateway, and grants the identity the **AI Gateway Models User** and **AI Gateway Tools User** roles. If you can't assign those roles, the canvas shows the `az` commands an administrator can run. The canvas then redeploys the web app and verifies the connection with a real tool call.
 
 ![The canvas shows that deployment to Azure is in progress.](./media/ai-gateway-deploying.webp)
 
 *The canvas shows progress while the Azure deployment runs.*
 
-After both deployments complete, open the hosted URL from the canvas. The hosted chat can call `analyze_text` from the deployed skill. To verify the connection, send a short sample and ask the chat to analyze it. The response should include metrics from the tool, such as a word count. In our hosted test, the chat responded through the gateway and returned text metrics from `analyze_text`.
+After the connection is verified, open the hosted URL from the canvas. Send a short sample and ask the chat to analyze it. The chat should call `analyze_text` through the gateway and return metrics such as a word count.
 
 ![The hosted agent workspace shows a chat response describing the text-analysis tool.](./media/ai-gateway-hosted-chat.webp)
 
@@ -94,7 +94,7 @@ After both deployments complete, open the hosted URL from the canvas. The hosted
 
 ![The deployed chat shows the analyze_text result for a short sample, including 57 characters, nine words, and a one-line summary.](./media/hosted-chat-tool-result.webp)
 
-*The deployed chat returns text metrics from the hosted skill.*
+*In our earlier hosted test, the chat returned text metrics from the hosted skill.*
 
 ## Start with the smallest path that proves your idea
 
