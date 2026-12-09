@@ -14,7 +14,6 @@
     {"stableId":"azure-resources","title":"ARM support","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"billing","title":"Billing","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"build-logs","title":"Build and deployment logs","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"builder-docs-mcp","title":"Docs MCP server","workflow":"InProgress","availability":"NotYetAvailable"},
     {"stableId":"builder-portal","title":"Create and manage apps in the Builder portal","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"builder-ui-accessibility-remediation","title":"Accessibility improvements","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"built-in-managed-cache","title":"Built-in managed cache","workflow":"Backlog","availability":"NotYetAvailable"},
