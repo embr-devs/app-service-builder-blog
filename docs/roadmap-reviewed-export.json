@@ -57,7 +57,7 @@
     {"stableId":"postgres-db-primitive","title":"PostgreSQL built-in DB","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"private-endpoint-support","title":"Private endpoints","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"pull-request-previews","title":"Ephemeral pull-request preview environments","workflow":"InProgress","availability":"PrivatePreview","estimatedQuarter":"2026-Q4"},
-    {"stableId":"rayfin-integration","title":"RayFin integration","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
+    {"stableId":"rayfin-integration","title":"RayFin integration","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"rollback-recovery","title":"Rollback","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"route-based-sign-in-rules","title":"route-based authentication","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"runtime-log-export","title":"Log Analytics export","workflow":"Done","availability":"PublicPreview"},
