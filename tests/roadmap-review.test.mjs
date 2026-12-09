@@ -80,7 +80,7 @@ test("committed reviewed snapshot matches all 73 public records and rejects reta
   assert.deepEqual(value.items.find(item => item.stableId === "managed-connector-integration"),
     { stableId: "managed-connector-integration", workflow: "Done", availability: "PublicPreview" });
   assert.deepEqual(value.items.find(item => item.stableId === "rayfin-integration"),
-    { stableId: "rayfin-integration", workflow: "InProgress", availability: "NotYetAvailable", estimatedQuarter: "2026-Q4" });
+    { stableId: "rayfin-integration", workflow: "InProgress", availability: "NotYetAvailable", estimatedQuarter: "2027-Q1" });
   assert.equal(content.find(item => item.id === "managed-connector-integration").completedDate, undefined);
   assert.deepEqual(value.items.find(item => item.stableId === "azure-resources"),
     { stableId: "azure-resources", workflow: "InProgress", availability: "NotYetAvailable", estimatedQuarter: "2026-Q4" });
