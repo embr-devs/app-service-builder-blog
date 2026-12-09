@@ -51,9 +51,9 @@ The Vite build outputs to `dist/`, which Builder serves through the `site` compo
 
 ![The local Builder Lab page shows a Vite build checklist for type-checking the source, generating dist, and inspecting the output.](./media/vite-running-locally.webp)
 
-*Builder Lab runs locally from the Vite starter before deployment.*
+*Builder Lab, the app we built from the Vite starter, running locally before deployment.*
 
-To deploy, open the app's **Deploy** tab in the Azure App Platform canvas and select **Deploy web app**. The canvas builds and deploys the web component with App Service Builder, then shows the deployment status and hosted URL.
+To deploy, open the app's **Deploy** tab in the Azure App Platform canvas and select **Deploy web app**. The canvas builds and deploys the web component with App Service Builder, then shows the deployment status and hosted URL. Open that URL and check `/health`.
 
 ![The Azure App Platform Deploy tab shows the selected Builder app and the Deploy web app action.](./media/vite-platform-deploy-before.png)
 
@@ -63,7 +63,7 @@ To deploy, open the app's **Deploy** tab in the Azure App Platform canvas and se
 
 *The canvas reports the deployment result and hosted app details.*
 
-Open the hosted URL to check what visitors see. Then add `/health` to the URL and confirm it returns HTTP `200`.
+The hosted page should load and `/health` should return HTTP `200`. Those are two separate checks: the page tells you what visitors see, and `/health` gives you a simple endpoint to verify after a deployment.
 
 ## Path 2: Run a chat app with a model and a tool
 
