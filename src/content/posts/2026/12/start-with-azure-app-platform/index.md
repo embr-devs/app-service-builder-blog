@@ -19,7 +19,7 @@ Two templates in the [starter catalog](https://github.com/Azure-Samples/azure-ap
 
 The [Azure App Platform canvas](https://github.com/microsoft/azure-dev-tools/tree/HEAD/canvases/azure-app-platform) brings several Azure services into one development workflow. Its templates cover building blocks such as AI Gateway for model access, Azure Functions for tools, and Azure Container Apps Sandboxes for isolated execution. You don't need all of them to start. Choose a template that illustrates the connection you need, run it in its own Git worktree, and use the App Map to see how its declared components fit together.
 
-[App Service Builder](https://builder.appservice.azure.com/docs/) handles one part of that workflow: it builds and hosts the web component. In both starters, `azure-app.yaml` describes the app's capabilities and connections for the canvas. `builder.yaml` tells Builder what to build and serve. In the Vite starter, Builder serves static files. In the Python starter, it runs an HTTP service. The gateway and tool run separately: deploying the web service doesn't deploy its dependencies.
+[App Service Builder](https://builder.appservice.azure.com/docs/) handles one part of that workflow: it builds and hosts the web component. In both starters, `azure-app.yaml` describes the app's capabilities and connections for the canvas. `builder.yaml` tells Builder what to build and serve. In the Vite starter, Builder serves static files. In the Python starter, it runs an HTTP service.
 
 ## Open the canvas and choose a starter
 
