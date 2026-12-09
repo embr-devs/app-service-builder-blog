@@ -35,7 +35,7 @@ You'll need an Azure subscription and permission to create or use the resources 
 
 ![The Azure App Platform Build view shows the Vite app running locally, with source tabs for index.html, builder.yaml, and azure-app.yaml.](./media/canvas-build.webp)
 
-*The Azure App Platform canvas in the GitHub Copilot app brings the starter's source and manifests into one view. The workspace name is redacted.*
+*The Azure App Platform canvas in the GitHub Copilot app brings the starter's source and manifests into one view.*
 
 ![Under Observe, the App Map shows a single site component with an App Service Builder target.](./media/vite-app-map.png)
 
@@ -92,9 +92,9 @@ When the canvas shows **Connected**, open the hosted URL and ask the chat to ana
 
 *The hosted chat describes what the text-analysis tool can do.*
 
-![The deployed chat shows the analyze_text result for a short sample, including 57 characters, nine words, and a one-line summary.](./media/hosted-chat-tool-result.webp)
+![The hosted chat shows the full prompt and the analyze_text result: 56 characters, eight words, and one line.](./media/hosted-chat-tool-result.webp)
 
-*In our earlier hosted test, the chat returned text metrics from the hosted skill.*
+*The hosted chat calls `analyze_text` through the gateway and returns text metrics.*
 
 ## Start with the smallest path that proves your idea
 
