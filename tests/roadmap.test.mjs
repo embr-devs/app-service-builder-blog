@@ -29,7 +29,12 @@ const permanentIds = [
   "create-and-connect-external-services", "custom-error-pages", "custom-stopped-app-pages",
   "contextual-ui-feedback", "builder-ui-accessibility-remediation", "stable-outbound-ip-addresses",
   "rayfin-integration", "github-enterprise-cloud", "http-request-logs", "portal-connector-setup",
+  "route-based-sign-in-rules", "mcp-server-authorization",
+  "global-app-endpoint-edge-routing", "connection-reachability-access-validation",
+  "configurable-health-checks", "multiple-backend-components", "service-level-agreement", "built-in-managed-cache",
+  "inbound-access-restrictions",
 ];
+const approvedSlaEstimate = "The Q2 2027 target is an estimate, not a GA announcement or commitment.";
 const publicGuides = new Set([
   "https://github.com/microsoft/azure-app-service-builder/issues/29",
   "https://builder.appservice.azure.com/docs/resources/feature-status/",
@@ -48,12 +53,12 @@ const publicGuides = new Set([
   "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 68 retained records preserve permanent IDs while only approved items are public", () => {
-  assert.equal(items.length, 68);
-  assert.equal(new Set(items.map(item => item.id)).size, 68);
-  assert.equal(new Set(items.map(item => item.number)).size, 68);
+test("all 77 retained records preserve permanent IDs while only approved items are public", () => {
+  assert.equal(items.length, 77);
+  assert.equal(new Set(items.map(item => item.id)).size, 77);
+  assert.equal(new Set(items.map(item => item.number)).size, 77);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 68 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 77 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -90,9 +95,15 @@ test("all 68 retained records preserve permanent IDs while only approved items a
       assert.equal(item.availability, "Public preview");
       assert.equal(item.workflow, "Done");
       assert.equal(item.completedDate, undefined);
-    } else if (["github-actions", "guided-setup", "service-connections", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
+    } else if (item.id === "service-connections") {
+      assert.equal(item.availability, "Public preview");
+      assert.equal(item.provisional, false);
+      assert.equal(item.workflow, "Done");
+      assert.equal(item.completedDate, undefined);
+      assert.equal(item.estimatedQuarter, undefined);
+    } else if (["github-actions", "guided-setup", "pull-request-previews", "application-secrets", "postgres-db-primitive", "billing", "azure-policy-support", "azure-policy-built-ins", "nextjs-app-router-standalone", "next-production-region-batch", "vscode-extension"].includes(item.id)) {
       assert.equal(item.availability, item.id === "pull-request-previews" ? "Private preview"
-        : ["guided-setup", "service-connections"].includes(item.id) ? "Public preview" : "Not yet available");
+        : item.id === "guided-setup" ? "Public preview" : "Not yet available");
       assert.equal(item.provisional, false);
       assert.equal(item.workflow, "In progress");
       assert.equal(item.completedDate, undefined);
@@ -107,7 +118,7 @@ test("all 68 retained records preserve permanent IDs while only approved items a
     } else if (["application-metrics", "custom-domains", "enterprise-managed-users", "key-vault-secrets", "azure-cli-integration", "azure-powershell-integration", "azure-activity-logs", "defender-for-cloud-support", "application-insights-integration", "native-persistent-storage", "azure-cli-native-commands", "static-web-apps-migration", "hosted-functions", "persistent-environment-grouping", "vnet-integration", "private-endpoint-support", "sovereign-cloud-support", "air-gapped-cloud-support", "public-preview-portal-ux"].includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
       assert.equal(item.provisional, false);
-      assert.equal(item.workflow, ["azure-cli-integration", "azure-powershell-integration", "vnet-integration"].includes(item.id) ? "In progress" : "Backlog");
+      assert.equal(item.workflow, ["azure-cli-integration", "azure-powershell-integration", "vnet-integration", "custom-domains"].includes(item.id) ? "In progress" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(54, 58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
@@ -119,7 +130,7 @@ test("all 68 retained records preserve permanent IDs while only approved items a
       assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
-      assert.equal(item.workflow, item.id === "create-and-connect-external-services" ? "In progress" : item.id === "stable-outbound-ip-addresses" ? "Closed" : "Backlog");
+      assert.equal(item.workflow, ["create-and-connect-external-services", "connection-reachability-access-validation"].includes(item.id) ? "In progress" : item.id === "stable-outbound-ip-addresses" ? "Closed" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else {
       assert.fail(`Roadmap item has no reviewed state assertion: ${item.id}`);
@@ -128,12 +139,12 @@ test("all 68 retained records preserve permanent IDs while only approved items a
     if (estimatedQuarter) assert.match(estimatedQuarter, /^20\d{2}-Q[1-4]$/);
     if (publicLink) assert.ok(publicGuides.has(publicLink), `Unreviewed public guide: ${publicLink}`);
     assert.doesNotMatch(JSON.stringify(copy).replaceAll("Azure NAT Gateway", "Azure gateway"), /https?:\/\/|coreai-microsoft|coreai\/embr|dev\.azure\.com|msft\.ghe\.com|teams\.microsoft|loop\.cloud|\b(?:EV2|Prometheus|NAT|Kusto)\b|\b\d{2}\.\d{2}\.\d{4}\.\d\b|\b[a-f0-9]{40}\b|\b(?:build|run|definition)\s*\d{6,}\b/i);
-    assert.doesNotMatch(JSON.stringify(copy), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
+    assert.doesNotMatch(JSON.stringify(copy).replace(/Reviewed status alignment on 20\d{2}-\d{2}-\d{2}:/g, "Reviewed status alignment:").replace(approvedSlaEstimate, ""), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 64);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [21, 20, 23]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [38, 1, 25, 0]);
+  assert.equal(published.length, 73);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [28, 21, 24]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [47, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -146,7 +157,10 @@ test("GitHub Enterprise Cloud has a separate unavailable scope without private p
   assert.match(item.description, /GitHub Enterprise Cloud[\s\S]*\*\.ghe\.com/);
   assert.match(item.description, /Existing github\.com repository support does not establish support/);
   assert.match(item.description, /does not promise GitHub Enterprise Server support/);
-  assert.doesNotMatch(JSON.stringify(item), /msft\.ghe\.com|2685|\bQ[1-4]\b|\b20\d\d-\d\d-\d\d\b/);
+  assert.equal(item.estimatedQuarter, "2027-Q2");
+  assert.match(item.rationale, /reviewed ETA estimate supersedes earlier ETA or delivery-quarter statements below; it remains subject to change/);
+  const { estimatedQuarter, rationale, ...prose } = item;
+  assert.doesNotMatch(JSON.stringify(prose) + rationale.replace(/^Reviewed status alignment on \d{4}-\d\d-\d\d:/, ""), /msft\.ghe\.com|2685|\bQ[1-4]\b|\b20\d\d-\d\d-\d\d\b/);
 });
 
 test("HTTP request logs and metrics retain distinct unfinished customer scopes", () => {
@@ -183,12 +197,83 @@ test("portal connector discovery and app-create service selection remain unavail
   assert.equal(portalConnectors.number, 68);
   assert.equal(portalConnectors.workflow, "Backlog");
   assert.equal(portalConnectors.availability, "Not yet available");
-  assert.equal(portalConnectors.estimatedQuarter, undefined);
+  assert.equal(portalConnectors.estimatedQuarter, "2027-Q1");
   assert.equal(portalConnectors.completedDate, undefined);
   assert.equal(portalConnectors.publicLink, undefined);
   assert.match(portalConnectors.description, /directly in the Builder portal, rather than configuring it separately in the Connector Namespace portal/);
   assert.match(portalConnectors.description, /Backlog for discovery; supported connectors, setup steps, and permissions remain to be defined/);
   assert.match(portalConnectors.description, /does not promise automatic owner consent or permission grants, a particular connector or provider catalog, or broad SaaS coverage/);
+});
+test("route-based authentication and MCP server authorization are separate, unavailable Backlog plans with estimated ETAs", () => {
+  const route = items.find(item => item.id === "route-based-sign-in-rules");
+  const mcp = items.find(item => item.id === "mcp-server-authorization");
+  assert.deepEqual([route.number, route.title, mcp.number, mcp.title], [69, "route-based authentication", 70, "MCP server authorization"]);
+  for (const item of [route, mcp]) {
+    assert.equal(item.draft, undefined);
+    assert.equal(item.workflow, "Backlog");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.estimatedQuarter, "2027-Q1");
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.description, /not available today/);
+  }
+  assert.match(route.summary, /\/api\/\* or \/mcp can bypass platform sign-in or use different sign-in settings/);
+  assert.match(mcp.summary, /OAuth authorization for Model Context Protocol \(MCP\) servers hosted on Builder, building on route-based authentication/);
+  assert.match(mcp.description, /distinct from the Builder documentation MCP server/);
+});
+test("global app endpoint exploration and connection validation are separate unavailable plans with estimated ETAs", () => {
+  const edge = items.find(item => item.id === "global-app-endpoint-edge-routing");
+  const validation = items.find(item => item.id === "connection-reachability-access-validation");
+  assert.deepEqual([edge.number, edge.title, edge.workflow, validation.number, validation.title, validation.workflow],
+    [71, "Global app endpoint and edge routing", "Backlog", 72, "Connection reachability and access validation", "In progress"]);
+  for (const item of [edge, validation]) {
+    assert.equal(item.draft, undefined);
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.estimatedQuarter, "2027-Q1");
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.publicLink, undefined);
+    assert.match(item.description, /not available today/);
+    assert.match(item.rationale, /the ETA is an estimate, not a commitment/);
+  }
+  assert.match(edge.description, /exploratory[\s\S]*the provider, routing model, and supported configuration have not been decided/);
+  assert.match(edge.description, /does not promise a particular edge or CDN provider/);
+  assert.match(validation.description, /from the Builder app's runtime context/);
+  assert.match(validation.description, /separate from configuring a connection: saving or enabling a connection does not by itself establish reachability or access/);
+});
+test("December 7 additions stay unavailable Backlog plans distinct from shipped baselines", () => {
+  const [health, backends, sla, cache] = ["configurable-health-checks", "multiple-backend-components", "service-level-agreement", "built-in-managed-cache"].map(id => items.find(item => item.id === id));
+  assert.deepEqual([health, backends, sla, cache].map(item => [item.number, item.title, item.estimatedQuarter]),
+    [[73, "Configurable health checks", undefined], [74, "Multiple backend components in one Builder App", undefined], [75, "Service-level agreement", "2027-Q2"], [76, "Built-in managed cache", undefined]]);
+  for (const item of [health, backends, sla, cache]) {
+    assert.equal(item.draft, undefined);
+    assert.equal(item.workflow, "Backlog");
+    assert.equal(item.availability, "Not yet available");
+    assert.equal(item.completedDate, undefined);
+    assert.equal(item.publicLink, undefined);
+  }
+  assert.equal(sla.summary, "App Service Builder plans to have a service-level agreement when it reaches general availability. The agreement’s scope and terms are being defined. " + approvedSlaEstimate);
+  assert.match(sla.description, /No service-level agreement is offered today/);
+  assert.match(health.description, /separate from the shipped Rollback baseline/);
+  assert.match(backends.description, /separate from the shipped full-stack baseline, which deploys a frontend with a single backend component/);
+  assert.match(cache.description, /separate from using Connections to configure access to an existing Azure Managed Redis instance/);
+  assert.match(cache.description, /cache engine, durability, capacity, supported features, limits, and pricing have not been decided/);
+  for (const [id, quarter] of [["private-endpoint-support", "2027-Q1"], ["hosted-functions", "2027-Q2"]]) {
+    const item = items.find(item => item.id === id);
+    assert.equal(item.estimatedQuarter, quarter);
+    assert.match(item.rationale, /^Reviewed status alignment on 2026-12-07:[\s\S]*reviewed ETA estimate supersedes earlier ETA/);
+  }
+});
+test("inbound access restrictions stay an unavailable Backlog plan distinct from private endpoints and VNet integration", () => {
+  const item = items.find(item => item.id === "inbound-access-restrictions");
+  assert.deepEqual([item.number, item.title, item.workflow, item.availability, item.estimatedQuarter], [77, "Inbound access restrictions", "Backlog", "Not yet available", "2027-Q1"]);
+  assert.equal(item.draft, undefined);
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.publicLink, undefined);
+  assert.match(item.description, /separate item from Private endpoints and from VNet integration/);
+  assert.match(item.description, /not available today/);
+  assert.match(item.description, /no implementation or delivery commitment is implied/);
+  assert.doesNotMatch(`${item.summary} ${item.description}`, /public endpoint|callers|firewall|rule model|Private Link|outbound|IP\b/i);
+  assert.match(item.rationale, /the ETA is an estimate, not a commitment/);
 });
 test("static outbound IPs stay withdrawn as closed and not planned, recommending VNet integration plus NAT Gateway", () => {
   const item = items.find(item => item.id === "stable-outbound-ip-addresses");
@@ -379,7 +464,7 @@ test("November 4 detail confirmations retain original completion dates and priva
   for (const id of ids) {
     const item = items.find(item => item.id === id);
     assert.match(item.rationale, /reconfirmed[\s\S]*November 4, 2026/, id);
-    if (id === "runtime-logs") {
+    if (["runtime-logs", "service-connections"].includes(id)) {
       assert.equal(item.completedDate, undefined);
       assert.match(item.rationale, /this review date is not a completion or release date/);
     } else if (item.workflow === "Done") {
@@ -528,18 +613,22 @@ test("accepted runtime logs expose bounded replica-aware inspection without clai
   assert.doesNotMatch(live.description, /\bbuilder\s+app\s+/);
 });
 
-test("Connections exposes a bounded preview baseline while service expansion and qualification remain in progress", () => {
+test("Connections ships a bounded Public preview baseline without claiming GA, a completion date or remaining enhancements", () => {
   const item = items.find(item => item.id === "service-connections");
   assert.equal(item.number, 22);
-  assert.equal(item.workflow, "In progress");
+  assert.equal(item.title, "Built-in connections experience");
+  assert.equal(item.workflow, "Done");
   assert.equal(item.availability, "Public preview");
   assert.equal(item.completedDate, undefined);
-  assert.match(item.description, /mostly delivered in Public preview[\s\S]*runtime-only application settings/);
+  assert.equal(item.estimatedQuarter, undefined);
+  assert.match(item.summary, /shipped as a bounded Public preview baseline/);
+  assert.match(item.description, /runtime-only application settings, has shipped in Public preview\. Shipped describes this bounded baseline only; it is not general availability/);
+  assert.match(item.rationale, /^Reviewed status alignment on 2026-12-03: Shipped \/ Public preview[\s\S]*Completion date not recorded; this review date is not a completion or release date/);
+  assert.doesNotMatch(`${item.summary} ${item.description}`, /mostly delivered|remain in progress|\bGA\b|generally available|enhancement/i);
   assert.match(item.description, /Azure Blob Storage, Foundry inference, and PostgreSQL with system-assigned and user-assigned identities/);
   assert.match(item.description, /bounded named-connection Application Insights ingestion/);
   assert.match(item.description, /eleven enabled profiles[\s\S]*successful save does not establish qualified service operations/);
-  assert.match(item.description, /More services and proper Preview-environment support remain in progress/);
-  assert.match(item.description, /retained-version, lifecycle, authorization, diagnostics, protected-credential, and released CLI qualification/);
+  assert.match(item.description, /Additional services, proper Preview-environment support, and retained-version, lifecycle, authorization, diagnostics, protected-credential, and released CLI qualification are not part of this shipped baseline and are not promised here/);
   assert.match(item.description, /does not qualify production workloads, every operation, or an SLA/);
   assert.match(item.description, /still require explicit setup; there is no automatic provisioning or universal permission grant/);
   assert.match(item.description, /released-package qualification is not assumed/);
@@ -821,7 +910,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 23);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 30);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Closed", closedReason: "Not planned", draft: true }).success, true);
   assert.ok(items.filter(item => !item.draft).every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
   assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["stable-outbound-ip-addresses", true, "Not planned"]]);

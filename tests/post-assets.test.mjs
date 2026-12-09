@@ -63,8 +63,10 @@ ${jsx}`);
   const run = (args, env) => spawnSync(process.execPath, args, {
     cwd: root, env: { ...process.env, ...env }, encoding: "utf8", timeout: 60_000,
   });
-  const astro = JSON.parse(await readFile(new URL("node_modules/astro/package.json", repository), "utf8"));
-  const cli = fileURLToPath(new URL(`node_modules/astro/${astro.bin.astro}`, repository));
+  const cli = join(root, "scripts/astro.mjs");
+  const configSource = await readFile(join(root, "astro.config.mjs"), "utf8");
+  assert.doesNotMatch(configSource.split("export default defineConfig(")[1], /^\s{2}base\s*[:,]/m,
+    "Builder requires the Astro base to come from the build command, not astro.config.mjs.");
   for (const base of ["/", "/blog/"]) {
     const env = { BLOG_BASE_PATH: base, SITE_URL: "https://blog.example", BLOG_PREVIEW_DRAFTS: "1" };
     const build = run([cli, "build"], env);
