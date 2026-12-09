@@ -32,6 +32,7 @@ const permanentIds = [
   "route-based-sign-in-rules", "mcp-server-authorization",
   "global-app-endpoint-edge-routing", "connection-reachability-access-validation",
   "configurable-health-checks", "multiple-backend-components", "service-level-agreement", "built-in-managed-cache",
+  "inbound-access-restrictions",
 ];
 const approvedSlaEstimate = "The Q2 2027 target is an estimate, not a GA announcement or commitment.";
 const publicGuides = new Set([
@@ -52,12 +53,12 @@ const publicGuides = new Set([
   "https://github.com/AzureAppService/app-service-builder-nextjs",
 ]);
 
-test("all 76 retained records preserve permanent IDs while only approved items are public", () => {
-  assert.equal(items.length, 76);
-  assert.equal(new Set(items.map(item => item.id)).size, 76);
-  assert.equal(new Set(items.map(item => item.number)).size, 76);
+test("all 77 retained records preserve permanent IDs while only approved items are public", () => {
+  assert.equal(items.length, 77);
+  assert.equal(new Set(items.map(item => item.id)).size, 77);
+  assert.equal(new Set(items.map(item => item.number)).size, 77);
   assert.deepEqual([...items].sort((a, b) => a.number - b.number).map(item => item.id), permanentIds);
-  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 76 }, (_, i) => i + 1));
+  assert.deepEqual([...items].map(item => item.number).sort((a, b) => a - b), Array.from({ length: 77 }, (_, i) => i + 1));
   for (const item of items) {
     assert.ok(Number.isSafeInteger(item.number) && item.number > 0);
     assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -141,9 +142,9 @@ test("all 76 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy).replace(/Reviewed status alignment on 20\d{2}-\d{2}-\d{2}:/g, "Reviewed status alignment:").replace(approvedSlaEstimate, ""), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 72);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [27, 21, 24]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [46, 1, 25, 0]);
+  assert.equal(published.length, 73);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [28, 21, 24]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [47, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -261,6 +262,17 @@ test("December 7 additions stay unavailable Backlog plans distinct from shipped 
     assert.equal(item.estimatedQuarter, quarter);
     assert.match(item.rationale, /^Reviewed status alignment on 2026-12-07:[\s\S]*reviewed ETA estimate supersedes earlier ETA/);
   }
+});
+test("inbound access restrictions stay an unavailable Backlog plan distinct from private endpoints and VNet integration", () => {
+  const item = items.find(item => item.id === "inbound-access-restrictions");
+  assert.deepEqual([item.number, item.title, item.workflow, item.availability, item.estimatedQuarter], [77, "Inbound access restrictions", "Backlog", "Not yet available", "2027-Q1"]);
+  assert.equal(item.draft, undefined);
+  assert.equal(item.completedDate, undefined);
+  assert.equal(item.publicLink, undefined);
+  assert.match(item.description, /separate from Private endpoints[\s\S]*and from VNet integration/);
+  assert.match(item.description, /does not promise a particular rule model/);
+  assert.match(item.description, /not available today/);
+  assert.match(item.rationale, /the ETA is an estimate, not a commitment/);
 });
 test("static outbound IPs stay withdrawn as closed and not planned, recommending VNet integration plus NAT Gateway", () => {
   const item = items.find(item => item.id === "stable-outbound-ip-addresses");
@@ -897,7 +909,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   ]) assert.equal(schema.safeParse({ ...items[0], ...override }).success, false);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: "2026-10-10", availability: "Private preview" }).success, true);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Done", completedDate: undefined, availability: "Not yet available" }).success, true);
-  assert.equal(items.filter(item => item.workflow === "Backlog").length, 29);
+  assert.equal(items.filter(item => item.workflow === "Backlog").length, 30);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Closed", closedReason: "Not planned", draft: true }).success, true);
   assert.ok(items.filter(item => !item.draft).every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
   assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["stable-outbound-ip-addresses", true, "Not planned"]]);

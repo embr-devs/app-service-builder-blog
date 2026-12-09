@@ -41,6 +41,7 @@
     {"stableId":"hosted-functions","title":"Hosted functions","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q2"},
     {"stableId":"http-autoscaling","title":"HTTP autoscaling","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"http-request-logs","title":"HTTP request logs","workflow":"InProgress","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
+    {"stableId":"inbound-access-restrictions","title":"Inbound access restrictions","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"key-vault-secrets","title":"Azure Key Vault references","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2026-Q4"},
     {"stableId":"managed-connector-integration","title":"Azure managed connectors","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"managed-identity","title":"Managed identity","workflow":"Done","availability":"PublicPreview"},
