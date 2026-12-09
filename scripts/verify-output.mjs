@@ -195,10 +195,10 @@ for (const [name, html] of [["roadmap.html", board], ["roadmap/completed.html", 
   }
 }
 assert.doesNotMatch(board, /roadmap-legend|Availability is shown separately|name="availability"/, "Board must not show availability legend or filter.");
-for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "builder-docs-mcp", "portal-connector-setup"]) {
+for (const id of ["stack-management", "zone-redundancy", "multi-region-resilience", "portal-connector-setup"]) {
   const item = roadmap.find(item => item.id === id);
   assert.ok(item, `Missing approved public scope: ${id}`);
-  assert.equal(item.workflow, ["builder-docs-mcp", "stack-management"].includes(id) ? "In progress" : "Backlog");
+  assert.equal(item.workflow, id === "stack-management" ? "In progress" : "Backlog");
   assert.equal(item.availability, "Not yet available");
   assert.equal(item.completedDate, undefined);
   assert.equal(item.publicLink, undefined, `Unapproved endpoint or public link: ${id}`);
@@ -208,9 +208,7 @@ for (const id of ["stack-management", "zone-redundancy", "multi-region-resilienc
   assert.equal(entry.title, `#${item.number} ${item.title}`);
   assert.equal(entry.summary, item.summary);
 }
-assert.match(board, /anonymous, read-only access/);
-assert.match(board, /not Builder-managed MCP hosting, app administration, or access to private documentation/);
-assert.match(board, /Builder documentation MCP server is not available today/);
+assert.doesNotMatch(board, /anonymous, read-only access|Docs MCP server/);
 assert.match(board, /choose and set up a supported Azure managed connector directly in the Builder portal/);
 assert.match(board, /Backlog for discovery; supported connectors, setup steps, and permissions remain to be defined/);
 assert.match(board, /including in the app-create flow, where customers can provision a new service or select an existing one/);
@@ -220,6 +218,8 @@ for (const [id, title] of [
   ["stable-outbound-ip-addresses", "Use predictable outbound addresses for downstream allowlists"],
   ["stable-outbound-ip-addresses", "Static outbound IPs"],
   ["stable-outbound-ip-addresses", "dedicated static outbound IP addresses are closed as not planned"],
+  ["builder-docs-mcp", "Docs MCP server"],
+  ["builder-docs-mcp", "public Builder documentation through the Model Context Protocol"],
 ]) {
   assert.ok(!roadmap.some(item => item.id === id), `Withdrawn item must remain nonpublic: ${id}`);
   assert.ok(!JSON.stringify(searchEntries).includes(id), `Withdrawn item leaked into search/API membership: ${id}`);

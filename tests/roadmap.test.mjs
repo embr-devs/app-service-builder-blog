@@ -122,7 +122,7 @@ test("all 77 retained records preserve permanent IDs while only approved items a
       assert.equal(item.completedDate, undefined);
     } else if (permanentIds.slice(54, 58).includes(item.id)) {
       assert.equal(item.availability, "Not yet available");
-      assert.equal(item.workflow, ["builder-docs-mcp", "stack-management"].includes(item.id) ? "In progress" : "Backlog");
+      assert.equal(item.workflow, item.id === "builder-docs-mcp" ? "Closed" : item.id === "stack-management" ? "In progress" : "Backlog");
       assert.equal(item.completedDate, undefined);
     } else if (item.id === "custom-stopped-app-pages") {
       assert.equal(item.availability, "Public preview");
@@ -142,9 +142,9 @@ test("all 77 retained records preserve permanent IDs while only approved items a
     assert.doesNotMatch(JSON.stringify(copy).replace(/Reviewed status alignment on 20\d{2}-\d{2}-\d{2}:/g, "Reviewed status alignment:").replace(approvedSlaEstimate, ""), /\b(?:December|January|Dec|Jan)\s*\d|\b2026-12(?:-\d{2})?\b|\b2027\b|\$\s*\d/i);
   }
   const published = items.filter(item => !item.draft);
-  assert.equal(published.length, 73);
-  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [28, 21, 24]);
-  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [47, 1, 25, 0]);
+  assert.equal(published.length, 72);
+  assert.deepEqual(["Backlog", "In progress", "Done"].map(state => published.filter(item => item.workflow === state).length), [28, 20, 24]);
+  assert.deepEqual(["Not yet available", "Private preview", "Public preview", "GA"].map(state => published.filter(item => item.availability === state).length), [46, 1, 25, 0]);
 });
 
 test("GitHub Enterprise Cloud has a separate unavailable scope without private planning links or commitments", () => {
@@ -294,7 +294,7 @@ test("withdrawn items retain identities but are excluded from all public roadmap
   const exports = {};
   runInNewContext(source, { exports, require: () => ({ getCollection: async () => items.map(item => ({ id: item.id, data: item })) }) });
   const published = await exports.getRoadmap();
-  for (const [id, number] of [["azure-policy-built-ins", 41], ["public-preview-portal-ux", 53], ["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64]]) {
+  for (const [id, number] of [["azure-policy-built-ins", 41], ["public-preview-portal-ux", 53], ["contextual-ui-feedback", 62], ["stable-outbound-ip-addresses", 64], ["builder-docs-mcp", 58]]) {
     const retained = items.find(item => item.id === id);
     assert.equal(retained.number, number);
     assert.equal(retained.draft, true);
@@ -339,11 +339,11 @@ test("managed connectors retain bounded setup requirements and RayFin remains un
   assert.equal(rayfin.completedDate, undefined);
 });
 
-test("resilience and stack scopes remain bounded and the docs MCP pilot is unavailable read-only documentation access", () => {
-  for (const [index, id] of permanentIds.slice(54, 58).entries()) {
+test("resilience and stack scopes remain bounded and the docs MCP server stays withdrawn as closed and not planned", () => {
+  for (const [index, id] of permanentIds.slice(54, 57).entries()) {
     const item = items.find(item => item.id === id);
     assert.equal(item.number, 55 + index);
-    assert.equal(item.workflow, ["builder-docs-mcp", "stack-management"].includes(id) ? "In progress" : "Backlog");
+    assert.equal(item.workflow, id === "stack-management" ? "In progress" : "Backlog");
     assert.equal(item.availability, "Not yet available");
     assert.equal(item.provisional, false);
     assert.equal(item.completedDate, undefined);
@@ -360,11 +360,18 @@ test("resilience and stack scopes remain bounded and the docs MCP pilot is unava
   assert.match(regions.description, /regional expansion alone does not provide multi-region resilience/);
   assert.match(regions.description, /does not promise active-active operation, automatic failover, data replication, recovery targets, or an availability SLA/);
   const mcp = items.find(item => item.id === "builder-docs-mcp");
-  assert.match(mcp.description, /search and read already-public Builder documentation/);
-  assert.match(mcp.description, /Model Context Protocol \(MCP\)[\s\S]*anonymous, read-only access/);
-  assert.match(mcp.description, /standalone development and test pilot[\s\S]*not Builder-managed MCP hosting, app administration, or access to private documentation/);
-  assert.match(mcp.description, /does not announce a public endpoint, supported routing, or an official launch/);
-  assert.match(mcp.description, /MCP server is not available today/);
+  assert.equal(mcp.number, 58);
+  assert.equal(mcp.draft, true);
+  assert.equal(mcp.workflow, "Closed");
+  assert.equal(mcp.closedReason, "Not planned");
+  assert.equal(mcp.availability, "Not yet available");
+  assert.equal(mcp.completedDate, undefined);
+  assert.equal(mcp.publicLink, undefined);
+  const mcpProse = `${mcp.summary} ${mcp.description} ${mcp.rationale}`;
+  assert.match(mcpProse, /closed as not planned/i);
+  assert.match(mcp.description, /separate from MCP server authorization/);
+  assert.match(mcp.rationale, /not made available to customers/);
+  assert.doesNotMatch(mcpProse, /\bShipped\b|is not available today|\/issues\/|https?:\/\//i);
   assert.ok(items.every(item => !/privacy|first-party-onboarding|internal-automation/i.test(item.id)));
 });
 
@@ -913,7 +920,7 @@ test("roadmap schema reserves history routes and validates supplied dates while 
   assert.equal(items.filter(item => item.workflow === "Backlog").length, 30);
   assert.equal(schema.safeParse({ ...items[0], workflow: "Closed", closedReason: "Not planned", draft: true }).success, true);
   assert.ok(items.filter(item => !item.draft).every(item => ["Backlog", "In progress", "Done"].includes(item.workflow)));
-  assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["stable-outbound-ip-addresses", true, "Not planned"]]);
+  assert.deepEqual(items.filter(item => item.workflow === "Closed").map(item => [item.id, item.draft, item.closedReason]), [["builder-docs-mcp", true, "Not planned"], ["stable-outbound-ip-addresses", true, "Not planned"]]);
 });
 
 test("item numbers are stored identifiers and duplicates fail even when a duplicate is a draft", async () => {
