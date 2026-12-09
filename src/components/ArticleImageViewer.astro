@@ -1,0 +1,38 @@
+<dialog class="image-viewer" aria-label="Image viewer" aria-describedby="image-viewer-caption" data-image-viewer>
+  <div class="image-viewer-toolbar">
+    <button type="button" data-zoom-out aria-label="Zoom out">&minus;</button>
+    <output data-zoom-level aria-live="polite">100%</output>
+    <button type="button" data-zoom-in aria-label="Zoom in">+</button>
+    <button type="button" data-zoom-reset>Fit</button>
+    <button type="button" data-image-close autofocus>Close</button>
+  </div>
+  <div class="image-viewer-stage" data-image-stage tabindex="0" role="region" aria-label="Enlarged image; scroll to explore when zoomed">
+    <div class="image-viewer-canvas">
+      <img data-viewer-image alt="" hidden />
+    </div>
+  </div>
+  <p id="image-viewer-caption" class="image-viewer-caption" data-image-caption></p>
+  <p class="image-viewer-caption" data-image-error role="status" hidden>Unable to load this image. Close the viewer and try again.</p>
+</dialog>
+<script>
+  import "../scripts/article-image-viewer";
+</script>
+<style is:global>
+  .article-body img[data-image-expand] { cursor: zoom-in; }
+  html:has(.image-viewer[open]) { overflow: hidden; }
+  .image-viewer { width: calc(100% - 32px); max-width: 1600px; height: calc(100% - 32px); height: calc(100dvh - 32px); max-height: none; margin: auto; padding: 16px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .image-viewer[open] { display: flex; flex-direction: column; gap: 12px; }
+  .image-viewer::backdrop { background: rgb(0 0 0 / 80%); }
+  .image-viewer-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .image-viewer-toolbar button { min-width: 44px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  .image-viewer-toolbar button:hover:not(:disabled) { background: var(--violet-soft); }
+  .image-viewer-toolbar button:disabled { opacity: 0.5; }
+  .image-viewer-toolbar output { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .image-viewer-stage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--paper); }
+  .image-viewer-canvas { display: grid; place-items: center; width: max-content; min-width: 100%; min-height: 100%; padding: 16px; }
+  .image-viewer-canvas img { max-width: none; flex-shrink: 0; }
+  .image-viewer-caption { flex-shrink: 0; max-height: 15vh; overflow: auto; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+  @media (max-width: 600px) {
+    .image-viewer { width: calc(100% - 16px); height: calc(100dvh - 16px); padding: 12px; }
+  }
+</style>
