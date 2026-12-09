@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" fill="none">
+  <title>Two app patterns share a web hosting layer</title>
+  <rect width="960" height="680" fill="#F0ECF8"/>
+  <path d="M0 180h960M0 340h960M0 500h960M160 0v680M320 0v680M480 0v680M640 0v680M800 0v680" stroke="#947CB8" opacity=".16"/>
+  <circle cx="480" cy="340" r="248" fill="#E7DDF4" opacity=".6"/>
+  <path d="M351 380v72m199-72v72" stroke="#442679" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="239" y="221" width="195" height="160" rx="12" fill="#FFFFFF" stroke="#947CB8" stroke-width="2"/>
+  <path d="M240 253h193" stroke="#947CB8" stroke-width="2"/>
+  <circle cx="260" cy="238" r="4" fill="#947CB8"/>
+  <circle cx="274" cy="238" r="4" fill="#DACBEE"/>
+  <rect x="263" y="275" width="76" height="77" rx="8" fill="#DACBEE"/>
+  <path d="m291 306-9 8 9 8m16-16 9 8-9 8" stroke="#442679" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M356 287h53m-53 16h42m-42 16h53m-53 16h31" stroke="#947CB8" stroke-width="3" stroke-linecap="round"/>
+  <rect x="466" y="221" width="195" height="160" rx="12" fill="#FFFFFF" stroke="#947CB8" stroke-width="2"/>
+  <path d="M467 253h193" stroke="#947CB8" stroke-width="2"/>
+  <circle cx="487" cy="238" r="4" fill="#947CB8"/>
+  <circle cx="501" cy="238" r="4" fill="#DACBEE"/>
+  <path d="M497 274h79a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-61l-12 8v-8h-6a8 8 0 0 1-8-8v-14a8 8 0 0 1 8-8Z" fill="#E7DDF4"/>
+  <path d="M547 316h82a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-6v8l-12-8h-64a8 8 0 0 1-8-8v-14a8 8 0 0 1 8-8Z" fill="#DACBEE"/>
+  <path d="M510 287h51m0 43h53" stroke="#442679" stroke-width="3" stroke-linecap="round"/>
+  <path d="M661 301h24v-34h18m-18 34v34h18" stroke="#947CB8" stroke-width="2"/>
+  <rect x="703" y="247" width="43" height="40" rx="8" fill="#DACBEE" stroke="#947CB8" stroke-width="2"/>
+  <rect x="703" y="315" width="43" height="40" rx="8" fill="#DACBEE" stroke="#947CB8" stroke-width="2"/>
+  <path d="m724 257 9 10-9 10-9-10zm-9 78h18m-9-9v18" stroke="#442679" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="239" y="452" width="422" height="44" rx="10" fill="#DACBEE" stroke="#947CB8" stroke-width="2"/>
+  <path d="M263 474h374" stroke="#442679" stroke-width="2" opacity=".35"/>
+  <circle cx="351" cy="474" r="5" fill="#442679"/>
+  <circle cx="550" cy="474" r="5" fill="#442679"/>
+</svg>
