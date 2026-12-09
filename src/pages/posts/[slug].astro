@@ -7,6 +7,7 @@ import PostMeta from "../../components/PostMeta.astro";
 import AuthorByline from "../../components/AuthorByline.astro";
 import ArticleComments from "../../components/ArticleComments.astro";
 import ArticleViews from "../../components/ArticleViews.astro";
+import ArticleImageViewer from "../../components/ArticleImageViewer.astro";
 import { getPosts, getAuthor, getTopic, type Post } from "../../lib/posts";
 import { postUrl, postDiscussionKey, topicUrl } from "../../lib/format";
 import { sitePath } from "../../lib/urls";
@@ -52,4 +53,5 @@ const image = post.data.image;
     </div>
     {related.length > 0 && <section class="related-section" aria-labelledby="related-heading"><h2 id="related-heading">Keep the thread going.</h2><div class="related-stories">{related.map((candidate) => <a href={postUrl(candidate.slug)}><h3>{candidate.data.title}</h3><p>{candidate.data.summary}</p><span>Read the story <Icon name="arrow-up-right" size={18} /></span></a>)}</div></section>}
   </main>
+  <ArticleImageViewer />
 </SiteLayout>

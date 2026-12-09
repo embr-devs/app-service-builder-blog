@@ -45,6 +45,12 @@ until a reviewed pull request sets `draft: false` and merges to `main`.
 
 To preview drafts locally, run `BLOG_PREVIEW_DRAFTS=1 npm run dev`.
 
+Article covers and body images open in an enlarged viewer when clicked or
+activated with Enter or Space. Use the zoom controls to inspect details, scroll
+to explore a zoomed image, and select Fit to reset. Close the viewer with Escape,
+the Close button, or the backdrop. Images inside links keep their original link
+behavior; no extra Markdown is needed.
+
 Drafts can be incomplete. Once an article sets `draft: false`, validation
 requires:
 
