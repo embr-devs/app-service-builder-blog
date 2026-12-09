@@ -269,9 +269,10 @@ test("inbound access restrictions stay an unavailable Backlog plan distinct from
   assert.equal(item.draft, undefined);
   assert.equal(item.completedDate, undefined);
   assert.equal(item.publicLink, undefined);
-  assert.match(item.description, /separate from Private endpoints[\s\S]*and from VNet integration/);
-  assert.match(item.description, /does not promise a particular rule model/);
+  assert.match(item.description, /separate item from Private endpoints and from VNet integration/);
   assert.match(item.description, /not available today/);
+  assert.match(item.description, /no implementation or delivery commitment is implied/);
+  assert.doesNotMatch(`${item.summary} ${item.description}`, /public endpoint|callers|firewall|rule model|Private Link|outbound|IP\b/i);
   assert.match(item.rationale, /the ETA is an estimate, not a commitment/);
 });
 test("static outbound IPs stay withdrawn as closed and not planned, recommending VNet integration plus NAT Gateway", () => {
