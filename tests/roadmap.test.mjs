@@ -219,7 +219,8 @@ test("route-based authentication and MCP server authorization are separate, unav
   }
   assert.match(route.summary, /\/api\/\* or \/mcp can bypass platform sign-in or use different sign-in settings/);
   assert.match(mcp.summary, /OAuth authorization for Model Context Protocol \(MCP\) servers hosted on Builder, building on route-based authentication/);
-  assert.match(mcp.description, /distinct from the Builder documentation MCP server/);
+  assert.match(mcp.description, /It builds on route-based authentication\. It is in Backlog/);
+  assert.doesNotMatch(mcp.description, /documentation MCP server/);
 });
 test("global app endpoint exploration and connection validation are separate unavailable plans with estimated ETAs", () => {
   const edge = items.find(item => item.id === "global-app-endpoint-edge-routing");
