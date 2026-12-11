@@ -45,6 +45,13 @@ until a reviewed pull request sets `draft: false` and merges to `main`.
 
 To preview drafts locally, run `BLOG_PREVIEW_DRAFTS=1 npm run dev`.
 
+The homepage intro video, poster, and English captions are served from Azure
+Front Door; no video assets are uploaded with the blog. Their versioned URLs live
+in `src/components/IntroFeature.astro`. Publish replacements under a new version
+and update all three URLs together. Media CORS allows
+`https://builder.appservice.azure.com`; playback and captions on localhost or
+other preview origins require those origins to be allowed by the media host.
+
 Article covers and body images open in an enlarged viewer when clicked or
 activated with Enter or Space. Use the zoom controls to inspect details, scroll
 to explore a zoomed image, and select Fit to reset. Close the viewer with Escape,

@@ -115,6 +115,8 @@ article tags.
 
 The Builder intro animation sits between the featured story and Latest articles.
 It uses a still from the animation, native playback controls, and English captions.
+The video, poster, and captions are hosted on Azure Front Door, not bundled with
+the blog. The player uses anonymous CORS so its cross-origin captions can load.
 The player does not autoplay or preload the video, and it stacks below the
 introduction on narrow screens.
 
@@ -175,7 +177,8 @@ success. Browsing and reading must remain available without JavaScript.
 An unknown destination is a visible, non-clickable "Coming soon" item, never an
 anchor to `#`. Demo writing is labeled and must not imply an actual release,
 availability commitment, or real author. Keep imagery, fonts, and site scripts
-local. The Giscus comments widget is the explicit exception:
+local, except for the Front Door-hosted homepage intro assets described above.
+The Giscus comments widget is another explicit exception:
 external scripts/styles and a themed iframe load automatically on published
 articles. Reading comments requires no sign-in; posting and reactions do.
 Author-selected YouTube videos are another explicit exception: responsive,
