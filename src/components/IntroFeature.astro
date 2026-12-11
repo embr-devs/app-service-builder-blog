@@ -16,18 +16,48 @@ const video = sitePath("/assets/video/builder-intro.mp4");
       </p>
     </details>
   </div>
-  <video
-    class="intro-feature-player"
-    aria-labelledby="intro-feature-heading"
-    src={video}
-    poster={sitePath("/assets/video/builder-intro.jpg")}
-    width="1280"
-    height="720"
-    preload="none"
-    controls
-    playsinline
-  >
-    <track kind="captions" src={sitePath("/assets/video/builder-intro.en.vtt")} srclang="en" label="English" />
-    <a href={video}>Open the intro animation</a>
-  </video>
+  <div class="intro-feature-media">
+    <video
+      class="intro-feature-player"
+      aria-labelledby="intro-feature-heading"
+      src={video}
+      poster={sitePath("/assets/video/builder-intro.jpg")}
+      width="1280"
+      height="720"
+      preload="none"
+      controls
+      playsinline
+    >
+      <track kind="captions" src={sitePath("/assets/video/builder-intro.en.vtt")} srclang="en" label="English" />
+      <a href={video}>Open the intro animation</a>
+    </video>
+    <button class="intro-feature-play" type="button" aria-label="Play Meet App Service Builder" hidden>
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M11 6 26 16 11 26Z" fill="currentColor" />
+      </svg>
+    </button>
+  </div>
+  <p class="intro-feature-error" role="status" hidden>Unable to start the video. Try the video controls below the play button.</p>
 </section>
+<script>
+  const player = document.querySelector<HTMLVideoElement>(".intro-feature-player");
+  const playButton = document.querySelector<HTMLButtonElement>(".intro-feature-play");
+  const errorMessage = document.querySelector<HTMLElement>(".intro-feature-error");
+
+  if (player && playButton && errorMessage) {
+    playButton.hidden = !player.paused || player.currentTime > 0;
+    player.addEventListener("play", () => {
+      if (document.activeElement === playButton) player.focus();
+      playButton.hidden = true;
+      errorMessage.hidden = true;
+    });
+    playButton.addEventListener("click", async () => {
+      errorMessage.hidden = true;
+      try {
+        await player.play();
+      } catch {
+        errorMessage.hidden = false;
+      }
+    });
+  }
+</script>

@@ -1,6 +1,72 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
+
+async function setupIntroPlayer({ paused = true, currentTime = 0, rejectPlay = false } = {}) {
+  const source = await readFile(new URL("../src/components/IntroFeature.astro", import.meta.url), "utf8");
+  const script = source.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const listeners = {};
+  const playButton = {
+    hidden: true,
+    addEventListener(name, callback) { listeners[`button:${name}`] = callback; },
+  };
+  const errorMessage = { hidden: true };
+  const player = {
+    paused, currentTime, focused: false, playCalls: 0,
+    addEventListener(name, callback) { listeners[`video:${name}`] = callback; },
+    focus() { this.focused = true; },
+    async play() {
+      this.playCalls++;
+      if (rejectPlay) throw new Error("Playback blocked");
+      this.paused = false;
+      listeners["video:play"]();
+    },
+  };
+  runInNewContext(ts.transpileModule(script, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText, {
+    document: {
+      activeElement: playButton,
+      querySelector: selector => ({
+        ".intro-feature-player": player,
+        ".intro-feature-play": playButton,
+        ".intro-feature-error": errorMessage,
+      })[selector],
+    },
+  });
+  return { player, playButton, errorMessage, listeners };
+}
+
+test("intro center play starts playback and hands off to the native controls", async () => {
+  const { player, playButton, errorMessage, listeners } = await setupIntroPlayer();
+  assert.equal(playButton.hidden, false);
+  await listeners["button:click"]();
+  assert.equal(player.playCalls, 1);
+  assert.equal(playButton.hidden, true);
+  assert.equal(player.focused, true);
+  assert.equal(errorMessage.hidden, true);
+});
+
+test("native playback also dismisses the intro button and resumed playback does not show it", async () => {
+  const { playButton, listeners } = await setupIntroPlayer();
+  listeners["video:play"]();
+  assert.equal(playButton.hidden, true);
+  for (const state of [{ paused: false }, { currentTime: 10 }]) {
+    assert.equal((await setupIntroPlayer(state)).playButton.hidden, true);
+  }
+});
+
+test("failed intro playback keeps the play button available and reports the failure", async () => {
+  const { playButton, errorMessage, listeners } = await setupIntroPlayer({ rejectPlay: true });
+  await listeners["button:click"]();
+  assert.equal(playButton.hidden, false);
+  assert.equal(errorMessage.hidden, false);
+  listeners["video:play"]();
+  assert.equal(playButton.hidden, true);
+  assert.equal(errorMessage.hidden, true);
+});
 
 test("homepage leads with the featured story and uses consistent article rows", async () => {
   const page = await readFile(new URL("../src/pages/index.astro", import.meta.url), "utf8");

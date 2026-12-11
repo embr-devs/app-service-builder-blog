@@ -20,7 +20,12 @@
 .home-journal .intro-feature-credit { color: var(--muted); font-size: 12px; }
 .home-journal .intro-feature-credit summary { width: fit-content; min-height: 44px; padding-block: 10px; font-size: 11px; cursor: pointer; }
 .home-journal .intro-feature-credit a { color: var(--violet); text-decoration: underline; }
+.home-journal .intro-feature-media { position: relative; min-width: 0; }
 .home-journal .intro-feature-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink); }
+.home-journal .intro-feature-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 80px; height: 80px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: var(--ink); color: var(--surface); box-shadow: var(--shadow); }
+.home-journal .intro-feature-play:hover { background: var(--violet); }
+.home-journal .intro-feature-play:focus-visible { outline-color: var(--surface); }
+.home-journal .intro-feature-error { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 .home-journal .journal-latest { margin-top: 36px; }
 .home-journal .journal-latest-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
 .home-journal .journal-latest-heading h2 { font-size: 20px; letter-spacing: -0.015em; line-height: 1.3; }
