@@ -113,6 +113,11 @@ rows keep summaries and metadata full-width. There is no separate topic-browsing
 section on the homepage; topics remain available through shared navigation and
 article tags.
 
+The Builder intro animation sits between the featured story and Latest articles.
+It uses a still from the animation, native playback controls, and English captions.
+The player does not autoplay or preload the video, and it stacks below the
+introduction on narrow screens.
+
 Homepage-specific styling is scoped under `.home-journal` in `home.css` and
 inherits the shared light/dark tokens. This composition change does not alter
 the shared navigation, article pages, archive, roadmap, or requests. The same

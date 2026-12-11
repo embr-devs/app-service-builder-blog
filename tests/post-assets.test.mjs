@@ -117,6 +117,18 @@ ${jsx}`);
       }
     }
     const home = await readFile(join(output, "index.html"), "utf8");
+    const player = home.match(/<video\b[^>]*class="intro-feature-player"[^>]*>/)?.[0];
+    assert.ok(player);
+    assert.match(player, /\bpreload="none"/);
+    assert.doesNotMatch(player, /\b(?:autoplay|loop)\b/);
+    for (const [markup, attribute, filename] of [
+      [player, "src", "builder-intro.mp4"],
+      [player, "poster", "builder-intro.jpg"],
+      [home.match(/<track\b[^>]*kind="captions"[^>]*>/)?.[0], "src", "builder-intro.en.vtt"],
+    ]) {
+      assert.ok(markup?.includes(`${attribute}="${base}assets/video/${filename}"`));
+      assert.ok((await stat(join(output, "assets/video", filename))).size > 0);
+    }
     const archive = await readFile(join(output, "posts.html"), "utf8");
     const launchUrl = `${base}posts/introducing-app-service-builder.html`;
     assert.ok(home.includes(`href="${launchUrl}"`), "The homepage must feature the launch article.");

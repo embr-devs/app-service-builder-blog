@@ -15,6 +15,8 @@ test("homepage leads with the featured story and uses consistent article rows", 
   assert.ok(!page.includes("Start building"));
   assert.ok(page.indexOf('<h1 class="sr-only">') < page.indexOf('class:list={["journal-feature"'));
   assert.ok(page.indexOf('class="journal-feature-art"') < page.indexOf('class="journal-feature-content"'));
+  assert.ok(page.indexOf("<IntroFeature />") > page.indexOf('class:list={["journal-feature"'));
+  assert.ok(page.indexOf("<IntroFeature />") < page.indexOf('class="journal-latest"'));
   assert.match(page, /recent\.slice\(0, 4\)\.map\(\(post\) => <PostCard post=\{post\} variant="row" showViews/);
   assert.doesNotMatch(page, /story-grid|compact-stories|masthead-purpose|art-caption/);
   assert.match(page, /<h2 id="latest-heading">Latest articles<\/h2>/);
@@ -35,6 +37,7 @@ test("homepage styling is isolated and keeps the established theme tokens", asyn
   assert.match(styles, /@media \(max-width: 600px\)/);
   assert.match(styles, /@media \(max-width: 760px\)/);
   assert.match(styles, /\.journal-feature-text \{ grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(styles, /\.intro-feature \{ display: grid; grid-template-columns:/);
   assert.doesNotMatch(styles, /width: min\(100%, 240px\)/);
 });
 

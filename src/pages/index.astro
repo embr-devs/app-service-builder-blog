@@ -7,6 +7,7 @@ import PostCard from "../components/PostCard.astro";
 import AuthorByline from "../components/AuthorByline.astro";
 import ArticleViews from "../components/ArticleViews.astro";
 import ArticleEngagement from "../components/ArticleEngagement.astro";
+import IntroFeature from "../components/IntroFeature.astro";
 import { getPosts, getAuthor, getTopic } from "../lib/posts";
 import { postUrl, topicUrl } from "../lib/format";
 import { sitePath } from "../lib/urls";
@@ -41,6 +42,8 @@ const demo = posts.some((post) => post.data.demo);
         </div>
       </section>
     )}
+
+    <IntroFeature />
 
     <section class="journal-latest" aria-labelledby="latest-heading">
       <div class="journal-latest-heading">

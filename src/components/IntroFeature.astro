@@ -1,0 +1,33 @@
+---
+import { sitePath } from "../lib/urls";
+
+const video = sitePath("/assets/video/builder-intro.mp4");
+---
+<section class="intro-feature" aria-labelledby="intro-feature-heading">
+  <div class="intro-feature-copy">
+    <h2 id="intro-feature-heading">Meet App Service Builder</h2>
+    <p class="intro-feature-summary">Meet Embr and see how App Service Builder takes your code from GitHub or a ZIP upload to a running app.</p>
+    <details class="intro-feature-credit">
+      <summary>Music credit</summary>
+      <p>
+        “Daily Beetle” by Kevin MacLeod
+        (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com<span class="sr-only"> (opens in a new tab)</span></a>),
+        licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0<span class="sr-only"> (opens in a new tab)</span></a>.
+      </p>
+    </details>
+  </div>
+  <video
+    class="intro-feature-player"
+    aria-labelledby="intro-feature-heading"
+    src={video}
+    poster={sitePath("/assets/video/builder-intro.jpg")}
+    width="1280"
+    height="720"
+    preload="none"
+    controls
+    playsinline
+  >
+    <track kind="captions" src={sitePath("/assets/video/builder-intro.en.vtt")} srclang="en" label="English" />
+    <a href={video}>Open the intro animation</a>
+  </video>
+</section>
