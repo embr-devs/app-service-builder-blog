@@ -120,15 +120,19 @@ ${jsx}`);
     const player = home.match(/<video\b[^>]*class="intro-feature-player"[^>]*>/)?.[0];
     assert.ok(player);
     assert.match(player, /\bpreload="none"/);
+    assert.match(player, /\bcrossorigin="anonymous"/);
     assert.doesNotMatch(player, /\b(?:autoplay|loop)\b/);
+    const mediaBase = "https://builder-docs-media-unvll6ngy6gdc-h6gwfde6cpe7c3by.b01.azurefd.net/videos/meet-app-service-builder-v1";
     for (const [markup, attribute, filename] of [
-      [player, "src", "builder-intro.mp4"],
-      [player, "poster", "builder-intro.jpg"],
-      [home.match(/<track\b[^>]*kind="captions"[^>]*>/)?.[0], "src", "builder-intro.en.vtt"],
+      [player, "src", ".mp4"],
+      [player, "poster", ".jpg"],
+      [home.match(/<track\b[^>]*kind="captions"[^>]*>/)?.[0], "src", ".en.vtt"],
     ]) {
-      assert.ok(markup?.includes(`${attribute}="${base}assets/video/${filename}"`));
-      assert.ok((await stat(join(output, "assets/video", filename))).size > 0);
+      assert.ok(markup?.includes(`${attribute}="${mediaBase}${filename}"`));
     }
+    assert.ok(home.includes(`href="${mediaBase}.mp4"`), "The fallback link must open the hosted video.");
+    assert.doesNotMatch(home, /assets\/video\/builder-intro/);
+    await assert.rejects(stat(join(output, "assets/video")), { code: "ENOENT" });
     const archive = await readFile(join(output, "posts.html"), "utf8");
     const launchUrl = `${base}posts/introducing-app-service-builder.html`;
     assert.ok(home.includes(`href="${launchUrl}"`), "The homepage must feature the launch article.");

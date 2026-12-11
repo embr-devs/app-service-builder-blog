@@ -1,7 +1,6 @@
 ---
-import { sitePath } from "../lib/urls";
-
-const video = sitePath("/assets/video/builder-intro.mp4");
+const mediaBase = "https://builder-docs-media-unvll6ngy6gdc-h6gwfde6cpe7c3by.b01.azurefd.net/videos/meet-app-service-builder-v1";
+const video = `${mediaBase}.mp4`;
 ---
 <section class="intro-feature" aria-labelledby="intro-feature-heading">
   <div class="intro-feature-copy">
@@ -21,15 +20,16 @@ const video = sitePath("/assets/video/builder-intro.mp4");
       class="intro-feature-player"
       aria-labelledby="intro-feature-heading"
       src={video}
-      poster={sitePath("/assets/video/builder-intro.jpg")}
+      poster={`${mediaBase}.jpg`}
       width="1280"
       height="720"
       preload="none"
+      crossorigin="anonymous"
       controls
       playsinline
     >
-      <track kind="captions" src={sitePath("/assets/video/builder-intro.en.vtt")} srclang="en" label="English" />
-      <a href={video}>Open the intro animation</a>
+      <track kind="captions" src={`${mediaBase}.en.vtt`} srclang="en" label="English" />
+      <a href={video} target="_blank" rel="noopener noreferrer">Open the intro animation<span class="sr-only"> (opens in a new tab)</span></a>
     </video>
     <button class="intro-feature-play" type="button" aria-label="Play Meet App Service Builder" hidden>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
