@@ -227,7 +227,7 @@ test("global app endpoint exploration and connection validation are separate una
   const edge = items.find(item => item.id === "global-app-endpoint-edge-routing");
   const validation = items.find(item => item.id === "connection-reachability-access-validation");
   assert.deepEqual([edge.number, edge.title, edge.workflow, validation.number, validation.title, validation.workflow],
-    [71, "Global app endpoint and edge routing", "Backlog", 72, "Connection reachability and access validation", "In progress"]);
+    [71, "Global CDN and edge delivery", "Backlog", 72, "Connection reachability and access validation", "In progress"]);
   for (const item of [edge, validation]) {
     assert.equal(item.draft, undefined);
     assert.equal(item.availability, "Not yet available");
@@ -237,8 +237,10 @@ test("global app endpoint exploration and connection validation are separate una
     assert.match(item.description, /not available today/);
     assert.match(item.rationale, /the ETA is an estimate, not a commitment/);
   }
-  assert.match(edge.description, /exploratory[\s\S]*the provider, routing model, and supported configuration have not been decided/);
-  assert.match(edge.description, /does not promise a particular edge or CDN provider/);
+  assert.match(edge.description, /static content from global edge locations, similar to Azure Static Web Apps/);
+  assert.match(edge.description, /optional managed edge tier for caching, DDoS protection and custom-domain certificates/);
+  assert.match(edge.description, /the provider and architecture have not been decided/);
+  assert.match(edge.description, /Multi-region hosting and failover are tracked separately/);
   assert.match(validation.description, /from the Builder app's runtime context/);
   assert.match(validation.description, /separate from configuring a connection: saving or enabling a connection does not by itself establish reachability or access/);
 });
