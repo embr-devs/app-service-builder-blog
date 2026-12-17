@@ -38,7 +38,7 @@
     {"stableId":"github-enterprise-cloud","title":"GitHub Enterprise Cloud (ghe.com) support","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q2"},
     {"stableId":"github-repositories","title":"Deploy from GitHub","workflow":"Done","availability":"PublicPreview"},
     {"stableId":"github-sign-in","title":"GitHub sign-in","workflow":"Done","availability":"PublicPreview"},
-    {"stableId":"global-app-endpoint-edge-routing","title":"Global app endpoint and edge routing","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
+    {"stableId":"global-app-endpoint-edge-routing","title":"Global CDN and edge delivery","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q1"},
     {"stableId":"guided-setup","title":"Set up an app without hand-writing builder.yaml","workflow":"InProgress","availability":"PublicPreview","estimatedQuarter":"2026-Q4"},
     {"stableId":"hosted-functions","title":"Hosted functions","workflow":"Backlog","availability":"NotYetAvailable","estimatedQuarter":"2027-Q2"},
     {"stableId":"http-autoscaling","title":"HTTP autoscaling","workflow":"Done","availability":"PublicPreview"},
